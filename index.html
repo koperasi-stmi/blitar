@@ -34,6 +34,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 .bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1;min-width:150px}
 #login{max-width:360px;margin:12vh auto;padding:0 20px}
 #login section{border-radius:10px}#lerr{color:var(--bad);min-height:20px}
+.c{width:96px;margin:0;padding:5px 6px;text-align:right}td.ok{color:var(--acc)}
+td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
+tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -52,11 +55,22 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 <div id="app" hidden>
   <header><h1>Buku Kas Koperasi<small>SMK Islam 1 Blitar</small></h1>
     <div style="text-align:right"><span id="who" style="font-size:13px"></span><br><button class="s" id="out">Keluar</button></div></header>
-  <nav id="nav"><button data-t="catat">Catat transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button></nav>
+  <nav id="nav"><button data-t="bulanan">Input bulanan</button><button data-t="catat">Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button></nav>
   <main>
     <div id="msg" hidden></div>
 
-    <section id="s-catat"><h2>Catat transaksi</h2>
+    <section id="s-bulanan" hidden><h2>Input bulanan</h2>
+      <div class="bar"><label>Bulan<input id="bm" type="month"></label>
+        <label style="flex:3">Isi otomatis (tetap bisa diubah atau dikosongkan)<span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button type="button" class="s" id="bw">Wajib Rp 25.000 semua anggota</button><button type="button" class="s" id="bl">Sukarela, angsuran &amp; jasa seperti bulan lalu</button></span></label>
+        <label style="flex:1.4"><span style="display:flex;gap:6px;align-items:center;margin-top:22px"><input id="bo" type="checkbox" style="width:auto;margin:0">Hanya yang perlu perhatian</span></label></div>
+      <p id="bs" style="color:var(--gold);margin:0 0 10px"></p>
+      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Sisa pinjaman</th><th class="n">Wajib</th><th class="n">Sukarela</th><th class="n">Angsuran</th><th class="n">Jasa</th><th>Perhatian</th></tr></thead><tbody id="mb"></tbody>
+        <tfoot><tr><td></td><td>Akan disimpan</td><td></td><td class="n" id="t-wajib"></td><td class="n" id="t-suk"></td><td class="n" id="t-ang"></td><td class="n" id="t-jasa"></td><td id="t-n"></td></tr></tfoot></table></div>
+      <p><button class="p" id="bsave">Simpan semua yang terisi</button></p>
+      <p style="color:var(--mut);font-size:13px">Kolom bertanda ✓ sudah tercatat bulan ini dan tidak bisa terisi dua kali. Pinjaman baru, simpanan pokok, dan penarikan sukarela dicatat di tab Satu transaksi.</p>
+    </section>
+
+    <section id="s-catat"><h2>Catat satu transaksi</h2>
       <form id="fc">
         <label>Anggota (ketik nomor atau nama, lalu pilih)<input name="anggota" list="dl" required autocomplete="off"></label>
         <datalist id="dl"></datalist>
@@ -115,7 +129,7 @@ function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   msg("");
-  ({riwayat, saldo, bulan}[t] || (() => {}))();
+  ({bulanan, riwayat, saldo, bulan}[t] || (() => {}))();
 }
 const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
 const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => String(a.no_anggota) === k); };
@@ -134,10 +148,11 @@ async function start() {
   ang = r.data || [];
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
   $("#fa").innerHTML = '<option value="">Semua anggota</option>' + ang.map(a => `<option value="${a.id}">${a.no_anggota} - ${esc(a.nama)}</option>`).join("");
-  $("#fc").jenis.innerHTML = Object.entries(JENIS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("#fc").jenis.innerHTML = Object.entries(JENIS).filter(([k]) => k !== "khusus").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#ty").value = new Date().getFullYear();
-  show("app"); tab("catat");
+  $("#bm").value = hari().slice(0, 7);
+  show("app"); tab("bulanan");
 }
 
 $("#flogin").onsubmit = async e => {
@@ -175,6 +190,75 @@ $("#fc").onsubmit = async e => {
   msg(`Tersimpan: ${JENIS[f.jenis.value]} Rp ${rp(jumlah)} untuk ${a.nama}.`);
   ["anggota", "jumlah", "no_bukti", "catatan", "izin"].forEach(k => f[k].value = "");
   $("#info").textContent = "";
+};
+
+const hari = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const akhir = ym => { const [y, m] = ym.split("-"); return ym + "-" + new Date(y, m, 0).getDate(); };
+const pv = ym => { const d = new Date(ym + "-01T00:00"); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+const K = {wajib: "wajib", suk: "sukarela_setor", ang: "angsuran", jasa: "jasa_pinjaman"}, COLS = Object.keys(K);
+const LBL = {wajib: "Wajib", suk: "Sukarela", ang: "Angsuran", jasa: "Jasa"}, WAJIB = 25000;
+$("#fc").jenis.onchange = () => { const f = $("#fc"), d = {pokok: 100000, wajib: WAJIB}[f.jenis.value]; if (d && !f.jumlah.value) f.jumlah.value = d; };
+let M = [];
+
+async function bulanan() {
+  const ym = $("#bm").value; if (!ym) return;
+  const get = p => db.from("transaksi").select("anggota_id,jenis,jumlah").eq("periode", p + "-01").in("jenis", Object.values(K));
+  const [c, p, s] = await Promise.all([get(ym), get(pv(ym)), db.from("v_saldo_anggota").select("anggota_id,sukarela,sisa_pinjaman,pokok").eq("tahun", +ym.slice(0, 4))]);
+  if (c.error || p.error || s.error) return msg((c.error || p.error || s.error).message, 1);
+  const agg = r => { const m = {}; r.data.forEach(t => { (m[t.anggota_id] ??= {})[t.jenis] = ((m[t.anggota_id] || {})[t.jenis] || 0) + t.jumlah; }); return m; };
+  const ca = agg(c), pa = agg(p), sm = Object.fromEntries(s.data.map(x => [x.anggota_id, x]));
+  M = ang.map(a => ({a, c: ca[a.id] || {}, p: pa[a.id] || {}, s: sm[a.id] || null}));
+  $("#mb").innerHTML = M.map((m, i) => `<tr data-i="${i}"><td>${m.a.no_anggota}</td><td>${esc(m.a.nama)}</td>${num(m.s ? m.s.sisa_pinjaman : 0)}${COLS.map(k => m.c[K[k]] > 0 ? `<td class="n ok">✓ ${rp(m.c[K[k]])}</td>` : `<td class="n"><input class="c" type="number" min="0" step="1" data-c="${k}"></td>`).join("")}<td class="w"></td></tr>`).join("");
+  M.forEach((_, i) => warn(i)); tot(); filt();
+}
+function warn(i) {
+  const tr = $(`#mb tr[data-i="${i}"]`), m = M[i], v = {}, ed = {};
+  COLS.forEach(k => { const el = tr.querySelector(`[data-c=${k}]`); ed[k] = el ? +el.value || 0 : 0; v[k] = el ? ed[k] : m.c[K[k]] || 0; });
+  const w = [], p = m.p, sisa = m.s ? m.s.sisa_pinjaman : 0;
+  if (!m.s) w.push("Saldo awal tahun ini belum ada");
+  if (!v.wajib) w.push("Wajib belum diisi");
+  if (m.s && m.s.pokok <= 0) w.push("Simpanan pokok belum dibayar");
+  if (m.s && m.s.sukarela < 0) w.push("Saldo sukarela minus " + rp(m.s.sukarela));
+  if (sisa > 0) { if (!v.ang) w.push("Punya pinjaman, angsuran kosong"); if (!v.jasa) w.push("Punya pinjaman, jasa kosong"); if (ed.ang > sisa) w.push("Angsuran melebihi sisa pinjaman"); }
+  else if (ed.ang || ed.jasa) w.push("Tidak punya pinjaman, tapi angsuran/jasa diisi");
+  if (p.sukarela_setor && !v.suk) w.push("Bulan lalu setor sukarela " + rp(p.sukarela_setor) + ", sekarang kosong");
+  else if (p.sukarela_setor && v.suk !== p.sukarela_setor) w.push("Sukarela beda dari bulan lalu (" + rp(p.sukarela_setor) + ")");
+  if (p.angsuran && v.ang && v.ang !== p.angsuran) w.push("Angsuran beda dari bulan lalu (" + rp(p.angsuran) + ")");
+  if (p.jasa_pinjaman && v.jasa && v.jasa !== p.jasa_pinjaman) w.push("Jasa beda dari bulan lalu (" + rp(p.jasa_pinjaman) + ")");
+  tr.dataset.w = w.length; tr.lastElementChild.textContent = w.join(" · ");
+}
+function tot() {
+  COLS.forEach(k => $("#t-" + k).textContent = rp([...document.querySelectorAll(`#mb [data-c=${k}]`)].reduce((s, e) => s + (+e.value || 0), 0)));
+  const n = document.querySelectorAll('#mb tr:not([data-w="0"])').length;
+  $("#t-n").textContent = n + " perlu perhatian";
+  $("#bs").textContent = n ? `${n} dari ${M.length} anggota punya catatan perhatian (kolom paling kanan).` : "Tidak ada catatan perhatian.";
+}
+function filt() { document.querySelectorAll("#mb tr").forEach(tr => tr.hidden = $("#bo").checked && tr.dataset.w === "0"); }
+function isi(k, f) {
+  M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = v; });
+  M.forEach((_, i) => warn(i)); tot();
+}
+$("#bm").onchange = bulanan; $("#bo").onchange = filt;
+$("#mb").oninput = e => { const tr = e.target.closest("tr"); if (tr) { warn(+tr.dataset.i); tot(); } };
+$("#bw").onclick = () => isi("wajib", () => WAJIB);
+$("#bl").onclick = () => {
+  const pin = m => m.s && m.s.sisa_pinjaman > 0;
+  isi("suk", m => m.p.sukarela_setor);
+  isi("ang", m => pin(m) ? Math.min(m.p.angsuran || 0, m.s.sisa_pinjaman) : 0);
+  isi("jasa", m => pin(m) ? m.p.jasa_pinjaman : 0);
+};
+$("#bsave").onclick = async () => {
+  const ym = $("#bm").value, t = hari(), tanggal = t.startsWith(ym) ? t : akhir(ym), out = [], sum = {};
+  M.forEach((m, i) => COLS.forEach(k => {
+    const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = el ? parseInt(el.value, 10) : 0;
+    if (v > 0) { out.push({anggota_id: m.a.id, periode: ym + "-01", tanggal, jenis: K[k], jumlah: v, sumber: "web", dicatat_oleh: user.id}); sum[k] = (sum[k] || 0) + v; }
+  }));
+  if (!out.length) return msg("Belum ada yang diisi.", 1);
+  const n = document.querySelectorAll('#mb tr:not([data-w="0"])').length;
+  if (!confirm(`Simpan ${out.length} transaksi untuk ${bln(ym + "-01")}?\n\n${COLS.filter(k => sum[k]).map(k => `${LBL[k]}: Rp ${rp(sum[k])}`).join("\n")}\n\n${n} anggota masih punya catatan perhatian.\nTransaksi tidak bisa diubah atau dihapus, hanya bisa dibatalkan.`)) return;
+  const {error} = await db.from("transaksi").insert(out);
+  if (error) return msg("Tidak ada yang tersimpan. " + error.message, 1);
+  msg(`Tersimpan ${out.length} transaksi untuk ${bln(ym + "-01")}.`); bulanan();
 };
 
 async function riwayat() {
