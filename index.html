@@ -75,14 +75,15 @@ tr.ambil td{color:var(--bad)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
 .wh{background:#1f7a4d;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;padding:10px 16px}
 .wb{padding:6px 16px 12px}
-.rs{width:100%;border-collapse:collapse;font-size:15px}.rs td{padding:9px 0;border-bottom:1px solid var(--line);white-space:normal}
-.rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:10px;vertical-align:-1px}
+.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{padding:9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .rs td:last-child{width:1%;white-space:nowrap}
-.ac{display:flex;justify-content:space-between;gap:14px;min-width:150px;font-variant-numeric:tabular-nums}
+.ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .rs tr.gap td{border-bottom:0;padding:5px}
-.rs td.sm{color:var(--mut);font-size:12px;white-space:normal}
+.rs td.sm{color:var(--mut);font-size:12px}
+@media (max-width:480px){main{padding-left:12px;padding-right:12px}.wb{padding:6px 12px 10px}}
 .wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
 .mh{text-align:center;padding:14px 0 12px}.mh .no{color:var(--mut)}.mh .nm{font:700 24px/1.25 Georgia,"Times New Roman",serif;margin:2px 0}
 [hidden]{display:none!important}
