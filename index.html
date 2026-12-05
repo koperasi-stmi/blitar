@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2a24;--mut:#6a766f;--line:#ddd8cb;--acc:#1b5e46;--on:#fff;--bad:#b3261e;--gold:#a8741a}
+@media (prefers-color-scheme:dark){:root{--bg:#131a16;--card:#1b2420;--ink:#e9efea;--mut:#92a299;--line:#2b3731;--acc:#5cc795;--on:#06210f;--bad:#ff8a80;--gold:#e2b04a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:3px double var(--line);background:var(--card)}
+header h1{font-size:19px;letter-spacing:.2px}header small{color:var(--mut);display:block;font:12px "Segoe UI",sans-serif}
+nav{display:flex;gap:4px;padding:10px 20px 0;overflow-x:auto}
+nav button{background:none;border:1px solid transparent;border-bottom:0;padding:8px 16px;font:inherit;color:var(--mut);cursor:pointer;border-radius:8px 8px 0 0}
+nav button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:0 20px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
+h2{font-size:18px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:none;border:1px solid var(--line);color:var(--ink);padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
+.t{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.n{text-align:right;font-variant-numeric:tabular-nums}.neg{color:var(--bad)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+#msg{position:sticky;top:0;margin:12px 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);z-index:5}
+#msg.bad{border-color:var(--bad);color:var(--bad)}#msg.ok{border-color:var(--acc)}
+#info{font-size:13px;color:var(--gold);min-height:20px;margin:-4px 0 12px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1;min-width:150px}
+#login{max-width:360px;margin:12vh auto;padding:0 20px}
+#login section{border-radius:10px}#lerr{color:var(--bad);min-height:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <h1 style="margin-bottom:4px">Buku Kas Koperasi</h1>
+  <p style="color:var(--mut);margin:0 0 16px">SMK Islam 1 Blitar · khusus pengurus</p>
+  <section><form id="flogin">
+    <label>Email<input name="email" type="email" required autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <p id="lerr"></p><button class="p" style="width:100%">Masuk</button>
+  </form></section>
+</div>
+
+<div id="app" hidden>
+  <header><h1>Buku Kas Koperasi<small>SMK Islam 1 Blitar</small></h1>
+    <div style="text-align:right"><span id="who" style="font-size:13px"></span><br><button class="s" id="out">Keluar</button></div></header>
+  <nav id="nav"><button data-t="catat">Catat transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button></nav>
+  <main>
+    <div id="msg" hidden></div>
+
+    <section id="s-catat"><h2>Catat transaksi</h2>
+      <form id="fc">
+        <label>Anggota (ketik nomor atau nama, lalu pilih)<input name="anggota" list="dl" required autocomplete="off"></label>
+        <datalist id="dl"></datalist>
+        <div id="info"></div>
+        <div class="g">
+          <label>Jenis<select name="jenis" required></select></label>
+          <label>Jumlah (Rp)<input name="jumlah" type="number" min="1" step="1" required inputmode="numeric"></label>
+          <label>Tanggal<input name="tanggal" type="date" required></label>
+          <label>No. bukti / halaman buku<input name="no_bukti"></label>
+        </div>
+        <label>Catatan (opsional)<input name="catatan"></label>
+        <label>Alasan izin minus (isi hanya bila saldo sengaja dibuat minus)<input name="izin"></label>
+        <button class="p">Simpan transaksi</button>
+      </form>
+    </section>
+
+    <section id="s-riwayat" hidden><h2>Riwayat transaksi</h2>
+      <div class="bar"><label>Anggota<select id="fa"></select></label>
+        <label>Sumber<select id="fs"><option value="web">Hanya input web</option><option value="">Semua (termasuk impor)</option></select></label></div>
+      <div class="t"><table><thead><tr><th>#</th><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th><th></th></tr></thead><tbody id="rb"></tbody></table></div>
+      <p style="color:var(--mut);font-size:13px">Menampilkan 100 terbaru. Transaksi tidak bisa diubah atau dihapus; koreksi dilakukan dengan tombol Batalkan, yang membuat transaksi pembalik.</p>
+    </section>
+
+    <section id="s-saldo" hidden><h2>Saldo anggota</h2>
+      <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin"></label><label>Tahun<input id="ty" type="number"></label></div>
+      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Pokok</th><th class="n">Wajib</th><th class="n">Khusus</th><th class="n">Sukarela</th><th class="n">Sisa pinjaman</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
+    </section>
+
+    <section id="s-bulan" hidden><h2>Tutup bulan</h2>
+      <p style="color:var(--mut);margin-top:0">Bulan yang ditutup tidak menerima transaksi baru. Koreksi sesudahnya dicatat sebagai pembalik di bulan berjalan.</p>
+      <div class="t"><table><thead><tr><th>Bulan</th><th>Status</th><th></th></tr></thead><tbody id="pb"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== ISI DUA BARIS INI (Supabase: Project Settings > API) ======
+const SUPABASE_URL = "https://yxiwlbpdwipurdomzycy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_puwJLIYOYPvrAlUTM6kNdw_mw2lvBVR";   // jangan pernah pakai service_role / secret key
+// ==================================================================
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const rp = n => new Intl.NumberFormat("id-ID").format(n);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => `<td class="n ${n < 0 ? "neg" : ""}">${rp(n)}</td>`;
+const JENIS = {pokok:"Simpanan pokok",wajib:"Simpanan wajib",khusus:"Simpanan khusus",sukarela_setor:"Setor sukarela",sukarela_ambil:"Ambil sukarela",pinjaman_baru:"Pinjaman baru",angsuran:"Angsuran pinjaman",jasa_pinjaman:"Jasa pinjaman"};
+let ang = [], user = null;
+
+function msg(t, bad) {
+  const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
+  clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
+}
+function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; }
+function tab(t) {
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  msg("");
+  ({riwayat, saldo, bulan}[t] || (() => {}))();
+}
+const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
+const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => String(a.no_anggota) === k); };
+
+async function start() {
+  const {data: {session}} = await db.auth.getSession();
+  if (!session) return show("login");
+  user = session.user;
+  const {data, error} = await db.from("pengurus").select("nama,peran").maybeSingle();
+  if (error || !data) {
+    $("#lerr").textContent = error ? error.message : "Akun ini belum terdaftar sebagai pengurus.";
+    await db.auth.signOut(); return show("login");
+  }
+  $("#who").textContent = data.nama + " (" + data.peran + ")";
+  const r = await db.from("anggota").select("id,no_anggota,nama").eq("aktif", true).order("no_anggota");
+  ang = r.data || [];
+  $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
+  $("#fa").innerHTML = '<option value="">Semua anggota</option>' + ang.map(a => `<option value="${a.id}">${a.no_anggota} - ${esc(a.nama)}</option>`).join("");
+  $("#fc").jenis.innerHTML = Object.entries(JENIS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $("#ty").value = new Date().getFullYear();
+  show("app"); tab("catat");
+}
+
+$("#flogin").onsubmit = async e => {
+  e.preventDefault(); $("#lerr").textContent = "";
+  const f = e.target;
+  const {error} = await db.auth.signInWithPassword({email: f.email.value.trim(), password: f.password.value});
+  if (error) return $("#lerr").textContent = "Email atau password salah.";
+  start();
+};
+$("#out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+$("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
+
+// Info saldo anggota terpilih, supaya salah input mudah terlihat
+async function info() {
+  const f = $("#fc"), a = findAng(f.anggota.value), box = $("#info");
+  if (!a) return box.textContent = "";
+  const {data} = await db.from("v_saldo_anggota").select("sukarela,sisa_pinjaman").eq("anggota_id", a.id).eq("tahun", +f.tanggal.value.slice(0, 4)).maybeSingle();
+  box.textContent = data ? `${a.nama}: sukarela Rp ${rp(data.sukarela)} · sisa pinjaman Rp ${rp(data.sisa_pinjaman)}` : "Saldo awal tahun ini belum ada untuk anggota ini.";
+}
+$("#fc").anggota.onchange = info; $("#fc").tanggal.onchange = info;
+
+$("#fc").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, a = findAng(f.anggota.value);
+  if (!a) return msg("Pilih anggota dari daftar yang muncul.", 1);
+  const jumlah = parseInt(f.jumlah.value, 10), tanggal = f.tanggal.value;
+  if (!(jumlah > 0)) return msg("Jumlah harus lebih dari nol.", 1);
+  if (!confirm(`Simpan ${JENIS[f.jenis.value]} Rp ${rp(jumlah)} untuk ${a.nama}, tanggal ${tanggal}?\n\nTransaksi tidak bisa diubah atau dihapus, hanya bisa dibatalkan.`)) return;
+  const {error} = await db.from("transaksi").insert({
+    anggota_id: a.id, periode: tanggal.slice(0, 7) + "-01", tanggal, jenis: f.jenis.value, jumlah,
+    no_bukti: f.no_bukti.value.trim() || null, catatan: f.catatan.value.trim() || null,
+    izin_minus_alasan: f.izin.value.trim() || null, sumber: "web", dicatat_oleh: user.id
+  });
+  if (error) return msg(error.message, 1);
+  msg(`Tersimpan: ${JENIS[f.jenis.value]} Rp ${rp(jumlah)} untuk ${a.nama}.`);
+  ["anggota", "jumlah", "no_bukti", "catatan", "izin"].forEach(k => f[k].value = "");
+  $("#info").textContent = "";
+};
+
+async function riwayat() {
+  let q = db.from("transaksi").select("id,tanggal,jenis,jumlah,no_bukti,catatan,membatalkan_id,anggota(no_anggota,nama)").order("id", {ascending: false}).limit(100);
+  if ($("#fa").value) q = q.eq("anggota_id", $("#fa").value);
+  if ($("#fs").value) q = q.eq("sumber", $("#fs").value);
+  const {data, error} = await q;
+  if (error) return msg(error.message, 1);
+  $("#rb").innerHTML = data.length ? data.map(t => `<tr><td>${t.id}</td><td>${t.tanggal}</td><td>${t.anggota.no_anggota} - ${esc(t.anggota.nama)}</td><td>${JENIS[t.jenis]}</td>${num(t.jumlah)}<td>${esc([t.no_bukti, t.catatan].filter(Boolean).join(" · "))}</td><td>${t.membatalkan_id ? "pembalik" : `<button class="s" data-id="${t.id}">Batalkan</button>`}</td></tr>`).join("") : '<tr><td colspan="7">Belum ada transaksi.</td></tr>';
+}
+$("#fa").onchange = riwayat; $("#fs").onchange = riwayat;
+$("#rb").onclick = async e => {
+  const id = +e.target.dataset.id; if (!id) return;
+  const al = prompt(`Alasan membatalkan transaksi #${id} (wajib diisi):`);
+  if (!al || !al.trim()) return;
+  const {error} = await db.rpc("batalkan_transaksi", {p_id: id, p_alasan: al.trim()});
+  if (error) return msg(error.message, 1);
+  msg(`Transaksi #${id} dibatalkan lewat transaksi pembalik.`); riwayat();
+};
+
+let rows = [];
+async function saldo() {
+  const {data, error} = await db.from("v_saldo_anggota").select("*").eq("tahun", +$("#ty").value).order("no_anggota");
+  if (error) return msg(error.message, 1);
+  rows = data; drawSaldo();
+}
+function drawSaldo() {
+  const k = $("#q").value.toLowerCase(), r = rows.filter(x => (x.no_anggota + " " + x.nama).toLowerCase().includes(k));
+  const f = ["pokok", "wajib", "khusus", "sukarela", "sisa_pinjaman"];
+  $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${f.map(c => num(x[c])).join("")}</tr>`).join("");
+  $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${f.map(c => num(r.reduce((s, x) => s + Number(x[c]), 0))).join("")}</tr>`;
+}
+$("#q").oninput = drawSaldo; $("#ty").onchange = saldo;
+
+async function bulan() {
+  const {data, error} = await db.from("periode").select("periode,status").order("periode");
+  if (error) return msg(error.message, 1);
+  $("#pb").innerHTML = data.map(p => `<tr><td>${bln(p.periode)}</td><td>${p.status}</td><td>${p.status === "terbuka" ? `<button class="s" data-p="${p.periode}">Tutup bulan</button>` : ""}</td></tr>`).join("");
+}
+$("#pb").onclick = async e => {
+  const p = e.target.dataset.p; if (!p) return;
+  if (!confirm(`Tutup ${bln(p)}? Setelah ditutup, bulan ini tidak menerima transaksi baru dan tidak bisa dibuka lagi dari aplikasi.`)) return;
+  const {error} = await db.rpc("tutup_periode", {p});
+  if (error) return msg(error.message, 1);
+  msg(bln(p) + " ditutup."); bulan();
+};
+
+start();
+</script>
+</body>
+</html>
