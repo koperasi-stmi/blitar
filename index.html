@@ -170,7 +170,9 @@ async function info() {
   const f = $("#fc"), a = findAng(f.anggota.value), box = $("#info");
   if (!a) return box.textContent = "";
   const {data} = await db.from("v_saldo_anggota").select("sukarela,sisa_pinjaman").eq("anggota_id", a.id).eq("tahun", +f.tanggal.value.slice(0, 4)).maybeSingle();
-  box.textContent = data ? `${a.nama}: sukarela Rp ${rp(data.sukarela)} · sisa pinjaman Rp ${rp(data.sisa_pinjaman)}` : "Saldo awal tahun ini belum ada untuk anggota ini.";
+  let h = data ? `${esc(a.nama)}: sukarela Rp ${rp(data.sukarela)} · sisa pinjaman Rp ${rp(data.sisa_pinjaman)}` : "Saldo awal tahun ini belum ada untuk anggota ini.";
+  if (data && f.jenis.value === "sukarela_ambil") h += `<br><b>Maksimum yang bisa diambil: Rp ${rp(Math.max(0, data.sukarela))}</b> (sebesar saldo simpanan sukarela anggota saat ini)`;
+  box.innerHTML = h;
 }
 $("#fc").anggota.onchange = info; $("#fc").tanggal.onchange = info;
 
@@ -197,7 +199,7 @@ const akhir = ym => { const [y, m] = ym.split("-"); return ym + "-" + new Date(y
 const pv = ym => { const d = new Date(ym + "-01T00:00"); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 const K = {wajib: "wajib", suk: "sukarela_setor", ang: "angsuran", jasa: "jasa_pinjaman"}, COLS = Object.keys(K);
 const LBL = {wajib: "Wajib", suk: "Sukarela", ang: "Angsuran", jasa: "Jasa"}, WAJIB = 25000;
-$("#fc").jenis.onchange = () => { const f = $("#fc"), d = {pokok: 100000, wajib: WAJIB}[f.jenis.value]; if (d && !f.jumlah.value) f.jumlah.value = d; };
+$("#fc").jenis.onchange = () => { const f = $("#fc"), d = {pokok: 100000, wajib: WAJIB}[f.jenis.value]; if (d && !f.jumlah.value) f.jumlah.value = d; info(); };
 let M = [];
 
 async function bulanan() {
