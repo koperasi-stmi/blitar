@@ -34,6 +34,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 .bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1;min-width:150px}
 #login{max-width:360px;margin:12vh auto;padding:0 20px}
 #login section{border-radius:10px}#lerr{color:var(--bad);min-height:20px}
+.vs{font-weight:700;color:var(--acc)}.vs.neg{color:var(--bad)}.vp{font-weight:700;color:#1f5fa8}
+@media (prefers-color-scheme:dark){.vp{color:#7db7ff}}
 .c{width:96px;margin:0;padding:5px 6px;text-align:right}td.ok{color:var(--acc)}
 td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
 tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
@@ -170,8 +172,7 @@ async function info() {
   const f = $("#fc"), a = findAng(f.anggota.value), box = $("#info");
   if (!a) return box.textContent = "";
   const {data} = await db.from("v_saldo_anggota").select("sukarela,sisa_pinjaman").eq("anggota_id", a.id).eq("tahun", +f.tanggal.value.slice(0, 4)).maybeSingle();
-  let h = data ? `${esc(a.nama)}: sukarela Rp ${rp(data.sukarela)} · sisa pinjaman Rp ${rp(data.sisa_pinjaman)}` : "Saldo awal tahun ini belum ada untuk anggota ini.";
-  if (data && f.jenis.value === "sukarela_ambil") h += `<br><b>Maksimum yang bisa diambil: Rp ${rp(Math.max(0, data.sukarela))}</b> (sebesar saldo simpanan sukarela anggota saat ini)`;
+  let h = data ? `${esc(a.nama)}: sukarela <span class="vs ${data.sukarela < 0 ? "neg" : ""}">Rp ${rp(data.sukarela)}</span> · sisa pinjaman <span class="vp">Rp ${rp(data.sisa_pinjaman)}</span>` : "Saldo awal tahun ini belum ada untuk anggota ini.";
   box.innerHTML = h;
 }
 $("#fc").anggota.onchange = info; $("#fc").tanggal.onchange = info;
