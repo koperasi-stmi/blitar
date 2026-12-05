@@ -73,22 +73,28 @@ tr.ambil td{color:var(--bad)}
 #huo{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
 #hul{position:absolute;right:8px;top:calc(100% + 8px);z-index:3;display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:99px;font:700 13px "Segoe UI",system-ui,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#e4606a,#b3263a 55%,#8f1c2c);box-shadow:0 3px 0 #6d1220,0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
-.wh{background:#1f7a4d;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;padding:10px 16px}
+.wh{background:#1f7a4d;color:#fff;font:700 14px "Segoe UI",system-ui,sans-serif;padding:5px 12px}
 .wb{padding:6px 16px 12px}
-.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 .rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .rs td:last-child{width:1%;white-space:nowrap}
 .ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
-.rs tr.gap td{border-bottom:0;padding:5px}
-.rs tr.pj td{background:var(--acc);color:var(--on);font-weight:700;padding:7px 12px;border:0}
+.rs tr.gap td{border-bottom:0;padding:3px}
+.rs tr.pj td{background:var(--acc);color:var(--on);font-weight:700;padding:4px 12px;border:0}
 .rs tr.pj td:first-child{border-radius:8px 0 0 8px}.rs tr.pj td:last-child{border-radius:0 8px 8px 0}
 .rs tr.pj .ac .v{padding-right:0}
 .rs td.sm{color:var(--mut);font-size:12px}
 @media (max-width:480px){main{padding-left:12px;padding-right:12px}.wb{padding:6px 12px 10px}}
 .wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
-.mh{text-align:center;padding:14px 0 12px}.mh .no{color:var(--mut)}.mh .nm{font:700 24px/1.25 Georgia,"Times New Roman",serif;margin:2px 0}
+.mh{text-align:center;padding:6px 0 8px}.mh .no{color:var(--mut)}.mh .nm{font:700 22px/1.2 Georgia,"Times New Roman",serif;margin:0}
+#mem main{padding-top:0!important}
+.wb .t table{min-width:520px}
+.wb .t th,.wb .t td{white-space:nowrap}
+.wb .t th:nth-child(3),.wb .t td:nth-child(3){padding-left:28px;padding-right:12px}
+.wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:40px}
+.wb .t tr.ambil td,.wb .t tr.ambil td.n{color:var(--bad);font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -163,8 +169,8 @@ tr.ambil td{color:var(--bad)}
 </div>
 
 <div id="mem" hidden>
-  <main style="padding-top:8px">
-    <div class="mh"><div class="no" id="mno"></div><div class="nm" id="mnm"></div><div class="no" id="mpos"></div></div>
+  <main>
+    <div class="mh"><div class="nm" id="mnm"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
     <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb">
       <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
@@ -308,8 +314,8 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
 
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
 async function anggotaView(s) {
-  $("#hun").textContent = s.nama;
-  $("#mno").textContent = "No. Anggota " + s.no_anggota; $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
+  $("#hun").textContent = s.no_anggota + ". " + s.nama;
+  $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
   $("#mtahun2").textContent = s.tahun;
   // Format accounting seperti Excel: "Rp" rata kiri, angka rata kanan, nol jadi "-", negatif dalam kurung merah
   const acc = (v, rpx = true) => `<span class="ac"><span>${rpx ? "Rp" : ""}</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`;
