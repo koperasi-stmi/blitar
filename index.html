@@ -23,11 +23,11 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;b
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
 button.s{background:none;border:1px solid var(--line);color:var(--ink);padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
-.t{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+.t{overflow:auto;max-height:70vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;background:var(--card);z-index:1}
 .n{text-align:right;font-variant-numeric:tabular-nums}.neg{color:var(--bad)}
-tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:0;background:var(--card)}
 #msg{position:sticky;top:0;margin:12px 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);z-index:5}
 #msg.bad{border-color:var(--bad);color:var(--bad)}#msg.ok{border-color:var(--acc)}
 #info{font-size:13px;color:var(--gold);min-height:20px;margin:-4px 0 12px}
