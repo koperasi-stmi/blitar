@@ -90,7 +90,7 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
     </section>
 
     <section id="s-riwayat" hidden><h2>Riwayat transaksi</h2>
-      <div class="bar"><label>Anggota<select id="fa"></select></label>
+      <div class="bar"><label>Anggota (ketik atau pilih, kosongkan untuk semua)<input id="fa" list="dl" autocomplete="off" placeholder="Semua anggota"></label>
         <label>Sumber<select id="fs"><option value="web">Hanya input web</option><option value="">Semua (termasuk impor)</option></select></label></div>
       <div class="t"><table><thead><tr><th>#</th><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th><th></th></tr></thead><tbody id="rb"></tbody></table></div>
       <p style="color:var(--mut);font-size:13px">Menampilkan 100 terbaru. Transaksi tidak bisa diubah atau dihapus; koreksi dilakukan dengan tombol Batalkan, yang membuat transaksi pembalik.</p>
@@ -149,7 +149,6 @@ async function start() {
   const r = await db.from("anggota").select("id,no_anggota,nama").eq("aktif", true).order("no_anggota");
   ang = r.data || [];
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
-  $("#fa").innerHTML = '<option value="">Semua anggota</option>' + ang.map(a => `<option value="${a.id}">${a.no_anggota} - ${esc(a.nama)}</option>`).join("");
   $("#fc").jenis.innerHTML = Object.entries(JENIS).filter(([k]) => k !== "khusus").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#ty").value = new Date().getFullYear();
@@ -266,13 +265,16 @@ $("#bsave").onclick = async () => {
 
 async function riwayat() {
   let q = db.from("transaksi").select("id,tanggal,jenis,jumlah,no_bukti,catatan,membatalkan_id,anggota(no_anggota,nama)").order("id", {ascending: false}).limit(100);
-  if ($("#fa").value) q = q.eq("anggota_id", $("#fa").value);
+  const fa = findAng($("#fa").value); if (fa) q = q.eq("anggota_id", fa.id);
   if ($("#fs").value) q = q.eq("sumber", $("#fs").value);
   const {data, error} = await q;
   if (error) return msg(error.message, 1);
   $("#rb").innerHTML = data.length ? data.map(t => `<tr><td>${t.id}</td><td>${t.tanggal}</td><td>${t.anggota.no_anggota} - ${esc(t.anggota.nama)}</td><td>${JENIS[t.jenis]}</td>${num(t.jumlah)}<td>${esc([t.no_bukti, t.catatan].filter(Boolean).join(" · "))}</td><td>${t.membatalkan_id ? "pembalik" : `<button class="s" data-id="${t.id}">Batalkan</button>`}</td></tr>`).join("") : '<tr><td colspan="7">Belum ada transaksi.</td></tr>';
 }
 $("#fa").onchange = riwayat; $("#fs").onchange = riwayat;
+// Kolom anggota dikosongkan saat diklik supaya daftar lengkap muncul lagi; nilai lama kembali bila tidak jadi diganti
+const pilih = (el, kosongOk) => { let old = ""; el.addEventListener("focus", () => { old = el.value; el.value = ""; }); el.addEventListener("blur", () => { if (el.value) return; if (kosongOk) { if (old) el.dispatchEvent(new Event("change")); } else el.value = old; }); };
+pilih($("#fc").anggota); pilih($("#fa"), true);
 $("#rb").onclick = async e => {
   const id = +e.target.dataset.id; if (!id) return;
   const al = prompt(`Alasan membatalkan transaksi #${id} (wajib diisi):`);
