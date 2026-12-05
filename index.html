@@ -59,6 +59,11 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 .hud.er .ot{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b}
 .hud.ok .ck,.hud.er .ck{opacity:1;animation:draw .7s ease forwards}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes scan{to{top:100%}}@keyframes draw{to{stroke-dashoffset:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.card b{font-size:18px;font-variant-numeric:tabular-nums}.card b.neg{color:var(--bad)}.card b.pj{color:#1f5fa8}
+@media (prefers-color-scheme:dark){.card b.pj{color:#7db7ff}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -66,7 +71,7 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 
 <div id="login" hidden>
   <h1 style="margin-bottom:4px">Buku Kas Koperasi</h1>
-  <p style="color:var(--mut);margin:0 0 16px">SMK Islam 1 Blitar · khusus pengurus</p>
+  <p style="color:var(--mut);margin:0 0 16px">SMK Islam 1 Blitar · pengurus &amp; anggota</p>
   <section><form id="flogin">
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
@@ -128,6 +133,20 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
   </main>
 </div>
 
+<div id="mem" hidden>
+  <header><h1>Simpanan Saya<small>Koperasi SMK Islam 1 Blitar</small></h1>
+    <div style="text-align:right"><span id="mwho" style="font-size:13px"></span><br><button class="s" id="mout">Keluar</button></div></header>
+  <main style="padding-top:20px">
+    <h2 style="margin-bottom:10px">Saldo tahun <span id="mtahun"></span></h2>
+    <div class="cards" id="mc"></div>
+    <section style="border-radius:10px"><h2>Transaksi tahun <span id="mtahun2"></span></h2>
+      <p id="merr" style="color:var(--bad);margin:0"></p>
+      <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
+      <p style="color:var(--mut);font-size:13px;margin-bottom:0">Hanya menampilkan transaksi tahun berjalan. Bila ada yang tidak sesuai, hubungi pengurus koperasi.</p>
+    </section>
+  </main>
+</div>
+
 <div id="ov" hidden><div class="hud">
   <svg viewBox="0 0 120 120"><circle class="r1" cx="60" cy="60" r="52"/><circle class="r2" cx="60" cy="60" r="40"/><path class="ck" d="M38 62l16 16 30-34"/></svg>
   <div class="ot" id="ot">MENYIMPAN</div>
@@ -154,7 +173,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; }
+function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -168,6 +187,9 @@ async function start() {
   const {data: {session}} = await db.auth.getSession();
   if (!session) return show("login");
   user = session.user;
+  // Akun anggota: saldo_saya() hanya mengembalikan baris bila akun ini tertaut ke satu anggota.
+  const me = await db.rpc("saldo_saya");
+  if (!me.error && me.data && me.data.length) return anggotaView(me.data[0]);
   const {data, error} = await db.from("pengurus").select("nama,peran").maybeSingle();
   if (error || !data) {
     $("#lerr").textContent = error ? error.message : "Akun ini belum terdaftar sebagai pengurus.";
@@ -191,7 +213,22 @@ $("#flogin").onsubmit = async e => {
   if (error) return $("#lerr").textContent = "Email atau password salah.";
   start();
 };
-$("#out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+$("#out").onclick = $("#mout").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+// Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
+async function anggotaView(s) {
+  $("#mwho").textContent = s.nama + " · No. " + s.no_anggota;
+  $("#mtahun").textContent = $("#mtahun2").textContent = s.tahun;
+  const F = [["pokok", "Simpanan pokok"], ["wajib", "Simpanan wajib"], ["khusus", "Simpanan khusus"], ["sukarela", "Simpanan sukarela"], ["sisa_pinjaman", "Sisa pinjaman"]];
+  $("#mc").innerHTML = s.pokok == null
+    ? '<p style="color:var(--gold);grid-column:1/-1;margin:0">Saldo awal tahun ini belum diinput pengurus.</p>'
+    : F.map(([k, l]) => `<div class="card"><small>${l}</small><b class="${s[k] < 0 ? "neg" : k === "sisa_pinjaman" ? "pj" : ""}">Rp ${rp(s[k])}</b></div>`).join("");
+  show("mem");
+  const {data, error} = await db.rpc("transaksi_saya");
+  if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
+  const tgl = d => new Date(d + "T00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"});
+  $("#mt").innerHTML = data.length ? data.map(t => `<tr><td>${tgl(t.tanggal)}</td><td>${t.pembalik ? "Pembatalan: " : ""}${JENIS[t.jenis] || esc(t.jenis)}</td>${num(t.jumlah)}<td>${esc(t.no_bukti || "")}</td></tr>`).join("") : '<tr><td colspan="4">Belum ada transaksi tahun ini.</td></tr>';
+}
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
 
 // Info saldo anggota terpilih, supaya salah input mudah terlihat
