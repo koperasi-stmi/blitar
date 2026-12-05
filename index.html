@@ -32,7 +32,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 #msg.bad{border-color:var(--bad);color:var(--bad)}#msg.ok{border-color:var(--acc)}
 #info{font-size:13px;color:var(--gold);min-height:20px;margin:-4px 0 12px}
 .bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1;min-width:150px}
-#login{max-width:360px;margin:12vh auto;padding:0 20px}
+#login{max-width:360px;margin:6vh auto;padding:0 20px}
 #login section{border-radius:10px}#lerr{color:var(--bad);min-height:20px}
 .vs{font-weight:700;color:var(--acc)}.vs.neg{color:var(--bad)}.vp{font-weight:700;color:#1f5fa8}
 @media (prefers-color-scheme:dark){.vp{color:#7db7ff}}
@@ -59,21 +59,40 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 .hud.er .ot{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b}
 .hud.ok .ck,.hud.er .ck{opacity:1;animation:draw .7s ease forwards}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes scan{to{top:100%}}@keyframes draw{to{stroke-dashoffset:0}}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
-.card b{font-size:18px;font-variant-numeric:tabular-nums}.card b.neg{color:var(--bad)}.card b.pj{color:#1f5fa8}
-@media (prefers-color-scheme:dark){.card b.pj{color:#7db7ff}}
 .cb{position:relative}.cb input{padding-right:42px;margin-bottom:12px}
 #nb{position:absolute;right:2px;top:4px;height:38px;width:38px;border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer}
 #nl{position:absolute;left:0;right:0;top:calc(100% - 8px);z-index:20;margin:0;padding:4px 0;list-style:none;max-height:45vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #nl li{padding:9px 12px;cursor:pointer;font-size:14px}#nl li.on,#nl li:hover{background:var(--acc);color:var(--on)}
 #nh{font-size:13px;font-weight:700;color:var(--acc);margin:-6px 2px 10px;min-height:0}
 tr.ambil td{color:var(--bad)}
+#hd{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:7px 8px 7px 6px;background:linear-gradient(135deg,#b3243a,#6e1523);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.35);border-bottom:3px solid #f3c43c}
+#hd img{height:54px;width:auto;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}#hd>div{min-width:0}
+#hd b,#hd span.sub{display:block;white-space:nowrap;font-size:clamp(10.5px,3.4vw,16px);font-weight:700;letter-spacing:.02em;line-height:1.35;color:#fff}#hd span.sub{color:#ffd84d}
+#hu{position:absolute;right:8px;bottom:5px;display:flex;align-items:center;gap:5px;max-width:clamp(80px,45vw,230px)}
+#hun{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:20px;font-weight:600;color:#ffd84d}
+#huo{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+#hul{position:absolute;right:8px;top:calc(100% + 8px);z-index:3;display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:99px;font:700 13px "Segoe UI",system-ui,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#e4606a,#b3263a 55%,#8f1c2c);box-shadow:0 3px 0 #6d1220,0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.wh{background:#1f7a4d;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;padding:10px 16px}
+.wb{padding:6px 16px 12px}
+.rs{width:100%;border-collapse:collapse;font-size:15px}.rs td{padding:9px 0;border-bottom:1px solid var(--line);white-space:normal}
+.rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:10px;vertical-align:-1px}
+.rs td:last-child{width:1%;white-space:nowrap}
+.ac{display:flex;justify-content:space-between;gap:14px;min-width:150px;font-variant-numeric:tabular-nums}
+.ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
+.rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.rs tr.gap td{border-bottom:0;padding:5px}
+.rs td.sm{color:var(--mut);font-size:12px;white-space:normal}
+.wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
+.mh{text-align:center;padding:14px 0 12px}.mh .no{color:var(--mut)}.mh .nm{font:700 24px/1.25 Georgia,"Times New Roman",serif;margin:2px 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+
+<header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span class="sub">STM ISLAM BLITAR</span></div>
+  <div id="hu" hidden><span id="hun"></span><button id="huo" aria-label="Menu akun" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+  <button id="hul" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
 
 <div id="login" hidden>
   <h1 style="margin-bottom:4px">Buku Kas Koperasi</h1>
@@ -88,8 +107,6 @@ tr.ambil td{color:var(--bad)}
 </div>
 
 <div id="app" hidden>
-  <header><h1>Buku Kas Koperasi<small>SMK Islam 1 Blitar</small></h1>
-    <div style="text-align:right"><span id="who" style="font-size:13px"></span><br><button class="s" id="out">Keluar</button></div></header>
   <nav id="nav"><button data-t="bulanan">Input bulanan</button><button data-t="catat">Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button></nav>
   <main>
     <div id="msg" hidden></div>
@@ -142,16 +159,14 @@ tr.ambil td{color:var(--bad)}
 </div>
 
 <div id="mem" hidden>
-  <header><h1>Simpanan Saya<small>Koperasi SMK Islam 1 Blitar</small></h1>
-    <div style="text-align:right"><span id="mwho" style="font-size:13px"></span><br><button class="s" id="mout">Keluar</button></div></header>
-  <main style="padding-top:20px">
-    <h2 style="margin-bottom:10px">Saldo tahun <span id="mtahun"></span></h2>
-    <div class="cards" id="mc"></div>
-    <section style="border-radius:10px"><h2>Transaksi tahun <span id="mtahun2"></span></h2>
-      <p id="merr" style="color:var(--bad);margin:0"></p>
+  <main style="padding-top:8px">
+    <div class="mh"><div class="no" id="mno"></div><div class="nm" id="mnm"></div><div class="no" id="mpos"></div></div>
+    <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
+    <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb">
+      <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
       <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
       <p style="color:var(--mut);font-size:13px;margin-bottom:0">Hanya menampilkan transaksi tahun berjalan. Bila ada yang tidak sesuai, hubungi pengurus koperasi.</p>
-    </section>
+    </div></div>
   </main>
 </div>
 
@@ -182,7 +197,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; }
+function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -204,7 +219,7 @@ async function start() {
     $("#lerr").textContent = error ? error.message : "Akun ini belum terdaftar sebagai pengurus.";
     await db.auth.signOut(); return show("login");
   }
-  $("#who").textContent = data.nama + " (" + data.peran + ")";
+  $("#hun").textContent = data.nama + " (" + data.peran + ")";
   const r = await db.from("anggota").select("id,no_anggota,nama").eq("aktif", true).order("no_anggota");
   ang = r.data || [];
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
@@ -273,16 +288,32 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
   });
 }
 
-$("#out").onclick = $("#mout").onclick = async () => { await db.auth.signOut(); location.reload(); };
+// Tombol keluar: ikon bulat di header; klik -> muncul tombol "Keluar"
+{
+  const o = $("#huo"), l = $("#hul"); let tm;
+  const sh = v => { l.hidden = !v; o.setAttribute("aria-expanded", v); };
+  o.onclick = e => { e.stopPropagation(); const v = l.hidden; sh(v); clearTimeout(tm); if (v) tm = setTimeout(() => sh(false), 5000); };
+  l.onclick = async () => { await db.auth.signOut(); location.reload(); };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#huo,#hul")) sh(false); });
+}
 
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
 async function anggotaView(s) {
-  $("#mwho").textContent = s.nama + " · No. " + s.no_anggota;
-  $("#mtahun").textContent = $("#mtahun2").textContent = s.tahun;
-  const F = [["pokok", "Simpanan pokok"], ["wajib", "Simpanan wajib"], ["khusus", "Simpanan khusus"], ["sukarela", "Simpanan sukarela"], ["sisa_pinjaman", "Sisa pinjaman"]];
+  $("#hun").textContent = s.nama;
+  $("#mno").textContent = "No. Anggota " + s.no_anggota; $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
+  $("#mtahun2").textContent = s.tahun;
+  // Format accounting seperti Excel: "Rp" rata kiri, angka rata kanan, nol jadi "-", negatif dalam kurung merah
+  const acc = (v, rpx = true) => `<span class="ac"><span>${rpx ? "Rp" : ""}</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`;
+  const row = (dot, l, v, cls = "") => `<tr class="${cls}"><td>${dot ? `<i style="background:${dot}"></i>` : ""}${l}</td><td>${acc(v)}</td></tr>`;
+  const sk = [["pokok", "Simpanan Pokok", "#1f7a4d"], ["wajib", "Simpanan Wajib", "#2f6fb3"], ["khusus", "Simpanan Khusus", "#d49a1a"], ["sukarela", "Simpanan Sukarela", "#8a5bb5"]];
   $("#mc").innerHTML = s.pokok == null
-    ? '<p style="color:var(--gold);grid-column:1/-1;margin:0">Saldo awal tahun ini belum diinput pengurus.</p>'
-    : F.map(([k, l]) => `<div class="card"><small>${l}</small><b class="${s[k] < 0 ? "neg" : k === "sisa_pinjaman" ? "pj" : ""}">Rp ${rp(s[k])}</b></div>`).join("");
+    ? '<tr><td style="color:var(--gold);border:0">Saldo awal tahun ini belum diinput pengurus.</td></tr>'
+    : sk.map(([k, l, c]) => row(c, l, s[k])).join("")
+      + row("", "Total Simpanan", sk.reduce((t, [k]) => t + Number(s[k]), 0), "tt")
+      + '<tr class="gap"><td colspan="2"></td></tr>'
+      + row("", "Sisa Pinjaman", s.sisa_pinjaman)
+      + (s.saham == null ? '<tr><td>Saham (untuk SHU)</td><td class="sm" style="text-align:right">belum tersedia</td></tr>'
+        : `<tr><td>Saham (untuk SHU)</td><td><span class="ac"><span></span><span class="v">${Number(s.saham).toLocaleString("id-ID", {maximumFractionDigits: 0})}</span></span></td></tr>`);
   show("mem");
   const {data, error} = await db.rpc("transaksi_saya");
   if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
