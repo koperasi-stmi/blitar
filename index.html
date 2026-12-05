@@ -64,6 +64,11 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 .card small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 .card b{font-size:18px;font-variant-numeric:tabular-nums}.card b.neg{color:var(--bad)}.card b.pj{color:#1f5fa8}
 @media (prefers-color-scheme:dark){.card b.pj{color:#7db7ff}}
+.cb{position:relative}.cb input{padding-right:42px;margin-bottom:12px}
+#nb{position:absolute;right:2px;top:4px;height:38px;width:38px;border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer}
+#nl{position:absolute;left:0;right:0;top:calc(100% - 8px);z-index:20;margin:0;padding:4px 0;list-style:none;max-height:45vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#nl li{padding:9px 12px;cursor:pointer;font-size:14px}#nl li.on,#nl li:hover{background:var(--acc);color:var(--on)}
+#nh{font-size:13px;font-weight:700;color:var(--acc);margin:-6px 2px 10px;min-height:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -73,7 +78,9 @@ tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
   <h1 style="margin-bottom:4px">Buku Kas Koperasi</h1>
   <p style="color:var(--mut);margin:0 0 16px">SMK Islam 1 Blitar · pengurus &amp; anggota</p>
   <section><form id="flogin">
-    <label>Nomor anggota (atau email pengurus)<input name="email" type="text" required autocomplete="username" autocapitalize="none" inputmode="email"></label>
+    <label for="lid" style="margin-bottom:0">No. anggota &amp; nama <span style="font-size:12px">(pengurus: ketik email)</span></label>
+    <div class="cb"><input id="lid" name="email" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama atau ketik no."><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
+    <div id="nh"></div>
     <label>PIN / Password<input name="password" type="password" required autocomplete="current-password"></label>
     <p id="lerr"></p><button class="p" style="width:100%">Masuk</button>
   </form></section>
@@ -185,7 +192,7 @@ const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => 
 
 async function start() {
   const {data: {session}} = await db.auth.getSession();
-  if (!session) return show("login");
+  if (!session) { await muatDaftar(); return show("login"); }
   user = session.user;
   // Akun anggota: saldo_saya() hanya mengembalikan baris bila akun ini tertaut ke satu anggota.
   const me = await db.rpc("saldo_saya");
@@ -209,14 +216,61 @@ async function start() {
 $("#flogin").onsubmit = async e => {
   e.preventDefault(); $("#lerr").textContent = "";
   const f = e.target;
-  // Anggota: ketik nomor anggota + PIN. Pengurus: email + password seperti biasa.
-  const id = f.email.value.trim(), noAng = /^\d+$/.test(id);
-  const {error} = await db.auth.signInWithPassword(noAng
-    ? {email: "a" + id.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
-    : {email: id, password: f.password.value});
-  if (error) return $("#lerr").textContent = "Nomor/email atau PIN/password salah.";
+  // Anggota: pilih nama / ketik nomor + PIN. Pengurus: email + password seperti biasa.
+  const who = resolveId(f.email.value);
+  if (!who) return $("#lerr").textContent = "Pilih nama dari daftar, atau ketik nomor anggota.";
+  const {error} = await db.auth.signInWithPassword(who.no
+    ? {email: "a" + who.no.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
+    : {email: who.email, password: f.password.value});
+  if (error) return $("#lerr").textContent = "Nama/nomor atau PIN/password salah.";
   start();
 };
+// ---- Daftar nama di halaman login (hanya no. anggota + nama, tanpa saldo) ----
+let ROS = [], hi = -1;
+const nlbl = r => r.no + " – " + r.nama;
+async function muatDaftar() {
+  const {data} = await db.rpc("daftar_anggota_login");
+  ROS = (data || []).map(x => ({no: String(x.no_anggota), nama: x.nama})).sort((a, b) => a.no - b.no);
+}
+function resolveId(v) {
+  v = v.trim().replace(/\s+/g, " "); if (!v) return null;
+  if (v.includes("@")) return {email: v};
+  const m = v.match(/^(\d+)\s*(?:[–-].*)?$/); if (m) return {no: m[1]};
+  const r = ROS.find(r => nlbl(r).toLowerCase() === v.toLowerCase() || r.nama.toLowerCase() === v.toLowerCase());
+  return r ? {no: r.no} : null;
+}
+const closeL = () => { $("#nl").hidden = true; hi = -1; };
+function hint() {
+  const w = resolveId($("#lid").value), r = w && w.no && ROS.find(x => x.no === String(+w.no) || x.no === w.no);
+  $("#nh").textContent = r && !$("#lid").value.includes("–") ? "→ " + r.nama : "";
+}
+function showL(all) {
+  const t = $("#lid").value.trim().toLowerCase();
+  if (t.includes("@") || !ROS.length) return closeL();
+  const f = all || !t || ROS.some(r => nlbl(r).toLowerCase() === t) ? ROS
+    : /^\d+$/.test(t) ? ROS.filter(r => r.no.startsWith(t)) : ROS.filter(r => nlbl(r).toLowerCase().includes(t));
+  if (!f.length) return closeL();
+  $("#nl").innerHTML = f.map(r => `<li role="option" data-no="${r.no}">${esc(nlbl(r))}</li>`).join("");
+  $("#nl").hidden = false; $("#nl").scrollTop = 0; hi = -1;
+}
+function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").value = nlbl(r); closeL(); hint(); $("#flogin").password.focus(); }
+{
+  const n = $("#lid"), l = $("#nl");
+  n.addEventListener("focus", () => showL(false));
+  n.addEventListener("input", () => { showL(false); hint(); });
+  n.addEventListener("blur", () => { const w = resolveId(n.value), r = w && w.no && ROS.find(x => x.no === w.no); if (r && /^\d+$/.test(n.value.trim())) n.value = nlbl(r); hint(); });
+  $("#nb").addEventListener("click", () => { if (l.hidden) { showL(true); n.focus(); } else closeL(); });
+  l.addEventListener("click", e => { const li = e.target.closest("li"); if (li) pilihNo(li.dataset.no); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".cb")) closeL(); });
+  n.addEventListener("keydown", e => {
+    const L = [...l.children];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (l.hidden) showL(true); const M2 = [...l.children]; if (!M2.length) return;
+      hi = (hi + (e.key === "ArrowDown" ? 1 : -1) + M2.length) % M2.length; M2.forEach((x, i) => x.classList.toggle("on", i === hi)); M2[hi].scrollIntoView({block: "nearest"}); }
+    else if (e.key === "Enter" && !l.hidden && hi >= 0) { e.preventDefault(); pilihNo(L[hi].dataset.no); }
+    else if (e.key === "Escape") closeL();
+  });
+}
+
 $("#out").onclick = $("#mout").onclick = async () => { await db.auth.signOut(); location.reload(); };
 
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
