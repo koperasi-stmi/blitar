@@ -294,7 +294,12 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
   const o = $("#huo"), l = $("#hul"); let tm;
   const sh = v => { l.hidden = !v; o.setAttribute("aria-expanded", v); };
   o.onclick = e => { e.stopPropagation(); const v = l.hidden; sh(v); clearTimeout(tm); if (v) tm = setTimeout(() => sh(false), 5000); };
-  l.onclick = async () => { await db.auth.signOut(); location.reload(); };
+  l.onclick = async () => {
+    // scope "local": hapus sesi di perangkat ini tanpa menunggu server (kalau panggilan ke server gagal, sesi lama tidak ikut terhapus)
+    try { await db.auth.signOut({scope: "local"}); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => k.startsWith("sb-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  };
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#huo,#hul")) sh(false); });
 }
 
