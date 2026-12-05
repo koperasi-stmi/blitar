@@ -75,13 +75,16 @@ tr.ambil td{color:var(--bad)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
 .wh{background:#1f7a4d;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;padding:10px 16px}
 .wb{padding:6px 16px 12px}
-.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{padding:9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 .rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .rs td:last-child{width:1%;white-space:nowrap}
 .ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .rs tr.gap td{border-bottom:0;padding:5px}
+.rs tr.pj td{background:var(--acc);color:var(--on);font-weight:700;padding:7px 12px;border:0}
+.rs tr.pj td:first-child{border-radius:8px 0 0 8px}.rs tr.pj td:last-child{border-radius:0 8px 8px 0}
+.rs tr.pj .ac .v{padding-right:0}
 .rs td.sm{color:var(--mut);font-size:12px}
 @media (max-width:480px){main{padding-left:12px;padding-right:12px}.wb{padding:6px 12px 10px}}
 .wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
@@ -317,7 +320,8 @@ async function anggotaView(s) {
     : sk.map(([k, l, c]) => row(c, l, s[k])).join("")
       + row("", "Total Simpanan", sk.reduce((t, [k]) => t + Number(s[k]), 0), "tt")
       + '<tr class="gap"><td colspan="2"></td></tr>'
-      + row("", "Sisa Pinjaman", s.sisa_pinjaman)
+      + row("", "Sisa Pinjaman", s.sisa_pinjaman, "pj")
+      + '<tr class="gap"><td colspan="2"></td></tr>'
       + (s.saham == null ? '<tr><td>Saham (untuk SHU)</td><td class="sm" style="text-align:right">belum tersedia</td></tr>'
         : `<tr><td>Saham (untuk SHU)</td><td><span class="ac"><span></span><span class="v">${Number(s.saham).toLocaleString("id-ID", {maximumFractionDigits: 0})}</span></span></td></tr>`);
   show("mem");
