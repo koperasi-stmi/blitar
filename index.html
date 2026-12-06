@@ -116,7 +116,7 @@ tr.ambil td{color:var(--bad)}
 .sub2{font-weight:400;opacity:.9;margin-left:8px;font-size:12px}
 .ci{display:inline-block;width:170px;margin:0;padding:5px 8px;text-align:right}.cx{display:inline-block;width:280px;margin:0;padding:5px 8px}
 .il td{vertical-align:middle}
-.pkg{display:none}.lbar{margin:10px 0 12px}.lmb{padding:9px 18px!important;font-weight:600;font-size:14px!important}
+.pkg{display:none}#plogo{display:none}.lbar{margin:10px 0 12px}.lmb{padding:9px 18px!important;font-weight:600;font-size:14px!important}
 .lmenu{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
 .lmenu .lg1{padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--bg)}
 .lmenu button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
@@ -140,12 +140,20 @@ tr.ambil td{color:var(--bad)}
   .cover{display:block!important;text-align:center;padding:110px 20px;break-after:page}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}
   .ttd{display:flex!important}
   .pkg{display:block}
-  @page{size:A4;margin:12mm}
+  /* Tanpa header/footer browser: margin halaman 0, jarak diberi lewat isi halaman */
+  @page{size:A4;margin:0}
+  html,body{margin:0!important;padding:0!important}
+  .win{padding:31mm 14mm 16mm!important;box-sizing:border-box;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .cover{padding-left:14mm!important;padding-right:14mm!important}
+  .pkg>:last-child{break-after:auto!important;page-break-after:auto!important}
+  /* Logo koperasi di pojok kiri atas setiap halaman */
+  #plogo{display:block!important;position:fixed;top:9mm;left:12mm;height:18mm;width:auto;z-index:9}
 }
 </style>
 </head>
 <body>
 
+<img id="plogo" src="logo-koperasi.png" alt="">
 <header id="hd"><img src="logo-koperasi.png" alt="Logo SMK Islam Blitar"><div><b>KOPERASI GURU &amp; KARYAWAN</b><span class="sub">STM ISLAM BLITAR</span></div>
   <div id="hu" hidden><span id="hun"></span><button id="huo" aria-label="Menu akun" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div>
   <button id="hul" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
