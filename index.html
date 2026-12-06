@@ -36,7 +36,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 #login section{border-radius:10px}#lerr{color:var(--bad);min-height:20px}
 .vs{font-weight:700;color:var(--acc)}.vs.neg{color:var(--bad)}.vp{font-weight:700;color:#1f5fa8}
 @media (prefers-color-scheme:dark){.vp{color:#7db7ff}}
-.c{width:96px;margin:0;padding:5px 6px;text-align:right}td.ok{color:var(--acc)}
+td.ok{color:var(--acc)}
+.am{position:relative;display:inline-block}.am i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.9em;color:var(--mut);pointer-events:none}
+.am .ai{width:128px;margin:0;padding:5px 8px 5px 30px;text-align:right;font-variant-numeric:tabular-nums}.am .ai.ng{color:var(--bad)}
+.am.blk{display:block}.am.blk .ai{width:100%;margin-top:4px;padding:9px 10px 9px 36px}.am.blk i{top:calc(50% + 2px)}
+.il .am .ai{width:190px}
+.t th.n,.t td.n{padding-left:22px}
 td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
 tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 .stk{position:sticky;top:0;z-index:4;background:var(--card);padding:10px 0 2px;margin-top:-10px}
@@ -171,7 +176,7 @@ tr.ambil td{color:var(--bad)}
         <div id="info"></div>
         <div class="g">
           <label>Jenis<select name="jenis" required></select></label>
-          <label>Jumlah (Rp)<input name="jumlah" type="number" min="1" step="1" required inputmode="numeric"></label>
+          <label>Jumlah<span class="am blk"><i>Rp</i><input class="ai" name="jumlah" type="text" required inputmode="numeric" autocomplete="off"></span></label>
           <label>Tanggal<input name="tanggal" type="date" required></label>
           <label>No. bukti / halaman buku<input name="no_bukti"></label>
         </div>
@@ -243,7 +248,22 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const rp = n => new Intl.NumberFormat("id-ID").format(n);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num = n => `<td class="n ${n < 0 ? "neg" : ""}">${rp(n)}</td>`;
+// Format accounting seperti Excel: "Rp" rata kiri, angka rata kanan, nol jadi "-", negatif dalam kurung merah
+const AC = (v, p = "Rp") => { v = Number(v) || 0; return `<span class="ac"><span>${p}</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`; };
+const num = n => `<td class="n">${AC(n)}</td>`;
+// Kolom isian angka: "Rp" di kiri, titik ribuan otomatis saat mengetik (desimal pakai koma)
+const parseNum = s => { s = String(s ?? "").replace(/[^\d,\-]/g, ""); const ng = s.charAt(0) === "-"; s = s.replace(/-/g, ""); const i = s.indexOf(","); if (i >= 0) s = s.slice(0, i) + "." + s.slice(i + 1).replace(/,/g, ""); const n = parseFloat(s); return isNaN(n) ? 0 : ng ? -n : n; };
+const fmtNum = v => v == null || v === "" || isNaN(v) ? "" : new Intl.NumberFormat("id-ID", {maximumFractionDigits: 2}).format(v);
+const fmtLive = s => { s = String(s).replace(/[^\d,\-]/g, ""); const ng = s.charAt(0) === "-"; s = s.replace(/-/g, ""); let [a, ...b] = s.split(","); a = a.replace(/^0+(?=\d)/, ""); if (a === "" && b.length) a = "0"; a = a.replace(/\B(?=(\d{3})+(?!\d))/g, "."); return (ng ? "-" : "") + a + (b.length ? "," + b.join("").slice(0, 2) : ""); };
+const rpIn = attr => `<span class="am"><i>Rp</i><input class="ai" type="text" inputmode="decimal" autocomplete="off" ${attr}></span>`;
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.classList || !el.classList.contains("ai")) return;
+  const n = el.value.slice(0, el.selectionStart).replace(/[^\d,\-]/g, "").length;
+  el.value = fmtLive(el.value);
+  let c = 0, i = 0; for (; i < el.value.length && c < n; i++) if (/[\d,\-]/.test(el.value[i])) c++;
+  try { el.setSelectionRange(i, i); } catch (_) {}
+  el.classList.toggle("ng", parseNum(el.value) < 0);
+}, true);
 const JENIS = {pokok:"Simpanan pokok",wajib:"Simpanan wajib",khusus:"Simpanan khusus",sukarela_setor:"Setor sukarela",sukarela_ambil:"Ambil sukarela",pinjaman_baru:"Pinjaman baru",angsuran:"Angsuran pinjaman",jasa_pinjaman:"Jasa pinjaman"};
 let ang = [], user = null;
 const AMBIL = ["sukarela_ambil"];   // jenis transaksi penarikan: barisnya tampil merah
@@ -397,7 +417,7 @@ $("#fc").onsubmit = async e => {
   e.preventDefault();
   const f = e.target, a = findAng(f.anggota.value);
   if (!a) return msg("Pilih anggota dari daftar yang muncul.", 1);
-  const jumlah = parseInt(f.jumlah.value, 10), tanggal = f.tanggal.value;
+  const jumlah = Math.round(parseNum(f.jumlah.value)), tanggal = f.tanggal.value;
   if (!(jumlah > 0)) return msg("Jumlah harus lebih dari nol.", 1);
   if (!confirm(`Simpan ${JENIS[f.jenis.value]} Rp ${rp(jumlah)} untuk ${a.nama}, tanggal ${tanggal}?\n\nTransaksi tidak bisa diubah atau dihapus, hanya bisa dibatalkan.`)) return;
   const {error} = await db.from("transaksi").insert({
@@ -416,7 +436,7 @@ const akhir = ym => { const [y, m] = ym.split("-"); return ym + "-" + new Date(y
 const pv = ym => { const d = new Date(ym + "-01T00:00"); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 const K = {wajib: "wajib", suk: "sukarela_setor", ang: "angsuran", jasa: "jasa_pinjaman"}, COLS = Object.keys(K);
 const LBL = {wajib: "Wajib", suk: "Sukarela", ang: "Angsuran", jasa: "Jasa"}, WAJIB = 25000;
-$("#fc").jenis.onchange = () => { const f = $("#fc"), d = {pokok: 100000, wajib: WAJIB}[f.jenis.value]; if (d && !f.jumlah.value) f.jumlah.value = d; info(); };
+$("#fc").jenis.onchange = () => { const f = $("#fc"), d = {pokok: 100000, wajib: WAJIB}[f.jenis.value]; if (d && !f.jumlah.value) f.jumlah.value = fmtNum(d); info(); };
 let M = [];
 
 async function bulanan() {
@@ -427,12 +447,12 @@ async function bulanan() {
   const agg = r => { const m = {}; r.data.forEach(t => { (m[t.anggota_id] ??= {})[t.jenis] = ((m[t.anggota_id] || {})[t.jenis] || 0) + t.jumlah; }); return m; };
   const ca = agg(c), pa = agg(p), sm = Object.fromEntries(s.data.map(x => [x.anggota_id, x]));
   M = ang.map(a => ({a, c: ca[a.id] || {}, p: pa[a.id] || {}, s: sm[a.id] || null}));
-  $("#mb").innerHTML = M.map((m, i) => `<tr data-i="${i}"><td>${m.a.no_anggota}</td><td>${esc(m.a.nama)}</td>${num(m.s ? m.s.sisa_pinjaman : 0)}${COLS.map(k => m.c[K[k]] > 0 ? `<td class="n ok">✓ ${rp(m.c[K[k]])}</td>` : `<td class="n"><input class="c" type="number" min="0" step="1" data-c="${k}"></td>`).join("")}<td class="w"></td></tr>`).join("");
+  $("#mb").innerHTML = M.map((m, i) => `<tr data-i="${i}"><td>${m.a.no_anggota}</td><td>${esc(m.a.nama)}</td>${num(m.s ? m.s.sisa_pinjaman : 0)}${COLS.map(k => m.c[K[k]] > 0 ? `<td class="n ok">${AC(m.c[K[k]], "✓ Rp")}</td>` : `<td class="n">${rpIn(`data-c="${k}"`)}</td>`).join("")}<td class="w"></td></tr>`).join("");
   M.forEach((_, i) => warn(i)); tot(); filt();
 }
 function warn(i) {
   const tr = $(`#mb tr[data-i="${i}"]`), m = M[i], v = {}, ed = {};
-  COLS.forEach(k => { const el = tr.querySelector(`[data-c=${k}]`); ed[k] = el ? +el.value || 0 : 0; v[k] = el ? ed[k] : m.c[K[k]] || 0; });
+  COLS.forEach(k => { const el = tr.querySelector(`[data-c=${k}]`); ed[k] = el ? parseNum(el.value) : 0; v[k] = el ? ed[k] : m.c[K[k]] || 0; });
   const w = [], p = m.p, sisa = m.s ? m.s.sisa_pinjaman : 0;
   if (!m.s) w.push("Saldo awal tahun ini belum ada");
   if (!v.wajib) w.push("Wajib belum diisi");
@@ -447,14 +467,14 @@ function warn(i) {
   tr.dataset.w = w.length; tr.lastElementChild.textContent = w.join(" · ");
 }
 function tot() {
-  COLS.forEach(k => $("#t-" + k).textContent = rp([...document.querySelectorAll(`#mb [data-c=${k}]`)].reduce((s, e) => s + (+e.value || 0), 0)));
+  COLS.forEach(k => $("#t-" + k).innerHTML = AC([...document.querySelectorAll(`#mb [data-c=${k}]`)].reduce((s, e) => s + parseNum(e.value), 0)));
   const n = document.querySelectorAll('#mb tr:not([data-w="0"])').length;
   $("#t-n").textContent = n + " perlu perhatian";
   $("#bs").textContent = n ? `${n} dari ${M.length} anggota punya catatan perhatian (kolom paling kanan).` : "Tidak ada catatan perhatian.";
 }
 function filt() { document.querySelectorAll("#mb tr").forEach(tr => tr.hidden = $("#bo").checked && tr.dataset.w === "0"); }
 function isi(k, f) {
-  M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = v; });
+  M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = fmtNum(v); });
   M.forEach((_, i) => warn(i)); tot();
 }
 $("#bm").onchange = bulanan; $("#bo").onchange = filt;
@@ -472,7 +492,7 @@ $("#oc").onclick = () => { $("#ov").hidden = true; };
 $("#bsave").onclick = async () => {
   const ym = $("#bm").value, t = hari(), tanggal = t.startsWith(ym) ? t : akhir(ym), out = [], sum = {};
   M.forEach((m, i) => COLS.forEach(k => {
-    const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = el ? parseInt(el.value, 10) : 0;
+    const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = el ? Math.round(parseNum(el.value)) : 0;
     if (v > 0) { out.push({anggota_id: m.a.id, periode: ym + "-01", tanggal, jenis: K[k], jumlah: v, sumber: "web", dicatat_oleh: user.id}); sum[k] = (sum[k] || 0) + v; }
   }));
   if (!out.length) return msg("Belum ada yang diisi.", 1);
@@ -657,7 +677,7 @@ async function isianTampil() {
   const y = +$("#iy").value || new Date().getFullYear(); $("#iy").value = y;
   const box = $("#ibox"); box.innerHTML = '<p class="lpn">Memuat…</p>';
   let I; try { I = await isianBaca(y); } catch (e) { box.innerHTML = ""; return msg(e.message, 1); }
-  const inp = (k, v) => `<input class="ci" type="number" step="any" data-k="${k}" data-o="${v ?? ""}" value="${v ?? ""}" inputmode="decimal">`;
+  const inp = (k, v) => `<span class="am"><i>Rp</i><input class="ai${v < 0 ? " ng" : ""}" type="text" inputmode="decimal" autocomplete="off" data-k="${k}" data-o="${v ?? ""}" value="${fmtNum(v)}"></span>`;
   box.innerHTML = LGRUP.map(([t, defs]) => LW(t, "", `<table class="lp il">${defs.map(([k, l]) => `<tr><td>${l}</td><td>${inp(k, I[k])}</td></tr>`).join("")}</table>`)).join("")
     + LW("Tanda tangan (untuk cetak)", "", `<table class="lp il">${LTEKS.map(([k, l]) => `<tr><td>${l}</td><td><input class="cx" type="text" data-k="${k}" data-o="${esc(I[k] ?? "")}" value="${esc(I[k] ?? "")}"></td></tr>`).join("")}</table>`);
 }
@@ -665,8 +685,10 @@ $("#iy").onchange = isianTampil;
 $("#isv").onclick = async () => {
   const y = +$("#iy").value, rows = [];
   document.querySelectorAll("#ibox [data-k]").forEach(el => {
-    if (el.value === el.dataset.o || el.value === "") return;
-    rows.push(el.type === "number" ? {tahun: y, kunci: el.dataset.k, nilai: Number(el.value), teks: null} : {tahun: y, kunci: el.dataset.k, nilai: null, teks: el.value.trim()});
+    const isNum = el.classList.contains("ai");
+    if (el.value === "") return;
+    if (isNum ? Math.round(parseNum(el.value) * 100) === Math.round(Number(el.dataset.o) * 100) : el.value === el.dataset.o) return;
+    rows.push(isNum ? {tahun: y, kunci: el.dataset.k, nilai: parseNum(el.value), teks: null} : {tahun: y, kunci: el.dataset.k, nilai: null, teks: el.value.trim()});
   });
   if (!rows.length) return msg("Tidak ada perubahan untuk disimpan.");
   if (!confirm(`Simpan ${rows.length} isian untuk tahun ${y}?`)) return;
