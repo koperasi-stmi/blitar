@@ -99,7 +99,7 @@ tr.ambil td{color:var(--bad)}
 #mem main{padding-top:0!important}
 .wb .t table{min-width:0}
 .wb .t th,.wb .t td{white-space:nowrap}
-.wb .t th:nth-child(3),.wb .t td:nth-child(3){padding-left:5px;padding-right:5px}
+.wb .t th:nth-child(3),.wb .t td:nth-child(3){padding-left:2px;padding-right:4px}
 .wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:5px}
 .wb .t th:last-child,.wb .t td:last-child{width:99%}
 .wb .t th,.wb .t td{padding-left:3px;padding-right:3px;font-size:12px}.wb .t th{font-size:10px;letter-spacing:.1px}.wb.wbt{padding-left:8px!important;padding-right:8px!important}
@@ -293,6 +293,12 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
 #dtm .hd2 button{background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
 #dtm p{font-size:14px;line-height:1.6;margin:0 0 8px;color:var(--ink)}
 @media print{#dtm{display:none!important}}
+
+/* kartu Pinjaman (anggota) */
+.pjl .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;font-size:13.5px}.pjl .r>span:first-child{min-width:0}.pjl .ac{width:130px;flex:none}
+.pjl .pg{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}.pjl .pg div{height:100%;border-radius:99px;background:linear-gradient(90deg,#2fae73,var(--acc))}
+.pjl .note{font-size:13px;color:var(--mut);margin:0}
+:root[data-theme] .wh{background:var(--acc);color:var(--on)}
 </style>
 </head>
 <body>
@@ -390,6 +396,7 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
   <main>
     <div class="mh"><div class="nm" id="mnm" data-fit="22" data-min="11"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
+    <div class="win" id="mpj" hidden><div class="wh">Pinjaman</div><div class="wb" id="mpjb"></div></div>
     <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb wbt">
       <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
       <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
@@ -668,6 +675,18 @@ async function anggotaView(s) {
   if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
   const tgl = d => new Date(d + "T00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"});
   $("#mt").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${tgl(t.tanggal)}</td><td>${t.pembalik ? "Pembatalan: " : ""}${JENIS[t.jenis] || esc(t.jenis)}</td>${num(t.jumlah)}<td>${esc(t.no_bukti || "")}</td></tr>`).join("") : '<tr><td colspan="4">Belum ada transaksi tahun ini.</td></tr>';
+  // Kartu Pinjaman: dihitung dari transaksi tahun berjalan (transaksi pembalik mengurangi)
+  {
+    const net = j => data.reduce((t, x) => x.jenis === j ? t + (x.pembalik ? -1 : 1) * Math.abs(Number(x.jumlah) || 0) : t, 0);
+    const pb = net("pinjaman_baru"), an = net("angsuran"), js = net("jasa_pinjaman"), sisa = Number(s.sisa_pinjaman) || 0;
+    const bl = ["Jan", "Peb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const last = data.reduce((m, x) => Math.max(m, +String(x.tanggal).slice(5, 7) || 0), 0), rg = last ? " (Jan–" + bl[last - 1] + ")" : "";
+    const pt = sisa + an, paid = pt > 0 ? Math.min(100, Math.max(0, an / pt * 100)) : 0, r = (l, v) => `<div class="r"><span>${l}</span>${AC(v)}</div>`;
+    $("#mpjb").innerHTML = sisa > 0 || pb > 0 || an > 0 || js > 0
+      ? `<div class="pjl">${r("Sisa pinjaman", sisa)}${r("Pinjaman baru" + rg, pb)}${r("Angsuran" + rg, an)}${r("Partisipasi jasa" + rg, js)}<div class="pg"><div style="width:${paid}%"></div></div><p class="note">${paid.toFixed(0)}% dari total pinjaman tahun ini sudah diangsur.</p></div>`
+      : '<p class="note" style="margin:6px 0">Belum ada pinjaman tahun ini.</p>';
+    $("#mpj").hidden = false;
+  }
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
 
