@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
 <style>
 :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2a24;--mut:#6a766f;--line:#ddd8cb;--acc:#1b5e46;--on:#fff;--bad:#b3261e;--gold:#a8741a}
 @media (prefers-color-scheme:dark){:root{--bg:#131a16;--card:#1b2420;--ink:#e9efea;--mut:#92a299;--line:#2b3731;--acc:#5cc795;--on:#06210f;--bad:#ff8a80;--gold:#e2b04a}}
@@ -149,6 +150,76 @@ tr.ambil td{color:var(--bad)}
   /* Logo koperasi di pojok kiri atas setiap halaman */
   #plogo{display:block!important;position:fixed;top:9mm;left:12mm;height:18mm;width:auto;z-index:9}
 }
+
+/* ===== Login: tampilan futuristik (tema electric) + penghitung PIN ala pompa bensin ===== */
+body.lgn{--cy:#2f8cff;--cr:47,140,255;color-scheme:dark;color:#e3ecff;
+ background:radial-gradient(ellipse at 50% -10%,rgba(47,140,255,.10),transparent 55%),#04071a;background-attachment:fixed}
+body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(rgba(47,140,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(47,140,255,.035) 1px,transparent 1px);background-size:30px 30px}
+#login{--card:#080e29;--text:#e3ecff;--muted:#8d9fcf;--cy:#2f8cff;--cr:47,140,255;--b1:#5aa8ff;--b2:#1a6bff;--b3:#0f48c4;--bs:#0a2b78;--bb:#a9ceff;--acf:#020a1f;
+ --inb:rgba(0,0,0,.4);--dg1:#02030d;--dg2:#081340;--dgt:#3d9bff;--neg:#ff6b6b;--c1:#4d9bff;
+ position:relative;z-index:1;max-width:310px;margin:5vh auto 0;padding:13px 13px 15px;color:var(--text)}
+#login h1{text-align:center;font:700 13px/1.3 Orbitron,"Share Tech Mono","Courier New",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text);text-shadow:0 0 10px rgba(var(--cr),.5)}
+#login h1+p{text-align:center;font:12px/1.35 "Share Tech Mono","Courier New",monospace;color:var(--muted)!important;margin:2px 0 6px!important}
+#login section{background:none;border:0;border-radius:0;padding:0}
+#login label{display:block;font:700 10px/1 Orbitron,"Share Tech Mono","Courier New",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+#login label:not(.sp){text-align:center;font-size:17px;letter-spacing:.16em;margin:14px 0 8px}
+#login .cb{position:relative}
+#login input#lid{margin:0;padding:9px 38px 9px 10px;font:16px "Share Tech Mono","Courier New",monospace;letter-spacing:.04em;color:var(--text);
+ border:1px solid color-mix(in srgb,var(--cy) 35%,rgba(255,255,255,.55));border-radius:8px;
+ background:linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.06) 49%,rgba(255,255,255,0) 50%),linear-gradient(160deg,rgba(255,255,255,.10),rgba(var(--cr),.06) 60%,rgba(255,255,255,.03));
+ -webkit-backdrop-filter:blur(5px) saturate(1.4);backdrop-filter:blur(5px) saturate(1.4);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 14px rgba(var(--cr),.14),0 5px 12px rgba(0,0,0,.3)}
+#login input#lid:focus{outline:0;border-color:var(--cy);box-shadow:0 0 0 2px rgba(var(--cr),.2),inset 0 0 14px rgba(var(--cr),.14)}
+#login #nb{top:0;right:0;height:100%;color:var(--cy)}
+#login #nl{top:calc(100% + 3px);background:var(--card);border:1px solid rgba(var(--cr),.4);box-shadow:0 10px 26px rgba(0,0,0,.6)}
+#login #nl li{color:var(--text);padding:9px 10px;font:15px "Share Tech Mono","Courier New",monospace;letter-spacing:.04em}
+#login #nl li.on,#login #nl li:hover{background:rgba(var(--cr),.22);color:#fff}
+#login #nh{margin:6px 2px 0;color:var(--c1);font:13px/1.3 "Share Tech Mono","Courier New",monospace;min-height:0}
+#login .sp{display:flex;align-items:center;gap:7px;margin:9px 0 0;font:12.5px "Share Tech Mono","Courier New",monospace;letter-spacing:.04em;text-transform:none;color:var(--muted);cursor:pointer}
+#login .sp input{display:inline-block;width:auto;margin:0;padding:0;accent-color:var(--cy)}
+#login #lerr{color:var(--neg);font:13px/1.3 "Share Tech Mono","Courier New",monospace;margin:8px 0 0;min-height:16px;text-align:center}
+/* penghitung PIN */
+#pnw{position:relative}
+#dg{position:relative;overflow:hidden;display:flex;justify-content:center;gap:7px;padding:9px;border-radius:10px;
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--cy) 40%,rgba(255,255,255,.35));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dgc{position:relative;flex:1;max-width:58px;height:54px;border-radius:6px;overflow:hidden;display:grid;place-items:center;
+ border:1px solid color-mix(in srgb,var(--cy) 35%,rgba(255,255,255,.55));
+ background:linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,.07) 49%,rgba(255,255,255,0) 50%),linear-gradient(160deg,rgba(255,255,255,.12),rgba(var(--cr),.07) 60%,rgba(255,255,255,.04));
+ -webkit-backdrop-filter:blur(5px) saturate(1.4);backdrop-filter:blur(5px) saturate(1.4);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 16px rgba(var(--cr),.18),0 5px 12px rgba(0,0,0,.35)}
+.dgc::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.12)}
+.dgc b{display:block;font:800 26px/1 Orbitron,"Share Tech Mono","Courier New",monospace;color:#fff;text-shadow:0 0 8px var(--dgt),0 0 2px rgba(255,255,255,.8)}
+.dgc:not(.on) b::before{content:"0";color:var(--dgt);opacity:.35;text-shadow:none}
+.dgc:not(.on) b[data-d]::before{content:attr(data-d)}
+.dgc.rl b{animation:roll .17s cubic-bezier(.2,.8,.3,1)}
+#pnw:focus-within .dgc.act{border-color:var(--cy);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 16px rgba(var(--cr),.3),0 0 0 1px var(--cy),0 0 14px rgba(var(--cr),.55),0 5px 12px rgba(0,0,0,.35)}
+#pnw:focus-within .dgc.act::before{content:"";position:absolute;left:9px;right:9px;bottom:7px;height:2px;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:blink 1s steps(2) infinite}
+#pnw #pin{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;letter-spacing:.4em;opacity:.02;cursor:text}
+#pnw #pin::selection{background:transparent}
+#pnw.adm #pin{position:static;opacity:1;height:auto;padding:9px 10px;color:var(--text);caret-color:var(--cy);letter-spacing:normal;font:16px "Share Tech Mono","Courier New",monospace;border:1px solid rgba(var(--cr),.32);border-radius:8px;background:var(--inb)}
+#pnw.adm #dg{display:none}
+#pnw.bad #dg{border-color:var(--neg);box-shadow:inset 0 2px 8px #000,0 0 14px rgba(255,107,107,.5);animation:shake .4s}
+#pnw.bad .dgc b{color:var(--neg);text-shadow:0 0 10px var(--neg)}
+/* sinar horizontal di tengah kotak PIN, bergerak kiri -> kanan */
+#dg::after{content:"";position:absolute;left:0;top:calc(50% - 1.5px);width:280%;height:3px;pointer-events:none;z-index:3;border-radius:2px;
+ background:linear-gradient(90deg,transparent 0,rgba(var(--cr),.35) 35%,var(--cy) 75%,rgba(255,255,255,.95) 96%,transparent 100%);
+ box-shadow:0 0 6px rgba(var(--cr),.8);opacity:0;transform:translateX(-105%);animation:sinar 2s ease-in-out infinite}
+@keyframes sinar{0%{transform:translateX(-105%);opacity:0}.3%{opacity:1}5.7%{opacity:1}6%,100%{transform:translateX(40%);opacity:0}}
+@keyframes roll{from{transform:translateY(-65%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* tombol MASUK 3D */
+#login .btn{position:relative;overflow:hidden;display:block;width:auto;margin:16px auto 2px;padding:8px 26px 9px;border-radius:12px;cursor:pointer;
+ border:1px solid var(--bb);background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 52%,var(--b3) 100%);color:var(--acf);
+ font:800 12px Orbitron,"Share Tech Mono","Courier New",monospace;letter-spacing:.24em;text-indent:.24em;text-shadow:0 1px 0 rgba(255,255,255,.4);
+ box-shadow:0 5px 0 var(--bs),0 7px 10px rgba(0,0,0,.45),0 0 16px rgba(var(--cr),.4),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.28);
+ transition:transform .08s,box-shadow .08s,filter .15s}
+#login .btn::before{content:"";position:absolute;left:6px;right:6px;top:2px;height:46%;border-radius:10px 10px 40% 40%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06))}
+#login .btn:hover{filter:brightness(1.08)}
+#login .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--bs),0 2px 4px rgba(0,0,0,.4),0 0 10px rgba(var(--cr),.3),inset 0 2px 6px rgba(0,0,0,.4)}
+#login .hyb{margin-top:10px;text-align:center;font:700 7px/1 Orbitron,"Share Tech Mono","Courier New",monospace;letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55);user-select:none}
+@media (prefers-reduced-motion:reduce){#login *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -159,14 +230,16 @@ tr.ambil td{color:var(--bad)}
   <button id="hul" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Keluar</button></header>
 
 <div id="login" hidden>
-  <h1 style="margin-bottom:4px">Buku Kas Koperasi</h1>
-  <p style="color:var(--mut);margin:0 0 16px">SMK Islam 1 Blitar · pengurus &amp; anggota</p>
-  <section><form id="flogin">
-    <label for="lid" style="margin-bottom:0">No. anggota &amp; nama <span style="font-size:12px">(pengurus: ketik email)</span></label>
-    <div class="cb"><input id="lid" name="email" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama atau ketik no."><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
+  <h1>Buku Kas Koperasi</h1>
+  <p>SMK Islam 1 Blitar · pengurus &amp; anggota<br>(pengurus: ketik email di kolom nama)</p>
+  <section><form id="flogin" novalidate>
+    <label for="lid">NAMA</label>
+    <div class="cb"><input id="lid" name="email" type="text" role="combobox" aria-expanded="false" aria-controls="nl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama anggota"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
     <div id="nh"></div>
-    <label>PIN / Password<input name="password" type="password" required autocomplete="current-password"></label>
-    <p id="lerr"></p><button class="p" style="width:100%">Masuk</button>
+    <label for="pin" id="pl">PIN</label>
+    <div id="pnw"><div id="dg" aria-hidden="true"><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span></div><input id="pin" name="password" type="password" autocomplete="off" autocapitalize="characters" maxlength="4"></div>
+    <label class="sp"><input type="checkbox" id="sp"> <span id="spt">Tampilkan PIN</span></label>
+    <p id="lerr"></p><button class="btn" type="submit">MASUK</button><div class="hyb">Online Data Base</div>
   </form></section>
 </div>
 
@@ -289,7 +362,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -328,10 +401,11 @@ $("#flogin").onsubmit = async e => {
   // Anggota: pilih nama / ketik nomor + PIN. Pengurus: email + password seperti biasa.
   const who = resolveId(f.email.value);
   if (!who) return $("#lerr").textContent = "Pilih nama dari daftar, atau ketik nomor anggota.";
+  if (!f.password.value) return $("#lerr").textContent = who.no ? "Isi PIN." : "Isi password.";
   const {error} = await db.auth.signInWithPassword(who.no
     ? {email: "a" + who.no.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
     : {email: who.email, password: f.password.value});
-  if (error) return $("#lerr").textContent = "Nama/nomor atau PIN/password salah.";
+  if (error) { const w = $("#pnw"); w.classList.add("bad"); setTimeout(() => w.classList.remove("bad"), 700); return $("#lerr").textContent = "Nama/nomor atau PIN/password salah."; }
   start();
 };
 // ---- Daftar nama di halaman login (hanya no. anggota + nama, tanpa saldo) ----
@@ -362,7 +436,7 @@ function showL(all) {
   $("#nl").innerHTML = f.map(r => `<li role="option" data-no="${r.no}">${esc(nlbl(r))}</li>`).join("");
   $("#nl").hidden = false; $("#nl").scrollTop = 0; hi = -1;
 }
-function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").value = nlbl(r); closeL(); hint(); $("#flogin").password.focus(); }
+function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").value = nlbl(r); closeL(); hint(); pinMode(); $("#flogin").password.focus(); }
 {
   const n = $("#lid"), l = $("#nl");
   n.addEventListener("focus", () => showL(false));
@@ -378,6 +452,49 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
     else if (e.key === "Enter" && !l.hidden && hi >= 0) { e.preventDefault(); pilihNo(L[hi].dataset.no); }
     else if (e.key === "Escape") closeL();
   });
+}
+
+// ---- Kotak PIN ala pompa bensin (4 karakter untuk anggota; kolom biasa bila pengurus mengetik email) ----
+function pinSync() {
+  const p = $("#pin"), v = p.value.toUpperCase(), show = p.type === "text", cs = [...$("#dg").children];
+  let ai = v.length < cs.length ? v.length : -1;
+  if (document.activeElement === p && p.selectionStart != null && p.selectionStart < v.length) ai = p.selectionStart;
+  cs.forEach((c, i) => {
+    const ch = v[i] || "", b = c.firstChild, old = c.dataset.v || "";
+    b.textContent = ch ? (show ? ch : "\u2022") : ""; c.classList.toggle("on", !!ch); c.classList.toggle("act", i === ai);
+    if (ch !== old) { c.dataset.v = ch; c.classList.remove("rl"); if (ch) { void c.offsetWidth; c.classList.add("rl"); } }
+  });
+}
+function pinMode() {
+  const adm = $("#lid").value.includes("@"), p = $("#pin");
+  $("#pnw").classList.toggle("adm", adm);
+  $("#pl").textContent = adm ? "PASSWORD" : "PIN";
+  $("#spt").textContent = adm ? "Tampilkan password" : "Tampilkan PIN";
+  p.autocapitalize = adm ? "off" : "characters"; p.autocomplete = adm ? "current-password" : "off";
+  if (adm) p.removeAttribute("maxlength"); else p.maxLength = 4;
+  pinSync();
+}
+{
+  const p = $("#pin"), cs = () => [...$("#dg").children];
+  $("#lid").addEventListener("input", pinMode); $("#lid").addEventListener("blur", pinMode);
+  $("#nl").addEventListener("click", () => setTimeout(pinMode, 0));
+  p.addEventListener("click", e => {   // ketuk kotak mana pun untuk memilih karakternya
+    if ($("#pnw").classList.contains("adm")) return;
+    let i = cs().findIndex(c => e.clientX < c.getBoundingClientRect().right + 3.5); if (i < 0) i = cs().length - 1;
+    setTimeout(() => { const n = p.value.length; if (i < n) p.setSelectionRange(i, i + 1); else p.setSelectionRange(n, n); pinSync(); }, 0);
+  });
+  p.addEventListener("beforeinput", e => {
+    if (e.inputType === "insertText" && !$("#pnw").classList.contains("adm") && p.value.length >= 4 && p.selectionStart === p.selectionEnd && p.selectionStart < 4) p.setSelectionRange(p.selectionStart, p.selectionStart + 1);
+  });
+  ["keyup", "input", "focus", "blur"].forEach(ev => p.addEventListener(ev, pinSync));
+  document.addEventListener("selectionchange", () => { if (document.activeElement === p) pinSync(); });
+  $("#sp").addEventListener("change", e => { p.type = e.target.checked ? "text" : "password"; pinSync(); });
+  pinMode();
+  // angka 0 di kotak PIN yang kosong berputar 0-9; setelah diisi, kotaknya diam
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) { let t = 0; setInterval(() => {
+    if ($("#login").hidden || document.hidden) return; t++;
+    cs().forEach((c, i) => { if (!c.classList.contains("on")) c.firstChild.dataset.d = (t + i * 3) % 10; });
+  }, 90); }
 }
 
 // Tombol keluar: ikon bulat di header; klik -> muncul tombol "Keluar"
