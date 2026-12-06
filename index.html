@@ -96,6 +96,38 @@ tr.ambil td{color:var(--bad)}
 .wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:40px}
 .wb .t tr.ambil td,.wb .t tr.ambil td.n{color:var(--bad);font-weight:600}
 [hidden]{display:none!important}
+
+/* ===== Laporan keuangan (pengurus) ===== */
+.lp{width:100%;border-collapse:collapse;font-size:14px}
+.lp th,.lp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.lp th{position:static;text-transform:none;letter-spacing:0;font-size:13px;color:var(--mut)}
+.lp th:first-child,.lp td:first-child{text-align:left;white-space:normal}
+.lp .s td{font-weight:700;background:var(--bg);text-align:left}
+.lp .jt td{font-weight:700;border-top:1px solid var(--ink)}
+.lp .gt td{font-weight:800;border-top:2px solid var(--ink)}
+.lp .ac{width:100%}
+.lp td.ok{color:var(--acc)}.lp td.sl{color:var(--bad)}
+.lpn{font-size:13px;color:var(--mut);margin:10px 0 0}.lpn.ok{color:var(--acc)}.lpn.bad{color:var(--bad)}
+.sub2{font-weight:400;opacity:.9;margin-left:8px;font-size:12px}
+.ci{display:inline-block;width:170px;margin:0;padding:5px 8px;text-align:right}.cx{display:inline-block;width:280px;margin:0;padding:5px 8px}
+.il td{vertical-align:middle}
+.cover{display:none}.ttd{display:none;justify-content:space-around;margin-top:44px;text-align:center}
+@media print{
+  :root{--bg:#fff!important;--card:#fff!important;--ink:#000!important;--mut:#444!important;--line:#999!important;--acc:#1b5e46!important;--bad:#900!important;--gold:#333!important;color-scheme:light!important}
+  body{background:#fff!important;color:#000!important}
+  #hd,#nav,#msg,#hu,#hul,.noprint{display:none!important}
+  #app>main{max-width:none;padding:0}
+  #s-laporan{border:0!important;padding:0!important;background:#fff!important}
+  #s-laporan>h2{display:none}
+  .win{break-after:page;page-break-after:always;border:0!important;margin:0!important;border-radius:0!important}
+  .wh{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:4px 0!important;font-size:16px!important}
+  .wb{padding:8px 0!important}
+  .lp th,.lp td{font-size:12px;padding:3px 8px!important}
+  tr{break-inside:avoid}
+  .cover{display:block!important;text-align:center;padding:110px 20px;break-after:page}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}
+  .ttd{display:flex!important}
+  @page{size:A4;margin:12mm}
+}
 </style>
 </head>
 <body>
@@ -117,7 +149,7 @@ tr.ambil td{color:var(--bad)}
 </div>
 
 <div id="app" hidden>
-  <nav id="nav"><button data-t="bulanan">Input bulanan</button><button data-t="catat">Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button></nav>
+  <nav id="nav"><button data-t="bulanan">Input bulanan</button><button data-t="catat">Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian">Isian laporan</button></nav>
   <main>
     <div id="msg" hidden></div>
 
@@ -164,6 +196,19 @@ tr.ambil td{color:var(--bad)}
     <section id="s-bulan" hidden><h2>Tutup bulan</h2>
       <p style="color:var(--mut);margin-top:0">Bulan yang ditutup tidak menerima transaksi baru. Koreksi sesudahnya dicatat sebagai pembalik di bulan berjalan.</p>
       <div class="t"><table><thead><tr><th>Bulan</th><th>Status</th><th></th></tr></thead><tbody id="pb"></tbody></table></div>
+    </section>
+
+    <section id="s-laporan" hidden><h2>Laporan keuangan</h2>
+      <div class="bar noprint"><label>Tahun<input id="ly" type="number" inputmode="numeric"></label>
+        <label>Sampai bulan<select id="lm"></select></label>
+        <button class="p" id="lpr" style="flex:0 0 220px;align-self:end">Cetak paket laporan</button></div>
+      <div id="lbox"></div>
+    </section>
+
+    <section id="s-isian" hidden><h2>Isian laporan</h2>
+      <p style="color:var(--mut);margin-top:0">Angka tingkat koperasi yang tidak berasal dari transaksi anggota (saldo awal, dana-dana, biaya, pajak). Dipakai tab Laporan bersama transaksi di database.</p>
+      <div class="bar"><label>Tahun<input id="iy" type="number" inputmode="numeric"></label><button class="p" id="isv" style="flex:0 0 190px;align-self:end">Simpan isian</button></div>
+      <div id="ibox"></div>
     </section>
   </main>
 </div>
@@ -212,7 +257,7 @@ function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   msg("");
-  ({bulanan, riwayat, saldo, bulan}[t] || (() => {}))();
+  ({bulanan, riwayat, saldo, bulan, laporan, isian: isianTampil}[t] || (() => {}))();
 }
 const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
 const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => String(a.no_anggota) === k); };
@@ -499,6 +544,135 @@ $("#pb").onclick = async e => {
   const {error} = await db.rpc("tutup_periode", {p});
   if (error) return msg(error.message, 1);
   msg(bln(p) + " ditutup."); bulan();
+};
+
+/* ====================== LAPORAN KEUANGAN (khusus pengurus) ======================
+   Angka anggota (simpanan, pinjaman, jasa) dihitung dari tabel transaksi.
+   Angka tingkat koperasi disimpan di tabel laporan_isian (lihat sql/). */
+const BLN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const LGRUP = [
+  ["Neraca akhir tahun lalu (saldo awal tahun)", [["n.kas","Kas"],["n.psp","Piutang simpan pinjam"],["n.itoko","Investasi toko"],["n.ptoko","Piutang toko"],["n.brankas","Brankas"],["n.akum","Akumulasi penyusutan brankas"],["n.dpend","Dana pendidikan"],["n.dsos","Dana sosial"],["n.sukarela","Simpanan sukarela"],["n.byd","Beban yang masih harus dibayar"],["n.pokok","Simpanan pokok"],["n.wajib","Simpanan wajib"],["n.khusus","Simpanan khusus"],["n.hibah","Dana hibah"],["n.cad","Cadangan"],["n.shu","SHU tahun lalu"]]],
+  ["Posisi akhir tahun berjalan: bagian non-anggota", [["x.ptoko","Piutang toko"],["x.itoko","Investasi toko"],["x.brankas","Brankas"],["x.akum","Akumulasi penyusutan brankas"],["x.dpend","Dana pendidikan"],["x.dsos","Dana sosial"],["x.dhib","Dana hibah"],["x.cad","Cadangan"],["x.byd","Beban yang masih harus dibayar"]]],
+  ["Rugi-laba tahun berjalan: bagian non-anggota", [["r.lain","Pendapatan lain-lain"],["r.atk","ATK"],["r.tak","Beban piutang tak tertagih"],["r.beban","Pengeluaran tahun berjalan"],["r.pajak","Pajak"]]],
+  ["Rugi-laba tahun lalu (pembanding)", [["l.jasa","Jasa simpan pinjam"],["l.lain","Pendapatan lain-lain"],["l.atk","ATK"],["l.tak","Beban piutang tak tertagih"],["l.beban","Pengeluaran"],["l.pajak","Pajak"],["l.shu","SHU"]]],
+  ["Angka Excel untuk pemeriksaan silang (opsional)", [["xl.kas","Kas"],["xl.psp","Piutang simpan pinjam"],["xl.pokok","Simpanan pokok"],["xl.wajib","Simpanan wajib"],["xl.sukarela","Simpanan sukarela"],["xl.khusus","Simpanan khusus"],["xl.jasa","Jasa simpan pinjam"],["xl.shu","SHU"],["xl.total","Total aset"]]]
+];
+const LTEKS = [["ttd.ketua","Nama Ketua"],["ttd.bend","Nama Bendahara"],["ttd.tgl","Kota dan tanggal (untuk tanda tangan saat cetak)"]];
+const accR = v => { v = Math.round(Number(v) || 0); return `<span class="ac"><span>Rp</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`; };
+const LR = (l, vs, c = "") => `<tr class="${c === "t" ? "jt" : c}"><td>${l}</td>${vs.map(v => `<td>${v == null ? "" : typeof v === "string" ? v : accR(v)}</td>`).join("")}</tr>`;
+const LS = (l, n) => `<tr class="s"><td colspan="${n}">${l}</td></tr>`;
+const LT = (h, rows) => `<table class="lp"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.join("")}</table>`;
+const LW = (t, sub, body, x = "") => `<div class="win ${x}"><div class="wh">${t}${sub ? `<span class="sub2">${sub}</span>` : ""}</div><div class="wb">${body}</div></div>`;
+let LD = {tahun: null, I: null, S: null};
+
+async function isianBaca(y) {
+  const {data, error} = await db.from("laporan_isian").select("kunci,nilai,teks").eq("tahun", y);
+  if (error) throw new Error(/laporan_isian|relation|does not exist/i.test(error.message) ? "Tabel laporan_isian belum ada. Jalankan sql/01-tabel-laporan.sql di Supabase." : error.message);
+  const I = {}; (data || []).forEach(r => I[r.kunci] = r.teks != null && r.nilai == null ? r.teks : Number(r.nilai));
+  return I;
+}
+async function trxBaca(y) {   // jumlah bersih per bulan dan jenis (transaksi pembatalan ikut menetralkan)
+  const S = {}, size = 1000; let from = 0;
+  for (;;) {
+    const {data, error} = await db.from("transaksi").select("periode,jenis,jumlah").gte("periode", y + "-01-01").lte("periode", y + "-12-31").order("id").range(from, from + size - 1);
+    if (error) throw new Error(error.message);
+    data.forEach(t => { const m = +t.periode.slice(5, 7) - 1; ((S[m] ??= {})[t.jenis] = (S[m][t.jenis] || 0) + Number(t.jumlah)); });
+    if (data.length < size) break; from += size;
+  }
+  return S;
+}
+function lapHitung(I, S, u) {
+  const g = k => Number(I[k]) || 0, T = {};
+  for (let m = 0; m <= u; m++) for (const [j, v] of Object.entries(S[m] || {})) T[j] = (T[j] || 0) + v;
+  const t = j => T[j] || 0;
+  const Z = {pok: g("n.pokok") + t("pokok"), w: g("n.wajib") + t("wajib"), k: g("n.khusus") + t("khusus"),
+             s: g("n.sukarela") + t("sukarela_setor") - t("sukarela_ambil"), p: g("n.psp") + t("pinjaman_baru") - t("angsuran")};
+  const x = {ptoko: g("x.ptoko"), itoko: g("x.itoko"), brankas: g("x.brankas"), akum: g("x.akum"), dpend: g("x.dpend"), dsos: g("x.dsos"), dhib: g("x.dhib"), cad: g("x.cad"), byd: g("x.byd")};
+  const r = {lain: g("r.lain"), atk: g("r.atk"), tak: g("r.tak"), beban: g("r.beban"), pajak: g("r.pajak")};
+  const jasa = t("jasa_pinjaman"), kotor = jasa + r.lain, bo = r.atk + r.tak + r.beban, tp = bo + r.pajak, shu = kotor - tp;
+  const lk = x.dpend + x.dsos + Z.s + x.byd, eq = Z.pok + Z.w + Z.k + x.dhib + x.cad + shu;
+  const kas = lk + eq - (Z.p + x.itoko + x.ptoko + x.brankas - x.akum);
+  return {Z, x, r, jasa, kotor, bo, tp, shu, lk, eq, kas};
+}
+async function laporan() {
+  const y = +$("#ly").value || new Date().getFullYear(); $("#ly").value = y;
+  if (!$("#lm").options.length) $("#lm").innerHTML = BLN.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+  const box = $("#lbox"); box.innerHTML = '<p class="lpn">Memuat…</p>';
+  try {
+    const [I, S] = await Promise.all([isianBaca(y), trxBaca(y)]);
+    LD = {tahun: y, I, S};
+    if ($("#lm").dataset.y != y) { const used = Object.keys(S).map(Number); $("#lm").value = used.length ? Math.max(...used) : 11; $("#lm").dataset.y = y; }
+    laporanGambar();
+  } catch (e) { box.innerHTML = ""; msg("Gagal memuat laporan: " + (e.message || e), 1); }
+}
+function laporanGambar() {
+  const {tahun: y, I, S} = LD, box = $("#lbox"); if (y == null) return;
+  const u = +$("#lm").value, c = lapHitung(I, S, u), g = k => Number(I[k]) || 0, bn = BLN[u], h1 = `s.d. ${bn.slice(0, 3)} ${y}`, h0 = String(y - 1);
+  if (!Object.keys(I).some(k => /^[nxrl]\./.test(k))) { box.innerHTML = `<p class="lpn bad">Isian laporan tahun ${y} belum ada. Isi di tab "Isian laporan", atau jalankan sql/02-isian-2026.sql.</p>`; return; }
+  const {Z, x, r} = c, noprint = h => h.replace(/class="lpn/g, 'class="noprint lpn');
+  // --- Rugi-laba komparatif
+  const k0 = g("l.jasa") + g("l.lain"), bo0 = g("l.atk") + g("l.tak") + g("l.beban"), tp0 = bo0 + g("l.pajak");
+  const rl = LT(["Uraian", h1, h0], [LS("PENGHASILAN", 3), LR("Jasa simpan pinjam", [c.jasa, g("l.jasa")]), LR("Pendapatan lain-lain", [r.lain, g("l.lain")]), LR("Jumlah penghasilan", [c.kotor, k0], "t"),
+    LS("BEBAN", 3), LR("ATK", [r.atk, g("l.atk")]), LR("Beban piutang tak tertagih", [r.tak, g("l.tak")]), LR("Pengeluaran tahun berjalan", [r.beban, g("l.beban")]), LR("Total beban operasional", [c.bo, bo0], "t"),
+    LR("Pajak", [r.pajak, g("l.pajak")]), LR("Total pengeluaran", [c.tp, tp0], "t"), LR("SISA HASIL USAHA (SHU)", [c.shu, k0 - tp0], "gt")]);
+  // --- Neraca komparatif
+  const al = c.kas + Z.p + x.itoko + x.ptoko, at = x.brankas - x.akum, al0 = g("n.kas") + g("n.psp") + g("n.itoko") + g("n.ptoko"), at0 = g("n.brankas") - g("n.akum");
+  const kw = x.dpend + x.dsos + Z.s + x.byd, kw0 = g("n.dpend") + g("n.dsos") + g("n.sukarela") + g("n.byd"), eq0 = g("n.pokok") + g("n.wajib") + g("n.khusus") + g("n.hibah") + g("n.cad") + g("n.shu");
+  const nr = LT(["Uraian", "Per " + h1.slice(5), "Per akhir " + h0], [LS("ASET LANCAR", 3), LR("Kas (penyeimbang)", [c.kas, g("n.kas")]), LR("Piutang simpan pinjam", [Z.p, g("n.psp")]), LR("Investasi toko", [x.itoko, g("n.itoko")]), LR("Piutang toko", [x.ptoko, g("n.ptoko")]), LR("Jumlah aset lancar", [al, al0], "t"),
+    LS("ASET TIDAK LANCAR", 3), LR("Brankas", [x.brankas, g("n.brankas")]), LR("Akumulasi penyusutan brankas", [-x.akum, -g("n.akum")]), LR("Jumlah aset tidak lancar", [at, at0], "t"), LR("TOTAL ASET", [al + at, al0 + at0], "gt"),
+    LS("KEWAJIBAN JANGKA PENDEK", 3), LR("Dana pendidikan", [x.dpend, g("n.dpend")]), LR("Dana sosial", [x.dsos, g("n.dsos")]), LR("Simpanan sukarela", [Z.s, g("n.sukarela")]), LR("Beban yang masih harus dibayar", [x.byd, g("n.byd")]), LR("Jumlah kewajiban", [kw, kw0], "t"),
+    LS("EKUITAS", 3), LR("Simpanan pokok", [Z.pok, g("n.pokok")]), LR("Simpanan wajib", [Z.w, g("n.wajib")]), LR("Simpanan khusus", [Z.k, g("n.khusus")]), LR("Dana hibah", [x.dhib, g("n.hibah")]), LR("Cadangan", [x.cad, g("n.cad")]), LR("SHU tahun berjalan", [c.shu, g("n.shu")]), LR("Jumlah ekuitas", [c.eq, eq0], "t"),
+    LR("TOTAL KEWAJIBAN DAN EKUITAS", [kw + c.eq, kw0 + eq0], "gt")]) + '<p class="lpn">Kas dihitung sebagai angka penyeimbang, jadi neraca selalu seimbang. Cocokkan Kas ini dengan saldo kas dan bank yang sebenarnya.</p>';
+  // --- Arus kas
+  const pn = [["Perolehan SHU", c.shu], ["Penyusutan brankas (tidak tunai)", x.akum - g("n.akum")], ["Piutang simpan pinjam", -(Z.p - g("n.psp"))], ["Piutang toko", -(x.ptoko - g("n.ptoko"))], ["Dana pendidikan", x.dpend - g("n.dpend")], ["Dana sosial", x.dsos - g("n.dsos")], ["Simpanan sukarela", Z.s - g("n.sukarela")], ["Beban yang masih harus dibayar", x.byd - g("n.byd")]];
+  const pg = [["Pembagian SHU tahun lalu", g("n.shu")], ["Investasi toko", x.itoko - g("n.itoko")], ["Pembelian brankas", x.brankas - g("n.brankas")]];
+  const pd = [["Simpanan pokok", Z.pok - g("n.pokok")], ["Simpanan wajib", Z.w - g("n.wajib")], ["Simpanan khusus", Z.k - g("n.khusus")], ["Dana hibah", x.dhib - g("n.hibah")], ["Cadangan", x.cad - g("n.cad")]];
+  const sm = a => a.reduce((t, v) => t + v[1], 0), aop = sm(pn) - sm(pg), apd = sm(pd), atot = aop + apd, aakh = g("n.kas") + atot;
+  const ar = LT(["Uraian", h1], [LS("I. AKTIVITAS OPERASI", 2), LS("Penerimaan", 2), ...pn.map(v => LR(v[0], [v[1]])), LR("Jumlah penerimaan", [sm(pn)], "t"), LS("Pengeluaran", 2), ...pg.map(v => LR(v[0], [v[1]])), LR("Jumlah pengeluaran", [sm(pg)], "t"), LR("Arus kas dari aktivitas operasi", [aop], "t"),
+    LS("II. AKTIVITAS INVESTASI", 2), LR("Arus kas dari aktivitas investasi", [0], "t"), LS("III. AKTIVITAS PENDANAAN", 2), ...pd.map(v => LR(v[0], [v[1]])), LR("Arus kas dari aktivitas pendanaan", [apd], "t"),
+    LR("TOTAL ARUS KAS (I + II + III)", [atot], "gt"), LR("Saldo awal kas", [g("n.kas")]), LR("SALDO AKHIR KAS", [aakh], "gt")]);
+  // --- Perubahan ekuitas
+  const ek = [["Simpanan pokok", g("n.pokok"), Z.pok], ["Simpanan wajib", g("n.wajib"), Z.w], ["Simpanan khusus", g("n.khusus"), Z.k], ["Dana hibah", g("n.hibah"), x.dhib], ["Cadangan", g("n.cad"), x.cad]];
+  const eR = ek.map(v => [v[0], v[1], Math.max(v[2] - v[1], 0), Math.max(v[1] - v[2], 0), v[2]]).concat([["SHU", g("n.shu"), c.shu, g("n.shu"), c.shu]]);
+  const eT = [1, 2, 3, 4].map(m => eR.reduce((t, v) => t + v[m], 0)), eok = Math.abs(eT[3] - c.eq) < 1;
+  const ttd = `<div class="ttd"><div>Mengetahui,<br>Ketua Koperasi<br><br><br><br><b><u>${esc(I["ttd.ketua"] || "")}</u></b></div><div>${esc(I["ttd.tgl"] || "")}<br>Bendahara<br><br><br><br><b><u>${esc(I["ttd.bend"] || "")}</u></b></div></div>`;
+  const eqt = LT(["Uraian", "Saldo awal", "(+)", "(−)", "Saldo akhir"], [...eR.map(v => LR(v[0], v.slice(1))), LR("JUMLAH", eT, "gt")]) + `<p class="noprint lpn ${eok ? "ok" : "bad"}">${eok ? "Jumlah saldo akhir sama dengan jumlah ekuitas di Neraca." : "Jumlah saldo akhir berbeda dari ekuitas di Neraca."}</p>` + ttd;
+  // --- Pemeriksaan silang dengan Excel (bila angka Excel diisi)
+  const ck = [["Kas", c.kas, "xl.kas"], ["Piutang simpan pinjam", Z.p, "xl.psp"], ["Simpanan pokok", Z.pok, "xl.pokok"], ["Simpanan wajib", Z.w, "xl.wajib"], ["Simpanan sukarela", Z.s, "xl.sukarela"], ["Simpanan khusus", Z.k, "xl.khusus"], ["Jasa simpan pinjam", c.jasa, "xl.jasa"], ["SHU", c.shu, "xl.shu"]].filter(v => I[v[2]] != null);
+  const bad = ck.filter(v => Math.abs(v[1] - Number(I[v[2]])) > 1).length;
+  const pk = ck.length ? `<table class="lp"><tr><th>Akun</th><th>Database</th><th>Excel</th><th>Selisih</th></tr>${ck.map(v => { const d = v[1] - Number(I[v[2]]), z = Math.abs(d) <= 1; return `<tr><td>${v[0]}</td><td>${accR(v[1])}</td><td>${accR(I[v[2]])}</td><td class="${z ? "ok" : "sl"}">${z ? "cocok" : accR(d)}</td></tr>`; }).join("")}</table><p class="lpn ${bad ? "bad" : "ok"}">${bad ? `<b>${bad} akun berbeda</b> dari Excel. Penyebab umum: data bulan belum lengkap sampai Desember, atau data database dan Excel belum sama.` : "Semua angka dari transaksi cocok dengan Excel."}</p>` : '<p class="lpn">Angka Excel pembanding belum diisi.</p>';
+  const warn = u < 11 ? `<p class="noprint lpn bad"><b>Peringatan:</b> laporan dihitung sampai ${bn}. Biaya, pajak, dan dana-dana memakai angka tahunan dari isian laporan, jadi laporan baru akurat setelah data Desember terisi.</p>` : "";
+  box.innerHTML = warn
+    + `<div class="cover"><h1>LAPORAN KEUANGAN</h1><p><b>KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR</b></p><p>Tahun Buku ${y}</p><p>Per akhir ${bn} ${y}</p><p style="margin-top:44px;font-size:14px">Isi: Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas</p></div>`
+    + LW("Perhitungan Hasil Usaha (Rugi-Laba) Komparatif", `${h1} dibanding ${h0}`, rl)
+    + LW("Neraca Komparatif", `Per akhir ${bn} ${y} dibanding akhir ${h0}`, noprint(nr))
+    + LW("Arus Kas", `Per akhir ${bn} ${y}`, ar)
+    + LW("Perubahan Ekuitas", `Per akhir ${bn} ${y}`, eqt)
+    + LW("Pemeriksaan silang dengan Excel", "Hitungan dari transaksi database vs angka Excel", pk, "noprint");
+}
+$("#ly").onchange = laporan; $("#lm").onchange = laporanGambar; $("#lpr").onclick = () => window.print();
+
+// ---- Isian laporan (angka tingkat koperasi) ----
+async function isianTampil() {
+  const y = +$("#iy").value || new Date().getFullYear(); $("#iy").value = y;
+  const box = $("#ibox"); box.innerHTML = '<p class="lpn">Memuat…</p>';
+  let I; try { I = await isianBaca(y); } catch (e) { box.innerHTML = ""; return msg(e.message, 1); }
+  const inp = (k, v) => `<input class="ci" type="number" step="any" data-k="${k}" data-o="${v ?? ""}" value="${v ?? ""}" inputmode="decimal">`;
+  box.innerHTML = LGRUP.map(([t, defs]) => LW(t, "", `<table class="lp il">${defs.map(([k, l]) => `<tr><td>${l}</td><td>${inp(k, I[k])}</td></tr>`).join("")}</table>`)).join("")
+    + LW("Tanda tangan (untuk cetak)", "", `<table class="lp il">${LTEKS.map(([k, l]) => `<tr><td>${l}</td><td><input class="cx" type="text" data-k="${k}" data-o="${esc(I[k] ?? "")}" value="${esc(I[k] ?? "")}"></td></tr>`).join("")}</table>`);
+}
+$("#iy").onchange = isianTampil;
+$("#isv").onclick = async () => {
+  const y = +$("#iy").value, rows = [];
+  document.querySelectorAll("#ibox [data-k]").forEach(el => {
+    if (el.value === el.dataset.o || el.value === "") return;
+    rows.push(el.type === "number" ? {tahun: y, kunci: el.dataset.k, nilai: Number(el.value), teks: null} : {tahun: y, kunci: el.dataset.k, nilai: null, teks: el.value.trim()});
+  });
+  if (!rows.length) return msg("Tidak ada perubahan untuk disimpan.");
+  if (!confirm(`Simpan ${rows.length} isian untuk tahun ${y}?`)) return;
+  const {error} = await db.from("laporan_isian").upsert(rows, {onConflict: "tahun,kunci"});
+  if (error) return msg(error.message, 1);
+  msg(`${rows.length} isian tahun ${y} tersimpan.`); isianTampil();
 };
 
 start();
