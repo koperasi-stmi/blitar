@@ -116,6 +116,14 @@ tr.ambil td{color:var(--bad)}
 .sub2{font-weight:400;opacity:.9;margin-left:8px;font-size:12px}
 .ci{display:inline-block;width:170px;margin:0;padding:5px 8px;text-align:right}.cx{display:inline-block;width:280px;margin:0;padding:5px 8px}
 .il td{vertical-align:middle}
+.pkg{display:none}.lbar{margin:10px 0 12px}.lmb{padding:9px 18px!important;font-weight:600;font-size:14px!important}
+.lmenu{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.lmenu .lg1{padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--bg)}
+.lmenu button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.lmenu button:hover{background:var(--bg)}.lmenu button.on{background:var(--acc);color:var(--on);font-weight:600}
+.nl th,.nl td{font-size:12px;padding:5px 6px}.nl th{text-align:center;border-left:1px solid var(--line)}.nl td:nth-child(2){text-align:left;white-space:nowrap}
+.nl td:nth-child(n+3){border-left:1px solid var(--line)}.nl td:nth-child(1),.nl th:first-child{text-align:left;border-left:0;color:var(--mut)}.nlw{max-height:none!important}
+.nl{width:auto;min-width:100%}.nl .ac{gap:0;justify-content:flex-end}.nl .ac .v{padding-right:.3em}.nl .ac .v.ng{padding-right:0}.nl td:nth-child(n+3){min-width:84px}.nl th{padding:5px 4px}
 .cover{display:none}.ttd{display:none;justify-content:space-around;margin-top:44px;text-align:center}
 @media print{
   :root{--bg:#fff!important;--card:#fff!important;--ink:#000!important;--mut:#444!important;--line:#999!important;--acc:#1b5e46!important;--bad:#900!important;--gold:#333!important;color-scheme:light!important}
@@ -131,6 +139,7 @@ tr.ambil td{color:var(--bad)}
   tr{break-inside:avoid}
   .cover{display:block!important;text-align:center;padding:110px 20px;break-after:page}.cover h1{font-size:28px;margin:0 0 14px}.cover p{margin:8px 0;font-size:16px}
   .ttd{display:flex!important}
+  .pkg{display:block}
   @page{size:A4;margin:12mm}
 }
 </style>
@@ -276,7 +285,7 @@ function show(w) { $("#login").hidden = w !== "login"; $("#app").hidden = w !== 
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  msg("");
+  msg(""); if (t === "laporan") { lapV = ""; lapMenu = true; }
   ({bulanan, riwayat, saldo, bulan, laporan, isian: isianTampil}[t] || (() => {}))();
 }
 const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
@@ -578,12 +587,12 @@ const LGRUP = [
   ["Angka Excel untuk pemeriksaan silang (opsional)", [["xl.kas","Kas"],["xl.psp","Piutang simpan pinjam"],["xl.pokok","Simpanan pokok"],["xl.wajib","Simpanan wajib"],["xl.sukarela","Simpanan sukarela"],["xl.khusus","Simpanan khusus"],["xl.jasa","Jasa simpan pinjam"],["xl.shu","SHU"],["xl.total","Total aset"]]]
 ];
 const LTEKS = [["ttd.ketua","Nama Ketua"],["ttd.bend","Nama Bendahara"],["ttd.tgl","Kota dan tanggal (untuk tanda tangan saat cetak)"]];
-const accR = v => { v = Math.round(Number(v) || 0); return `<span class="ac"><span>Rp</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`; };
+const accR = (v, p = "Rp") => { v = Math.round(Number(v) || 0); return `<span class="ac"><span>${p}</span><span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span></span>`; };
 const LR = (l, vs, c = "") => `<tr class="${c === "t" ? "jt" : c}"><td>${l}</td>${vs.map(v => `<td>${v == null ? "" : typeof v === "string" ? v : accR(v)}</td>`).join("")}</tr>`;
 const LS = (l, n) => `<tr class="s"><td colspan="${n}">${l}</td></tr>`;
 const LT = (h, rows) => `<table class="lp"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.join("")}</table>`;
 const LW = (t, sub, body, x = "") => `<div class="win ${x}"><div class="wh">${t}${sub ? `<span class="sub2">${sub}</span>` : ""}</div><div class="wb">${body}</div></div>`;
-let LD = {tahun: null, I: null, S: null};
+let LD = {tahun: null, I: null, S: null}, lapV = "", lapMenu = false, LAPW = {}, LAPPKG = "", LAPWARN = "";
 
 async function isianBaca(y) {
   const {data, error} = await db.from("laporan_isian").select("kunci,nilai,teks").eq("tahun", y);
@@ -625,6 +634,43 @@ async function laporan() {
     laporanGambar();
   } catch (e) { box.innerHTML = ""; msg("Gagal memuat laporan: " + (e.message || e), 1); }
 }
+function nlajur(c, g, S, u, bn, y) {
+  const T = {}; for (let m = 0; m <= u; m++) for (const [j, v] of Object.entries(S[m] || {})) T[j] = (T[j] || 0) + v;
+  const t = j => T[j] || 0, {Z, x, r} = c, SL = g("n.shu");
+  const ds = (o, e) => { const n = e - o; return n > 0 ? [n, 0] : [0, -n]; };      // akun bersaldo debit: [E, F]
+  const cr = (o, e) => { const n = e - o; return n > 0 ? [0, n] : [-n, 0]; };      // akun bersaldo kredit: [E, F]
+  const pol = (o, e, p) => { const f0 = p * SL, n = e - o, E = Math.max(0, f0 - n); return [E, n + E]; };   // dana: 5% SHU lalu masuk, pemakaian keluar
+  const mk = (k, nm, ty, C, D, EF) => ({k, nm, ty, C: C || 0, D: D || 0, E: EF ? EF[0] : 0, F: EF ? EF[1] : 0});
+  const R = [
+    mk(1000, "K A S", "A", g("n.kas"), 0), mk(1020, "Piutang Simpan Pinjam", "A", g("n.psp"), 0, [t("pinjaman_baru"), t("angsuran")]),
+    mk(1052, "Piutang Toko", "A", g("n.ptoko"), 0, ds(g("n.ptoko"), x.ptoko)), mk(1053, "Investasi Toko", "A", g("n.itoko"), 0, ds(g("n.itoko"), x.itoko)),
+    mk(1110, "Brankas", "A", g("n.brankas"), 0, ds(g("n.brankas"), x.brankas)), mk(1112, "Akum. Peny Brankas", "L", 0, g("n.akum"), cr(g("n.akum"), x.akum)),
+    mk(2010, "Jasa Anggota", "L", 0, 0, [.5 * SL, .5 * SL]), mk(2020, "Jasa Pengurus", "L", 0, 0, [.1 * SL, .1 * SL]),
+    mk(2030, "Simpanan Sukarela", "L", 0, g("n.sukarela"), [t("sukarela_ambil"), t("sukarela_setor")]), mk(2040, "Dana Kes. Karyawan", "L", 0, 0, [.05 * SL, .05 * SL]),
+    mk(2050, "Dana Pendidikan", "L", 0, g("n.dpend"), pol(g("n.dpend"), x.dpend, .05)), mk(2060, "Dana Sosial", "L", 0, g("n.dsos"), pol(g("n.dsos"), x.dsos, .05)),
+    mk(2070, "Dana Hibah", "L", 0, g("n.hibah"), cr(g("n.hibah"), x.dhib)), mk(2120, "Simpanan Khusus", "L", 0, g("n.khusus"), cr(g("n.khusus"), Z.k)),
+    mk(3000, "Simpanan Pokok", "L", 0, g("n.pokok"), cr(g("n.pokok"), Z.pok)), mk(3010, "Simpanan Wajib", "L", 0, g("n.wajib"), cr(g("n.wajib"), Z.w)),
+    mk(3020, "Cadangan", "L", 0, g("n.cad"), cr(g("n.cad"), x.cad)), mk(3030, "SHU Tahun Lalu", "L", 0, SL, [SL, 0]), mk(3040, "SHU Tahun Berjalan", "H", 0, 0),
+    mk(4010, "Jasa Simpan Pinjam", "R", 0, 0, [0, c.jasa]), mk(4040, "Pendapatan Lain-lain", "R", 0, 0, [0, r.lain]),
+    mk(5040, "ATK", "X", 0, 0, [r.atk, 0]), mk(5041, "Pajak", "X", 0, 0, [r.pajak, 0]), mk(5050, "Lain-lain", "X", 0, 0, [r.tak, 0]),
+    mk(5060, "Pengeluaran th. berjalan", "B", 0, 0, [r.beban - x.byd, 0]), mk(5070, "Pengeluaran yg hrs dibayar", "Y", 0, g("n.byd"), [g("n.byd"), 0])];
+  const kas = R[0]; kas.E = R.slice(1).reduce((a, w) => a + w.F, 0); kas.F = R.slice(1).reduce((a, w) => a + w.E, 0);   // kas = penyeimbang, seperti Excel
+  R.forEach(w => { w.G = w.C + w.E; w.H = w.D + w.F; const n = w.G - w.H; w.I = n > 0 ? n : 0; w.J = n < 0 ? -n : 0; w.K = w.ty === "B" ? x.byd : 0; w.L = w.ty === "Y" ? x.byd : 0; w.M = w.N = w.O = w.P = 0;
+    if (w.ty === "R") w.N = w.J; else if (w.ty === "X") w.M = w.I; else if (w.ty === "B") w.M = w.I + w.K;
+    else if (w.ty === "A" || w.ty === "L") { w.O = w.I; w.P = w.J; } else if (w.ty === "Y") { w.O = w.I; w.P = w.J + w.L; } });
+  const sh = R.reduce((a, w) => a + w.N - w.M, 0), H = R.find(w => w.ty === "H");
+  if (sh >= 0) { H.M = sh; H.P = sh; } else { H.N = -sh; H.O = -sh; }
+  const cols = "CDEFGHIJKLMNOP".split(""), tot = {}; cols.forEach(k => tot[k] = R.reduce((a, w) => a + w[k], 0));
+  const pair = [["C", "D"], ["E", "F"], ["G", "H"], ["I", "J"], ["K", "L"], ["M", "N"], ["O", "P"]], bal = pair.every(([a, b]) => Math.abs(tot[a] - tot[b]) < 1);
+  const kasOk = Math.abs(kas.O - c.kas) < 1, shuOk = Math.abs(sh - c.shu) < 1;
+  const hd = ["Neraca Awal", "Neraca Perubahan", "Neraca Percobaan", "Neraca Sisa", "Neraca Adjustment", "Neraca Rugi/Laba", "Neraca Akhir"];
+  const html = `<div class="t nlw"><table class="lp nl"><tr><th rowspan="2">Perk.</th><th rowspan="2">Perkiraan</th>${hd.map(h => `<th colspan="2">${h}</th>`).join("")}</tr><tr>${hd.map(() => "<th>D</th><th>K</th>").join("")}</tr>`
+    + R.map(w => `<tr><td>${w.k}</td><td>${w.nm}</td>${cols.map(k => `<td>${accR(w[k], "")}</td>`).join("")}</tr>`).join("")
+    + `<tr class="gt"><td></td><td>J U M L A H</td>${cols.map(k => `<td>${accR(tot[k], "")}</td>`).join("")}</tr></table></div>`
+    + `<p class="lpn ${bal && kasOk && shuOk ? "ok" : "bad"}">${bal ? "Jumlah Debet sama dengan Kredit di ketujuh pasang kolom." : "<b>Jumlah Debet dan Kredit berbeda</b> di sebagian kolom."} ${kasOk ? "Kas akhir sama dengan Kas di Neraca." : "<b>Kas akhir berbeda dari Kas di Neraca.</b>"} ${shuOk ? "SHU tahun berjalan sama dengan Rugi-Laba." : "<b>SHU berbeda dari Rugi-Laba.</b>"}</p>`
+    + `<p class="lpn">Angka dalam Rupiah. Kas adalah angka penyeimbang (jumlah semua penerimaan dikurangi pengeluaran). Pembagian SHU tahun lalu memakai persentase tetap seperti di Excel: Jasa Anggota 50%, Jasa Pengurus 10%, Dana Kesejahteraan 5%, Dana Pendidikan 5%, Dana Sosial 5%, Cadangan 25%.</p>`;
+  return {html, R, tot};
+}
 function laporanGambar() {
   const {tahun: y, I, S} = LD, box = $("#lbox"); if (y == null) return;
   const u = +$("#lm").value, c = lapHitung(I, S, u), g = k => Number(I[k]) || 0, bn = BLN[u], h1 = `s.d. ${bn.slice(0, 3)} ${y}`, h0 = String(y - 1);
@@ -662,14 +708,29 @@ function laporanGambar() {
   const bad = ck.filter(v => Math.abs(v[1] - Number(I[v[2]])) > 1).length;
   const pk = ck.length ? `<table class="lp"><tr><th>Akun</th><th>Database</th><th>Excel</th><th>Selisih</th></tr>${ck.map(v => { const d = v[1] - Number(I[v[2]]), z = Math.abs(d) <= 1; return `<tr><td>${v[0]}</td><td>${accR(v[1])}</td><td>${accR(I[v[2]])}</td><td class="${z ? "ok" : "sl"}">${z ? "cocok" : accR(d)}</td></tr>`; }).join("")}</table><p class="lpn ${bad ? "bad" : "ok"}">${bad ? `<b>${bad} akun berbeda</b> dari Excel. Penyebab umum: data bulan belum lengkap sampai Desember, atau data database dan Excel belum sama.` : "Semua angka dari transaksi cocok dengan Excel."}</p>` : '<p class="lpn">Angka Excel pembanding belum diisi.</p>';
   const warn = u < 11 ? `<p class="noprint lpn bad"><b>Peringatan:</b> laporan dihitung sampai ${bn}. Biaya, pajak, dan dana-dana memakai angka tahunan dari isian laporan, jadi laporan baru akurat setelah data Desember terisi.</p>` : "";
-  box.innerHTML = warn
-    + `<div class="cover"><h1>LAPORAN KEUANGAN</h1><p><b>KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR</b></p><p>Tahun Buku ${y}</p><p>Per akhir ${bn} ${y}</p><p style="margin-top:44px;font-size:14px">Isi: Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas</p></div>`
-    + LW("Perhitungan Hasil Usaha (Rugi-Laba) Komparatif", `${h1} dibanding ${h0}`, rl)
-    + LW("Neraca Komparatif", `Per akhir ${bn} ${y} dibanding akhir ${h0}`, noprint(nr))
-    + LW("Arus Kas", `Per akhir ${bn} ${y}`, ar)
-    + LW("Perubahan Ekuitas", `Per akhir ${bn} ${y}`, eqt)
-    + LW("Pemeriksaan silang dengan Excel", "Hitungan dari transaksi database vs angka Excel", pk, "noprint");
+  const pcs = (b, d) => d ? ((b - d) / Math.abs(d) * 100).toFixed(1).replace(".", ",") + "%" : "-", KR = (l, b, d, cl = "") => LR(l, [b, d, b - d, pcs(b, d)], cl);
+  const kp = LT(["Uraian", "Per " + h1.slice(5), "Per akhir " + h0, "Selisih", "%"], [LS("ASET", 5), KR("Kas (penyeimbang)", c.kas, g("n.kas")), KR("Piutang simpan pinjam", Z.p, g("n.psp")), KR("Investasi toko", x.itoko, g("n.itoko")), KR("Piutang toko", x.ptoko, g("n.ptoko")), KR("Brankas (setelah penyusutan)", at, at0), KR("TOTAL ASET", al + at, al0 + at0, "gt"),
+    LS("KEWAJIBAN", 5), KR("Dana pendidikan", x.dpend, g("n.dpend")), KR("Dana sosial", x.dsos, g("n.dsos")), KR("Simpanan sukarela", Z.s, g("n.sukarela")), KR("Beban yang masih harus dibayar", x.byd, g("n.byd")), KR("Jumlah kewajiban", kw, kw0, "t"),
+    LS("EKUITAS", 5), KR("Simpanan pokok", Z.pok, g("n.pokok")), KR("Simpanan wajib", Z.w, g("n.wajib")), KR("Simpanan khusus", Z.k, g("n.khusus")), KR("Dana hibah", x.dhib, g("n.hibah")), KR("Cadangan", x.cad, g("n.cad")), KR("SHU tahun berjalan", c.shu, g("n.shu")), KR("Jumlah ekuitas", c.eq, eq0, "t"), KR("TOTAL KEWAJIBAN DAN EKUITAS", kw + c.eq, kw0 + eq0, "gt"),
+    LS("HASIL USAHA", 5), KR("Jasa simpan pinjam", c.jasa, g("l.jasa")), KR("Pendapatan lain-lain", r.lain, g("l.lain")), KR("Total beban operasional", c.bo, bo0), KR("Pajak", r.pajak, g("l.pajak")), KR("SISA HASIL USAHA (SHU)", c.shu, k0 - tp0, "gt")])
+    + `<p class="lpn">Kolom tahun ini dihitung sampai ${bn}, sedangkan kolom ${h0} satu tahun penuh, jadi selisih hasil usaha baru sebanding setelah data Desember terisi.</p>`;
+  const nlz = nlajur(c, g, S, u, bn, y), sel = (t, sub, body) => LW(t, sub, body, "noprint");
+  LAPW = {nl: sel("Neraca Lajur", `Per akhir ${bn} ${y}`, nlz.html), kp: sel("Komparatif", `${h1} dibanding akhir ${h0}`, kp), rl: sel("Perhitungan Hasil Usaha (Rugi-Laba) Komparatif", `${h1} dibanding ${h0}`, rl),
+    nr: sel("Neraca Komparatif", `Per akhir ${bn} ${y} dibanding akhir ${h0}`, nr), ak: sel("Arus Kas", `Per akhir ${bn} ${y}`, ar), ek: sel("Perubahan Ekuitas", `Per akhir ${bn} ${y}`, eqt),
+    pk: sel("Pemeriksaan silang dengan Excel", "Hitungan dari transaksi database vs angka Excel", pk)};
+  LAPWARN = warn;
+  LAPPKG = `<div class="pkg"><div class="cover"><h1>LAPORAN KEUANGAN</h1><p><b>KOPERASI GURU DAN KARYAWAN SMK ISLAM 1 BLITAR</b></p><p>Tahun Buku ${y}</p><p>Per akhir ${bn} ${y}</p><p style="margin-top:44px;font-size:14px">Isi: Perhitungan Hasil Usaha, Neraca, Arus Kas, Perubahan Ekuitas</p></div>`
+    + LW("Perhitungan Hasil Usaha (Rugi-Laba) Komparatif", `${h1} dibanding ${h0}`, rl) + LW("Neraca Komparatif", `Per akhir ${bn} ${y} dibanding akhir ${h0}`, noprint(nr)) + LW("Arus Kas", `Per akhir ${bn} ${y}`, ar) + LW("Perubahan Ekuitas", `Per akhir ${bn} ${y}`, eqt) + `</div>`;
+  lapRender();
 }
+const LMENU = [["Laporan utama", [["nl", "Neraca Lajur"], ["kp", "Komparatif"], ["rl", "Rugi-Laba Komparatif"], ["nr", "Neraca Komparatif"], ["ak", "Arus Kas"], ["ek", "Perubahan Ekuitas"]]], ["Pemeriksaan", [["pk", "Pemeriksaan silang dengan Excel"]]]];
+function lapRender() {
+  const box = $("#lbox"), cur = (LMENU.flatMap(g => g[1]).find(v => v[0] === lapV) || [])[1];
+  const menu = lapMenu ? `<div class="lmenu noprint">${LMENU.map(g => `<div class="lg1">${g[0]}</div>${g[1].map(v => `<button type="button" class="${v[0] === lapV ? "on" : ""}" data-lv="${v[0]}">${v[1]}</button>`).join("")}`).join("")}</div>` : "";
+  box.innerHTML = LAPWARN + `<div class="lbar noprint"><button type="button" class="s lmb" data-lmenu="1" aria-expanded="${lapMenu}">${cur ? esc(cur) : "Pilih laporan"} ${lapMenu ? "\u25B4" : "\u25BE"}</button></div>` + menu
+    + (lapV && LAPW[lapV] ? LAPW[lapV] : `<p class="noprint lpn">Belum ada laporan yang ditampilkan. Pilih jenis laporan dari menu <b>Pilih laporan</b>.</p>`) + LAPPKG;
+}
+$("#lbox").onclick = e => { const b = e.target.closest("[data-lv],[data-lmenu]"); if (!b) return; if (b.dataset.lv !== undefined) { lapV = b.dataset.lv; lapMenu = false; } else lapMenu = !lapMenu; lapRender(); };
 $("#ly").onchange = laporan; $("#lm").onchange = laporanGambar; $("#lpr").onclick = () => window.print();
 
 // ---- Isian laporan (angka tingkat koperasi) ----
