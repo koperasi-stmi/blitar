@@ -97,10 +97,14 @@ tr.ambil td{color:var(--bad)}
 .wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
 .mh{text-align:center;padding:6px 0 8px}.mh .no{color:var(--mut)}.mh .nm{font:700 22px/1.2 Georgia,"Times New Roman",serif;margin:0}
 #mem main{padding-top:0!important}
-.wb .t table{min-width:520px}
+.wb .t table{min-width:0}
 .wb .t th,.wb .t td{white-space:nowrap}
-.wb .t th:nth-child(3),.wb .t td:nth-child(3){padding-left:28px;padding-right:12px}
-.wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:40px}
+.wb .t th:nth-child(3),.wb .t td:nth-child(3){padding-left:5px;padding-right:5px}
+.wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:5px}
+.wb .t th:last-child,.wb .t td:last-child{width:99%}
+.wb .t th,.wb .t td{padding-left:3px;padding-right:3px;font-size:12px}.wb .t th{font-size:10px;letter-spacing:.1px}.wb.wbt{padding-left:8px!important;padding-right:8px!important}
+.wb .t th:first-child,.wb .t td:first-child{padding-left:2px}
+.wb .t .ac{justify-content:flex-end;gap:.3em}.wb .t .ac .v,.wb .t .ac .v.ng{padding-right:0}
 .wb .t tr.ambil td,.wb .t tr.ambil td.n{color:var(--bad);font-weight:600}
 [hidden]{display:none!important}
 
@@ -279,6 +283,16 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 #tp .th .pv{height:38px;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
 #tp .th b{font-size:13.5px}#tp .th small{color:var(--mut);font-size:11px;margin-top:-4px}
 #tp .th.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}#tp .th.on b::after{content:" \2713";color:var(--acc)}
+
+/* baris Saham: tombol Detail + pop up cara hitung */
+.shr{display:flex;align-items:center;justify-content:flex-end;gap:10px}.shr .ac .v{padding-right:0}
+button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:99px;cursor:pointer}
+#dtm{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}#dtm.on{display:flex}
+#dtm .bx{width:100%;max-width:440px;max-height:80vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:14px 16px 16px}
+#dtm .hd2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:700 13px "Courier New",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+#dtm .hd2 button{background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+#dtm p{font-size:14px;line-height:1.6;margin:0 0 8px;color:var(--ink)}
+@media print{#dtm{display:none!important}}
 </style>
 </head>
 <body>
@@ -304,6 +318,8 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 </div>
 
 <div id="ts"><div id="tp" role="dialog" aria-label="Pilih tema"></div></div>
+
+<div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
   <nav id="nav"><button data-t="bulanan">Input bulanan</button><button data-t="catat">Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian">Isian laporan</button></nav>
@@ -374,7 +390,7 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   <main>
     <div class="mh"><div class="nm" id="mnm" data-fit="22" data-min="11"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
-    <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb">
+    <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb wbt">
       <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
       <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
       <p style="color:var(--mut);font-size:13px;margin-bottom:0">Hanya menampilkan transaksi tahun berjalan. Bila ada yang tidak sesuai, hubungi pengurus koperasi.</p>
@@ -598,6 +614,21 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   addEventListener("keydown", e => { if (e.key === "Escape") ts.classList.remove("on"); });
 })();
 
+// ---- Pop up Detail: cara hitung saham (untuk SHU) ----
+{
+  const f2 = v => Number(v).toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2}), m = $("#dtm");
+  const tutup = () => m.classList.remove("on");
+  document.addEventListener("click", e => {
+    if (e.target.closest("#dtb") && SAHAM) {
+      const tot = ["pokok", "wajib", "khusus", "sukarela"].reduce((t, k) => t + Number(SAHAM[k] || 0), 0), cur = tot / 15000, sh = Number(SAHAM.saham), pre = sh - cur;
+      $("#dtc").innerHTML = `<p>Tiap bulan, total simpanan (pokok + wajib + sukarela + khusus) dibagi Rp15.000, lalu hasil tiap bulan dijumlahkan sepanjang tahun ${esc(SAHAM.tahun)}. Saham menjadi dasar pembagian jasa simpanan dalam SHU.</p>`
+        + `<p>Total simpanan Anda Rp${rp(tot)} ÷ 15.000 = ${f2(cur)}${pre > 0 ? `<br>Ditambah saham bulan-bulan sebelumnya = ${f2(pre)}` : ""}<br><b>Saham = ${sh.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b> (ditampilkan ${sh.toLocaleString("id-ID", {maximumFractionDigits: 0})})</p>`;
+      m.classList.add("on");
+    } else if (e.target === m || e.target.closest("#dtx")) tutup();
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
+}
+
 // Tombol keluar: ikon bulat di header; klik -> muncul tombol "Keluar"
 {
   const o = $("#huo"), l = $("#hul"); let tm;
@@ -613,6 +644,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
 }
 
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
+let SAHAM = null;
 async function anggotaView(s) {
   $("#hno").textContent = s.no_anggota; $("#hun").textContent = s.nama;
   $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
@@ -629,7 +661,8 @@ async function anggotaView(s) {
       + row("", "Sisa Pinjaman", s.sisa_pinjaman, "pj")
       + '<tr class="gap"><td colspan="2"></td></tr>'
       + (s.saham == null ? '<tr><td>Saham (untuk SHU)</td><td class="sm" style="text-align:right">belum tersedia</td></tr>'
-        : `<tr><td>Saham (untuk SHU)</td><td><span class="ac"><span></span><span class="v">${Number(s.saham).toLocaleString("id-ID", {maximumFractionDigits: 0})}</span></span></td></tr>`);
+        : `<tr><td>Saham (untuk SHU)</td><td><span class="shr"><span class="ac"><span></span><span class="v">${Number(s.saham).toLocaleString("id-ID", {maximumFractionDigits: 0})}</span></span><button type="button" class="dtb" id="dtb">Detail</button></span></td></tr>`);
+  SAHAM = s;
   show("mem");
   const {data, error} = await db.rpc("transaksi_saya");
   if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
