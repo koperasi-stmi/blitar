@@ -552,11 +552,24 @@ function pinMode() {
   document.addEventListener("selectionchange", () => { if (document.activeElement === p) pinSync(); });
   $("#sp").addEventListener("change", e => { p.type = e.target.checked ? "text" : "password"; pinSync(); });
   pinMode();
-  // angka 0 di kotak PIN yang kosong berputar 0-9; setelah diisi, kotaknya diam
-  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) { let t = 0; setInterval(() => {
-    if ($("#login").hidden || document.hidden) return; t++;
-    cs().forEach((c, i) => { if (!c.classList.contains("on")) c.firstChild.dataset.d = (t + i * 3) % 10; });
-  }, 90); }
+  // kotak PIN kosong: angkanya tidak berputar serempak. Tiap kotak bergantian berputar / berhenti pada waktu acak;
+  // dijaga agar selalu ada 2-3 kotak yang berputar (sisanya berhenti di satu angka).
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    const rnd = (a, b) => a + Math.random() * (b - a), now0 = Date.now();
+    const st = cs().map(() => ({roll: false, d: Math.floor(rnd(0, 10)), next: now0 + rnd(0, 1800)}));
+    setInterval(() => {
+      if ($("#login").hidden || document.hidden) return;
+      const now = Date.now(), box = cs(), em = box.map((c, i) => i).filter(i => !box[i].classList.contains("on"));
+      const lo = Math.min(2, em.length), hi = Math.min(3, em.length);
+      let n = em.filter(i => st[i].roll).length;
+      em.slice().sort(() => Math.random() - .5).forEach(i => {
+        const x = st[i]; if (now < x.next) return;
+        if (x.roll) { if (n <= lo) { x.next = now + rnd(300, 900); return; } x.roll = false; n--; x.next = now + rnd(700, 2200); }
+        else { if (n >= hi) { x.next = now + rnd(300, 900); return; } x.roll = true; n++; x.next = now + rnd(900, 2600); }
+      });
+      em.forEach(i => { const x = st[i]; if (x.roll) x.d = (x.d + 1) % 10; box[i].firstChild.dataset.d = x.d; });
+    }, 90);
+  }
 }
 
 // ---- Shrink-to-fit: teks ber-atribut data-fit dikecilkan sampai muat 1 baris ----
