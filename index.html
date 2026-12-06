@@ -299,6 +299,22 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
 .pjl .pg{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}.pjl .pg div{height:100%;border-radius:99px;background:linear-gradient(90deg,#2fae73,var(--acc))}
 .pjl .note{font-size:13px;color:var(--mut);margin:0}
 :root[data-theme] .wh{background:var(--acc);color:var(--on)}
+
+/* kartu Riwayat bulanan (anggota) */
+.rwo{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.rwo table{min-width:640px;width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rwo th{position:static;background:none;text-transform:none;letter-spacing:normal;font-size:13px;font-weight:700;color:var(--ink);text-align:center;padding:9px 8px;border-bottom:1px solid var(--acc)}
+.rwo th:first-child,.rwo td:first-child{text-align:left}
+.rwo td{padding:8px;border-bottom:0;white-space:nowrap}
+.rwo tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.rwo tbody tr.on td{background:color-mix(in srgb,var(--acc) 22%,var(--card));font-weight:700}
+.rwo tbody tr.on td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+.rwo .ac{gap:.6em;justify-content:space-between}.rwo .ac .v,.rwo .ac .v.ng{padding-right:0}
+.rwo td.n .ac{min-width:92px}.rwo td.n .tx{display:block;text-align:right}
+.bl-s{font-size:13.5px;margin:4px 0 8px}.bl-c{display:flex;flex-wrap:wrap;gap:6px}
+.bl-c span{padding:3px 11px;border-radius:99px;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:600}
+.bl-ok{color:var(--acc);font-weight:600}
+#mrw .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -397,6 +413,10 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
     <div class="mh"><div class="nm" id="mnm" data-fit="22" data-min="11"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
     <div class="win" id="mpj" hidden><div class="wh">Pinjaman</div><div class="wb" id="mpjb"></div></div>
+    <div class="win" id="mab" hidden><div class="wh">Angsuran bolong</div><div class="wb" id="mabb"></div></div>
+    <div class="win" id="mjb" hidden><div class="wh">Jasa bolong</div><div class="wb" id="mjbb"></div></div>
+    <div class="win" id="msb" hidden><div class="wh">Sukarela bolong</div><div class="wb" id="msbb"></div></div>
+    <div class="win" id="mrw" hidden><div class="wh">Riwayat bulanan</div><div class="wb"><div class="rwo" id="mrwb"></div><p class="note">Bila ada selisih, hubungi pengurus koperasi.</p></div></div>
     <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb wbt">
       <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
       <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
@@ -686,6 +706,52 @@ async function anggotaView(s) {
       ? `<div class="pjl">${r("Sisa pinjaman", sisa)}${r("Pinjaman baru" + rg, pb)}${r("Angsuran" + rg, an)}${r("Partisipasi jasa" + rg, js)}<div class="pg"><div style="width:${paid}%"></div></div><p class="note">${paid.toFixed(0)}% dari total pinjaman tahun ini sudah diangsur.</p></div>`
       : '<p class="note" style="margin:6px 0">Belum ada pinjaman tahun ini.</p>';
     $("#mpj").hidden = false;
+  }
+  // Kartu Riwayat bulanan: dihitung mundur dari saldo sekarang memakai transaksi tahun berjalan (pembalik mengurangi)
+  {
+    const BLN = ["Januari", "Pebruari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "Nopember", "Desember"];
+    const M = BLN.map(() => ({wj: 0, sp: 0, sa: 0, an: 0, pb: 0, js: 0, dt: 0, dp: 0, ada: false}));
+    data.forEach(x => {
+      const m = (+String(x.tanggal).slice(5, 7) || 0) - 1; if (m < 0 || m > 11) return;
+      const v = (x.pembalik ? -1 : 1) * Math.abs(Number(x.jumlah) || 0), o = M[m]; o.ada = true;
+      switch (x.jenis) {
+        case "wajib": o.wj += v; o.dt += v; break;
+        case "pokok": case "khusus": o.dt += v; break;
+        case "sukarela_setor": o.sp += v; o.dt += v; break;
+        case "sukarela_ambil": o.sa += v; o.dt -= v; break;
+        case "angsuran": o.an += v; o.dp -= v; break;
+        case "pinjaman_baru": o.pb += v; o.dp += v; break;
+        case "jasa_pinjaman": o.js += v; break;
+      }
+    });
+    const last = M.reduce((t, o, i) => o.ada ? i + 1 : t, 0);
+    const adaSaldo = s.pokok != null;
+    const totNow = adaSaldo ? sk.reduce((t, [k]) => t + Number(s[k]), 0) : 0, pjNow = Number(s.sisa_pinjaman) || 0;
+    // Kartu bolong: bulan (Jan sampai bulan transaksi terakhir) yang tidak ada pembayarannya
+    const bolong = (id, box, ttl, bln, ket, kosong) => {
+      $(box).innerHTML = !last ? '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>'
+        : kosong ? `<p class="note" style="margin:6px 0">${kosong}</p>`
+        : bln.length ? `<p class="bl-s"><b>${bln.length} bulan bolong</b> ${ket}</p><div class="bl-c">${bln.map(i => `<span>${BLN[i]}</span>`).join("")}</div>`
+        : `<p class="bl-s bl-ok" style="margin:6px 0">Tidak ada bulan yang bolong (Jan–${BLN[last - 1].slice(0, 3)}).</p>`;
+      $(id).hidden = false;
+    };
+    const pjAwal = i => pjNow - M.slice(i, last).reduce((t, x) => t + x.dp, 0);   // sisa pinjaman di awal bulan i
+    const bPj = f => adaSaldo ? M.map((o, i) => i).slice(0, last).filter(i => pjAwal(i) > 0 && f(M[i]) <= 0) : [];
+    const noSaldo = adaSaldo ? "" : "Saldo awal tahun ini belum diinput pengurus, sehingga bulan bolong belum bisa dihitung.";
+    bolong("#mab", "#mabb", "", bPj(o => o.an), "angsuran, padahal masih ada sisa pinjaman.", noSaldo);
+    bolong("#mjb", "#mjbb", "", bPj(o => o.js), "jasa pinjaman, padahal masih ada sisa pinjaman.", noSaldo);
+    bolong("#msb", "#msbb", "", M.map((o, i) => i).slice(0, last).filter(i => M[i].sp <= 0), "tanpa setoran sukarela.", "");
+    let rows = "";
+    for (let i = 0; i < last; i++) {
+      const o = M[i], later = M.slice(i + 1, last);
+      const tot = totNow - later.reduce((t, x) => t + x.dt, 0), pj = pjNow - later.reduce((t, x) => t + x.dp, 0);
+      rows += `<tr class="${i === last - 1 ? "on" : ""}"><td>${BLN[i]}</td><td class="n">${AC(o.wj)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td><td class="n">${AC(o.an)}</td><td class="n">${AC(o.pb)}</td>`
+        + (adaSaldo ? `<td class="n">${AC(tot)}</td><td class="n">${AC(Math.max(pj, 0))}</td>` : '<td class="n"><span class="tx">-</span></td><td class="n"><span class="tx">-</span></td>') + "</tr>";
+    }
+    $("#mrwb").innerHTML = last
+      ? `<table><thead><tr><th>Bulan</th><th>Wajib</th><th>Sukarela +</th><th>Sukarela −</th><th>Angsuran</th><th>Pinjaman baru</th><th>Total simpanan</th><th>Sisa pinjaman</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>';
+    $("#mrw").hidden = false;
   }
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
