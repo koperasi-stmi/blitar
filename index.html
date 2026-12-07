@@ -215,11 +215,15 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 #pnw.adm #dg{display:none}
 #pnw.bad #dg{border-color:var(--neg);box-shadow:inset 0 2px 8px #000,0 0 14px rgba(255,107,107,.5);animation:shake .4s}
 #pnw.bad .dgc b{color:var(--neg);text-shadow:0 0 10px var(--neg)}
-/* sinar horizontal di tengah kotak PIN, bergerak kiri -> kanan */
-#dg::after{content:"";position:absolute;left:0;top:calc(50% - 1.5px);width:280%;height:3px;pointer-events:none;z-index:3;border-radius:2px;
- background:linear-gradient(90deg,transparent 0,rgba(var(--cr),.35) 35%,var(--cy) 75%,rgba(255,255,255,.95) 96%,transparent 100%);
- box-shadow:0 0 6px rgba(var(--cr),.8);opacity:0;transform:translateX(-105%);animation:sinar 2s ease-in-out infinite}
-@keyframes sinar{0%{transform:translateX(-105%);opacity:0}.3%{opacity:1}5.7%{opacity:1}6%,100%{transform:translateX(40%);opacity:0}}
+/* kilatan lampu kamera di kotak PIN: letupan cahaya + kilau bintang, berulang tiap beberapa detik */
+#dg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;
+ background:radial-gradient(circle at 50% 45%,#fff 0,rgba(255,255,255,.92) 14%,rgba(var(--cr),.5) 46%,rgba(var(--cr),.14) 76%,transparent 100%);
+ opacity:0;animation:kilat 3.4s ease-out infinite}
+#dg::before{content:"";position:absolute;left:50%;top:45%;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none;z-index:3;
+ background:linear-gradient(90deg,transparent,#fff 50%,transparent) center/100% 2px no-repeat,linear-gradient(180deg,transparent,#fff 50%,transparent) center/2px 100% no-repeat,radial-gradient(circle,#fff 0,rgba(255,255,255,.4) 18%,transparent 55%);
+ opacity:0;transform:scale(.3);animation:kilau 3.4s ease-out infinite}
+@keyframes kilat{0%{opacity:0}1%{opacity:1}3%{opacity:.9}7%{opacity:.35}16%{opacity:0}100%{opacity:0}}
+@keyframes kilau{0%{opacity:0;transform:scale(.3)}1%{opacity:1;transform:scale(1)}8%{opacity:.6;transform:scale(1.15)}18%{opacity:0;transform:scale(1.3)}100%{opacity:0;transform:scale(.3)}}
 @keyframes roll{from{transform:translateY(-65%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
 @keyframes blink{50%{opacity:0}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -233,7 +237,7 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 #login .btn:hover{filter:brightness(1.08)}
 #login .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--bs),0 2px 4px rgba(0,0,0,.4),0 0 10px rgba(var(--cr),.3),inset 0 2px 6px rgba(0,0,0,.4)}
 #login .hyb{margin-top:10px;text-align:center;font:700 7px/1 Orbitron,"Share Tech Mono","Courier New",monospace;letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55);user-select:none}
-@media (prefers-reduced-motion:reduce){#login *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#login *,#login #dg::before,#login #dg::after{animation:none!important}}
 /* ===== Tema (37 pilihan, warna diambil dari aplikasi guru-karyawan) ===== */
 :root[data-theme]{--ink:var(--text);--mut:var(--muted);--acc:var(--cy);--on:var(--acf);--bad:var(--neg);--gold:var(--wr)}
 :root[data-theme="mesin"]{--bg:#050d0b;--card:#0a1814;--text:#d9f5e7;--muted:#86a99a;--line:#173630;--cy:#4de3ff;--cr:77,227,255;--b1:#5ae6ff;--b2:#1da3b8;--b3:#17788a;--bs:#0d4a58;--bb:#aaf3ff;--acf:#02161a;--acs:#0e2a2c;--inb:rgba(0,0,0,.4);--dg1:#010605;--dg2:#082019;--dgt:#4de3ff;--hd1:#0c2622;--hd2:#050e0c;--hdt:#4de3ff;--neg:#ff6b6b;--wr:#ffb454;--wrs:#2d2210;color-scheme:dark}
