@@ -133,7 +133,11 @@ function ubah(zid,f,val){
  if(!raf)raf=requestAnimationFrame(function(){raf=0;tulis()});
  simpan()}
 function reset(){ST=bersih(null);kotor=false;clearTimeout(tmSimpan);try{localStorage.removeItem(KEY)}catch(e){}tulis()}
-return{zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
+function ekspor(){if(!ST)ST=muat();return"TEMA-BLITAR "+JSON.stringify(ST)}
+function impor(t){var r;try{r=JSON.parse(String(t).replace(/^\s*TEMA-BLITAR\s*/,"").trim())}catch(e){return false}
+ if(!r||typeof r!=="object"||!r.z||!r.g)return false;
+ ST=bersih(r);kotor=true;tulis();tulisSimpan();return true}
+return{ekspor:ekspor,impor:impor,zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
  get:function(){if(!ST)ST=muat();return ST},
  latar:function(zid){if(!ST)ST=muat();return latar(ST.z[zid])}}
 })();
@@ -503,6 +507,12 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 #tp.ed .seg button{flex:1;margin:0;width:auto;padding:7px 4px;border:0;border-left:1px solid #c3ccd6;border-radius:0;background:#f3f6f9;color:#1b2430;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
 #tp.ed .seg button:first-child{border-left:0}
 #tp.ed .seg button.on{background:#0a7f8c;color:#fff}
+#tp.ed .ex{display:flex;gap:8px;margin:0 0 4px}
+#tp.ed .ex button{flex:1;margin:0;width:auto;border:1px solid #0a7f8c;background:#fff;color:#0a7f8c;border-radius:9px;padding:8px 6px;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#tp.ed .tl{margin:8px 0 4px}
+#tp.ed .tl textarea{display:block;width:100%;height:84px;margin:0 0 6px;padding:8px;border:1px solid #c3ccd6;border-radius:8px;background:#fff;color:#1b2430;font:12px "Courier New",monospace;resize:vertical}
+#tp.ed .tl button{margin:0;width:auto;border:0;background:#0a7f8c;color:#fff;border-radius:8px;padding:7px 14px;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#tp.ed .tl .ps{margin:4px 0 0;font-size:12.5px;color:#b3261e}
 #tp.ed .zn[data-m="s"] .gr,#tp.ed .zn[data-k="r"] .lin,#tp.ed .zn[data-x=""] .tx{display:none}
 </style>
 </head>
@@ -857,6 +867,8 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   const edHtml = () =>
     `<div class="eh"><b>Atur tema</b><button type="button" id="ed-reset">Atur ulang</button><button type="button" id="ed-mini" aria-label="Perkecil panel">\u25BE</button><button type="button" id="tx2" aria-label="Tutup">\u00d7</button></div>`
     + `<div class="eb"><p class="ht">Perubahan langsung terlihat dan tersimpan di perangkat ini. Tiap bagian punya warna teks, latar (polos atau gradasi), dan tekstur sendiri.</p>`
+    + `<div class="ex"><button type="button" id="ed-salin">Salin kode tema</button><button type="button" id="ed-tempel">Tempel kode tema</button></div>`
+    + `<div class="tl" hidden><textarea id="ed-kode" spellcheck="false" placeholder="Tempel kode tema di sini"></textarea><button type="button" id="ed-terap">Terapkan</button><p class="ps" id="ed-ps" hidden></p></div>`
     + `<details class="zn" data-zn="g"><summary><span class="sw sd"></span><span class="tt"><b>Warna dasar</b><small>Teks redup, garis, aksen, angka negatif, peringatan</small></span></summary><div class="zb">`
     + TK.dasar.map(d => warna("g", d[0], d[1])).join("") + `</div></details>`
     + TK.zona.map(blok).join("") + `</div>`;
@@ -895,6 +907,20 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     const sg = b.closest(".seg");
     if (sg) { TK.ubah(sg.dataset.z, sg.dataset.f, b.dataset.v); segar(sg.dataset.z); }
     else if (b.id === "ed-reset") { if (confirm("Kembalikan semua pengaturan tema ke bawaan?")) { TK.reset(); semua(); } }
+    else if (b.id === "ed-salin") {
+      const t = TK.ekspor(), ok = () => { b.textContent = "Tersalin \u2713"; setTimeout(() => b.textContent = "Salin kode tema", 1600); };
+      const cadangan = () => { const k = $("#ed-kode"); k.parentNode.hidden = false; k.value = t; k.focus(); k.select(); };
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => {
+        const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
+        let y = false; try { y = document.execCommand("copy"); } catch (e) {} a.remove(); y ? ok() : cadangan();
+      });
+    }
+    else if (b.id === "ed-tempel") { const w = $("#ed-kode").parentNode; w.hidden = !w.hidden; if (!w.hidden) $("#ed-kode").focus(); }
+    else if (b.id === "ed-terap") {
+      const ps = $("#ed-ps");
+      if (TK.impor($("#ed-kode").value)) { semua(); ps.hidden = true; $("#ed-kode").value = ""; $("#ed-kode").parentNode.hidden = true; }
+      else { ps.textContent = "Kode tidak valid. Salin ulang dari tombol Salin kode tema."; ps.hidden = false; }
+    }
     else if (b.id === "ed-mini") { const m = tp.classList.toggle("mini"); b.textContent = m ? "\u25B4" : "\u25BE"; document.body.classList.toggle("edmini", m); }
   });
 
