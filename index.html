@@ -37,8 +37,9 @@ function bersih(c){
   ["t","t2","a","b"].forEach(function(f){if(f in d&&HEX.test(s[f]))d[f]=s[f]});
   if(s.m==="s"||s.m==="g")d.m=s.m;
   if(s.k==="l"||s.k==="r")d.k=s.k;
-  if(s.x===""||s.x==="kertas"||s.x==="kayu")d.x=s.x;
+  if(s.x===""||TEKS.hasOwnProperty(s.x))d.x=s.x;
   d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
+ o.bt=SH.hasOwnProperty(c.bt)?c.bt:"";
  return o}
 function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -46,6 +47,7 @@ function mix(a,b,t){var x=rgb(a),y=rgb(b);return"#"+x.map(function(v,i){var r=Ma
 
 /* ---- tekstur: SVG kecil yang diulang, digambar di atas gradasi (sebagian transparan sehingga warna dasar tetap terlihat) ---- */
 function fm(ink,a,b){return'<feColorMatrix type="matrix" values="0 0 0 0 '+ink[0]+' 0 0 0 0 '+ink[1]+' 0 0 0 0 '+ink[2]+' '+a+' 0 0 0 '+b+'"/>'}
+function fa(ink,k){return'<feColorMatrix type="matrix" values="0 0 0 0 '+ink[0]+' 0 0 0 0 '+ink[1]+' 0 0 0 0 '+ink[2]+' 0 0 0 '+k+' 0"/>'}
 function svg(w,inner){return'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+w+'">'+inner+'</svg>'}
 function flt(id,body){return'<filter id="'+id+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'+body+'</filter>'}
 function rect(id){return'<rect width="100%" height="100%" filter="url(#'+id+')"/>'}
@@ -62,9 +64,56 @@ var TEKS={
           +fm(ink,(.9*st).toFixed(3),(-.05*st).toFixed(3)))
         +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".006 .42" numOctaves="4" seed="3" stitchTiles="stitch"/>'+fm(ink,(3*st).toFixed(3),(-1.15*st).toFixed(3)))
         +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".002 .06" numOctaves="2" seed="15" stitchTiles="stitch"/>'+fm(ink,(1.6*st).toFixed(3),(-.7*st).toFixed(3)));
-  return svg(400,f+rect("c")+rect("a")+rect("b"))}}
+  return svg(400,f+rect("c")+rect("a")+rect("b"))}},
+ /* kulit jeruk: bintik-bintik kecil timbul (emboss, tepi menyambung) - hitam/putih transparan, jadi warna dasar tetap warna gradasi */
+ jeruk:{w:160,fn:function(ink,st){
+  var base='<feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"/>'
+          +'<feConvolveMatrix order="3" kernelMatrix="-4 -3 0 -3 1 3 0 3 4" edgeMode="wrap" preserveAlpha="true"/>';
+  var f=flt("a",base+fm([0,0,0],(-2.6*st).toFixed(3),(1.3*st).toFixed(3)))
+        +flt("b",base+fm([1,1,1],(2.6*st).toFixed(3),(-1.3*st).toFixed(3)));
+  return svg(160,f+rect("a")+rect("b"))}},
+ /* pasir: butiran halus + bintik jarang + bercak lembut */
+ pasir:{w:180,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="3" seed="5" stitchTiles="stitch"/>'+fm(ink,(2.2*st).toFixed(3),(-.95*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="17" stitchTiles="stitch"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer>'+fa(ink,(.9*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3" stitchTiles="stitch"/>'+fm(ink,(1.1*st).toFixed(3),(-.42*st).toFixed(3)));
+  return svg(180,f+rect("c")+rect("a")+rect("b"))}},
+ /* kertas kuno / surat kerajaan: noda cokelat tak merata, serat, bercak jamur */
+ kuno:{w:300,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="4" seed="6" stitchTiles="stitch"/>'+fm(ink,(2.2*st).toFixed(3),(-.85*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="12" stitchTiles="stitch"/>'+fm(ink,(1.5*st).toFixed(3),(-.62*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="8" stitchTiles="stitch"/>'+fm(ink,(1.1*st).toFixed(3),(-.42*st).toFixed(3)))
+        +flt("d",'<feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="29" stitchTiles="stitch"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer>'+fa(ink,(.55*st).toFixed(3)));
+  return svg(300,f+rect("a")+rect("b")+rect("c")+rect("d"))}},
+ /* marmer: urat tipis berkelok + awan lembut */
+ marmer:{w:360,fn:function(ink,st){
+  var vein=function(fq,seed,k){return'<feTurbulence type="turbulence" baseFrequency="'+fq+'" numOctaves="5" seed="'+seed+'" stitchTiles="stitch"/>'
+          +'<feColorMatrix type="matrix" values="0 0 0 0 '+ink[0]+' 0 0 0 0 '+ink[1]+' 0 0 0 0 '+ink[2]+' 1 0 0 0 0"/>'
+          +'<feComponentTransfer><feFuncA type="table" tableValues="'+(k*st).toFixed(3)+' '+(.45*k*st).toFixed(3)+' 0 0 0 0 0 0 0 0"/></feComponentTransfer>'};
+  var f=flt("a",vein(".006 .011",4,1.05))+flt("b",vein(".014 .02",9,.7))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".004 .006" numOctaves="3" seed="2" stitchTiles="stitch"/>'+fm(ink,(1.2*st).toFixed(3),(-.5*st).toFixed(3)));
+  return svg(360,f+rect("c")+rect("b")+rect("a"))}},
+ /* kanvas / linen: tenunan silang */
+ kanvas:{w:140,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".02 .9" numOctaves="2" seed="4" stitchTiles="stitch"/>'+fm(ink,(2.4*st).toFixed(3),(-1.05*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".9 .02" numOctaves="2" seed="14" stitchTiles="stitch"/>'+fm(ink,(2.4*st).toFixed(3),(-1.05*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7" stitchTiles="stitch"/>'+fm(ink,(.9*st).toFixed(3),(-.38*st).toFixed(3)));
+  return svg(140,f+rect("c")+rect("a")+rect("b"))}},
+ /* granit: bintik berbutir kasar dua warna */
+ granit:{w:200,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="21" stitchTiles="stitch"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 1 1"/></feComponentTransfer>'+fa(ink,(.75*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="33" stitchTiles="stitch"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1"/></feComponentTransfer>'+fa([1,1,1],(.7*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="5" stitchTiles="stitch"/>'+fm(ink,(1*st).toFixed(3),(-.4*st).toFixed(3)));
+  return svg(200,f+rect("c")+rect("a")+rect("b"))}},
+ /* beton / semen: bercak tak rata + lubang kecil */
+ beton:{w:240,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="4" seed="10" stitchTiles="stitch"/>'+fm(ink,(2*st).toFixed(3),(-.78*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="2" stitchTiles="stitch"/>'+fm(ink,(1.6*st).toFixed(3),(-.68*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="1" seed="19" stitchTiles="stitch"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer>'+fa(ink,(.7*st).toFixed(3)));
+  return svg(240,f+rect("a")+rect("b")+rect("c"))}}
 };
-function inkTeks(z,gelap){return z.x==="kayu"?(gelap?[.86,.68,.45]:[.27,.14,.05]):(gelap?[.96,.93,.86]:[.34,.27,.17])}
+var INK={kayu:[[.86,.68,.45],[.27,.14,.05]],kuno:[[.9,.76,.5],[.4,.24,.07]],pasir:[[.95,.88,.72],[.45,.32,.15]],marmer:[[.9,.92,.97],[.22,.24,.3]],kanvas:[[.93,.9,.84],[.36,.3,.22]],granit:[[.9,.9,.92],[.2,.2,.24]],beton:[[.88,.88,.88],[.3,.3,.32]],jeruk:[[1,1,1],[0,0,0]]};
+function inkTeks(z,gelap){var i=INK[z.x];return i?(gelap?i[0]:i[1]):(gelap?[.96,.93,.86]:[.34,.27,.17])}
 function tex(z){
  var T=TEKS[z.x];if(!T)return"";
  var st=z.xs/100;if(st<=0)return"";
@@ -76,6 +125,36 @@ function grad(z){
  return z.k==="r"?"radial-gradient(circle at 50% 35%,"+z.a+","+z.b+")":"linear-gradient("+z.s+"deg,"+z.a+","+z.b+")"}
 function latar(z){var t=tex(z);return(t?t+",":"")+grad(z)+","+z.a}
 
+/* ---- bentuk kartu / pita / bilah (hanya bentuk, bukan warna). c=kartu, w=pita judul kartu, h=header, v=tab menu, th=kepala tabel, b=tombol; p=contoh kecil di editor ---- */
+var SH={
+ "":{n:"Bawaan"},
+ bulat:{n:"Bulat Lembut",c:"border-radius:22px",w:"",h:"border-radius:0 0 16px 16px",v:"border-radius:14px 14px 0 0",th:"",b:"border-radius:14px",
+  p:{c:"border-radius:12px",w:"",b:"border-radius:6px"}},
+ kotak:{n:"Kotak Tegas",c:"border-radius:0",w:"",h:"border-radius:0",v:"border-radius:0",th:"",b:"border-radius:0",
+  p:{c:"border-radius:0",w:"",b:"border-radius:0"}},
+ pil:{n:"Pil Kapsul",c:"border-radius:26px",w:"margin:8px 10px 0;border-radius:999px;padding:6px 16px",h:"border-radius:0 0 16px 16px",v:"border-radius:99px;border-bottom:1px solid transparent",th:"",b:"border-radius:99px",
+  p:{c:"border-radius:14px",w:"margin:3px 4px 0;border-radius:99px",b:"border-radius:99px"}},
+ gelombang:{n:"Gelombang",c:"border-radius:18px",w:"border-radius:0 0 50% 50%/0 0 18px 18px;padding:5px 12px 11px;text-align:center",h:"border-radius:0 0 50% 50%/0 0 10px 10px",v:"border-radius:12px 12px 0 0",th:"",b:"border-radius:12px",
+  p:{c:"border-radius:8px",w:"border-radius:0 0 50% 50%/0 0 8px 8px;height:15px",b:"border-radius:5px"}},
+ miring:{n:"Miring Potong",c:"clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))",w:"clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-right:28px;margin-right:12px",h:"border-radius:0",v:"clip-path:polygon(0 0,calc(100% - 10px) 0,100% 100%,0 100%);padding-right:22px;border-radius:0",th:"clip-path:polygon(0 0,calc(100% - 8px) 0,100% 100%,0 100%);padding-right:12px",b:"clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-left:26px;padding-right:26px;border-radius:0",
+  p:{c:"clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))",w:"clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);margin-right:8px",b:"clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)"}},
+ pita:{n:"Pita Panah",c:"border-radius:12px",w:"clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);margin-right:36px;padding-right:26px",h:"border-radius:0",v:"clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);padding-right:24px;border-radius:0",th:"clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%);padding-right:12px",b:"clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-right:32px;border-radius:0",
+  p:{c:"border-radius:7px",w:"clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);margin-right:14px",b:"clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%)"}},
+ tab:{n:"Tab Map",c:"border-radius:14px",w:"width:fit-content;max-width:100%;box-sizing:border-box;border-radius:0 0 22px 0;padding-right:28px",h:"border-radius:0 0 16px 16px",v:"border-radius:12px 12px 0 0",th:"border-radius:8px 8px 0 0;box-shadow:inset -2px 0 var(--card)",b:"border-radius:8px",
+  p:{c:"border-radius:8px",w:"width:55%;border-radius:0 0 12px 0",b:"border-radius:3px"}},
+ lengkung:{n:"Lekuk Setengah Lingkaran",c:"border-radius:20px",w:"padding:5px 12px 14px;text-align:center;-webkit-mask:radial-gradient(circle 14px at 50% 100%,#0000 13px,#000 14px);mask:radial-gradient(circle 14px at 50% 100%,#0000 13px,#000 14px)",h:"border-radius:0 0 18px 18px",v:"border-radius:14px 14px 0 0",th:"",b:"border-radius:14px",
+  p:{c:"border-radius:10px",w:"height:15px;-webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 6px,#000 7px);mask:radial-gradient(circle 7px at 50% 100%,#0000 6px,#000 7px)",b:"border-radius:7px"}},
+ mengambang:{n:"Mengambang",c:"border-radius:16px;border-color:transparent;box-shadow:0 10px 24px rgba(0,0,0,.18)",w:"margin:8px 8px 0;border-radius:12px;padding:6px 14px",h:"border-radius:0 0 16px 16px",v:"border-radius:12px 12px 0 0",th:"",b:"border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.22)",
+  p:{c:"border-radius:8px;border-color:transparent;box-shadow:0 3px 7px rgba(0,0,0,.28)",w:"margin:3px 3px 0;border-radius:5px",b:"border-radius:5px"}}
+};
+function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-app] ";
+ if(b.c)r.push(P+":is(section,.win,.kc,.lmenu){"+b.c+"}");
+ if(b.w)r.push(P+".wh,"+P+".lmenu .lg1{"+b.w+"}");
+ if(b.h)r.push(P+"#hd{"+b.h+"}");
+ if(b.v)r.push(P+"nav button,"+P+"nav button.on{"+b.v+"}");
+ if(b.th)r.push(P+".t th{"+b.th+"}"+(id==="pita"||id==="miring"?P+".t th:last-child{clip-path:none;padding-right:3px}":""));
+ if(b.b)r.push(P+"button.p{"+b.b+"}");
+ return r}
 function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
  ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]]),"--t-"+n[0]+":"+z[n[0]].t)});
@@ -99,7 +178,7 @@ function css(c){
  "html[data-app] button.p{background:var(--z-btn);color:var(--t-btn)}",
  "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}"
  ];
- return"@media screen{\n"+R.join("\n")+"\n}"}
+ return"@media screen{\n"+R.concat(bentukCss(c.bt)).join("\n")+"\n}"}
 
 function muat(){var r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}return bersih(r)}
 var kotor=false;
@@ -118,12 +197,13 @@ function pasang(){
 function lepas(){var e=document.getElementById("tema-app");if(e)e.textContent="";document.documentElement.removeAttribute("data-app")}
 function ubah(zid,f,val){
  if(!ST)ST=muat();
- if(zid==="g"){if(HEX.test(val)&&f in ST.g)ST.g[f]=val}
+ if(zid==="bt"){if(SH.hasOwnProperty(val))ST.bt=val}
+ else if(zid==="g"){if(HEX.test(val)&&f in ST.g)ST.g[f]=val}
  else{var d=ST.z[zid];if(!d)return;
   if(f==="t"||f==="t2"||f==="a"||f==="b"){if(HEX.test(val)&&f in d)d[f]=val}
   else if(f==="m"){if(val==="s"||val==="g")d.m=val}
   else if(f==="k"){if(val==="l"||val==="r")d.k=val}
-  else if(f==="x"){if(val===""||val==="kertas"||val==="kayu")d.x=val}
+  else if(f==="x"){if(val===""||TEKS.hasOwnProperty(val))d.x=val}
   else if(f==="s")d.s=num(val,0,360,d.s);
   else if(f==="xs")d.xs=num(val,0,100,d.xs);
   else if(f==="xk")d.xk=num(val,50,200,d.xk)}
@@ -133,8 +213,8 @@ function reset(){ST=bersih(null);kotor=false;clearTimeout(tmSimpan);try{localSto
 function ekspor(){if(!ST)ST=muat();return"TEMA-BLITAR "+JSON.stringify(ST)}
 function impor(t){var r;try{r=JSON.parse(String(t).replace(/^\s*TEMA-BLITAR\s*/,"").trim())}catch(e){return false}
  if(!r||typeof r!=="object"||!r.z||!r.g)return false;
- ST=bersih(r);kotor=true;tulis();tulisSimpan();return true}
-return{ekspor:ekspor,impor:impor,zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
+ if(!ST)ST=muat();var bt0=ST.bt;ST=bersih(r);if(!r.hasOwnProperty("bt"))ST.bt=bt0;kotor=true;tulis();tulisSimpan();return true}
+return{bentuk:SH,ekspor:ekspor,impor:impor,zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
  get:function(){if(!ST)ST=muat();return ST},
  latar:function(zid){if(!ST)ST=muat();return latar(ST.z[zid])}}
 })();
@@ -505,8 +585,11 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 #tp.ed .seg button{flex:1;margin:0;width:auto;padding:7px 4px;border:0;border-left:1px solid #c3ccd6;border-radius:0;background:#f3f6f9;color:#1b2430;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
 #tp.ed .seg button:first-child{border-left:0}
 #tp.ed .seg button.on{background:#0a7f8c;color:#fff}
+#tp.ed .seg.wrap{flex-wrap:wrap}#tp.ed .seg.wrap button{flex:1 0 33%;border:0;box-shadow:inset 1px 0 #c3ccd6,inset 0 1px #c3ccd6}
 #tp.ed .ex{display:flex;gap:8px;margin:0 0 4px}
 #tp.ed .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 12px}#tp.ed .pg .pr{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#fff;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}#tp.ed .pg .pr .pv{display:block;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}#tp.ed .pg .pr:active{transform:scale(.97)}
+#tp.ed .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 12px}#tp.ed .sh{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#fff;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}#tp.ed .sh.on{border-color:#0a7f8c;box-shadow:0 0 0 2px #0a7f8c}#tp.ed .sh:active{transform:scale(.97)}
+#tp.ed .bv{display:block;padding:4px;background:#e9eef3;border-radius:6px}#tp.ed .bc{display:block;position:relative;height:46px;background:#fff;border:1px solid #b6c1cc;overflow:hidden;box-sizing:border-box}#tp.ed .bw{display:block;height:13px;background:#0a7f8c}#tp.ed .bl{display:block;height:4px;margin:5px 6px 0;background:#cfd8e0;border-radius:2px}#tp.ed .bl.s{width:60%}#tp.ed .bbt{display:block;position:absolute;right:6px;bottom:4px;width:22px;height:9px;background:#9b27d8}
 #tp.ed .ex button{flex:1;margin:0;width:auto;border:1px solid #0a7f8c;background:#fff;color:#0a7f8c;border-radius:9px;padding:8px 6px;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
 #tp.ed .tl{margin:8px 0 4px}
 #tp.ed .tl textarea{display:block;width:100%;height:84px;margin:0 0 6px;padding:8px;border:1px solid #c3ccd6;border-radius:8px;background:#fff;color:#1b2430;font:12px "Courier New",monospace;resize:vertical}
@@ -852,7 +935,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   // ---- editor tema kustom (setelah masuk) ----
   const warna = (z, f, lab) => `<label class="rw"><span>${lab}</span><input type="color" data-z="${z}" data-f="${f}"><code></code></label>`;
   const geser = (z, f, lab, mn, mx, u) => `<label class="rw"><span>${lab}</span><input type="range" min="${mn}" max="${mx}" data-z="${z}" data-f="${f}" data-u="${u}"><code></code></label>`;
-  const seg = (z, f, o) => `<div class="seg" data-z="${z}" data-f="${f}">${o.map(x => `<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+  const seg = (z, f, o) => `<div class="seg${o.length > 4 ? " wrap" : ""}" data-z="${z}" data-f="${f}">${o.map(x => `<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   const blok = n => {
     const id = n[0];
     return `<details class="zn" data-zn="${id}"><summary><span class="sw">Aa</span><span class="tt"><b>${n[1]}</b><small>${n[2]}</small></span></summary><div class="zb">`
@@ -862,7 +945,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       + `<div class="gr">` + warna(id, "b", "Warna 2") + seg(id, "k", [["l", "Lurus"], ["r", "Melingkar"]])
       + `<div class="lin">` + geser(id, "s", "Sudut", 0, 360, "\u00b0") + `</div></div>`
       + (id === "th" ? `<p class="ht">Gradasi diterapkan di tiap kolom, paling rapi dengan sudut 180\u00b0.</p>` : "")
-      + `<div class="sg">Tekstur</div>` + seg(id, "x", [["", "Tanpa"], ["kertas", "Kertas"], ["kayu", "Kayu"]])
+      + `<div class="sg">Tekstur</div>` + seg(id, "x", [["", "Tanpa"], ["kertas", "Kertas"], ["kayu", "Kayu"], ["jeruk", "Kulit jeruk"], ["pasir", "Pasir"], ["kuno", "Kertas kuno"], ["marmer", "Marmer"], ["kanvas", "Kanvas"], ["granit", "Granit"], ["beton", "Beton"]])
       + `<div class="tx">` + geser(id, "xs", "Kekuatan", 0, 100, "%") + geser(id, "xk", "Ukuran", 50, 200, "%") + `</div></div></details>`;
   };
   // ---- pilihan tema siap pakai (kombinasi warna & gradasi dari contoh tabel/kartu) ----
@@ -915,12 +998,47 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       tab: ["#1e6ee8", "#2b4fd6", {s: 180}], kartu: ["#ffffff", null, {t: "#0a2e2c"}], wh: ["#12b88a", "#0d8f9a", {s: 180}],
       tbl: ["#f5fbf9", null, {t: "#0a2e2c"}], th: ["#12b88a", "#0d8f9a", {s: 180}], in: ["#e9f6f2", null, {t: "#0a2e2c"}], btn: ["#12b88a", "#1e6ee8"]})
   ];
+  // ---- pilihan tema bertekstur: kulit jeruk (5 warna), pasir, kertas kuno / surat kerajaan, marmer, kanvas, granit, beton ----
+  const mh = (a, b, t) => "#" + [1, 3, 5].map(i => { const v = Math.round(parseInt(a.substr(i, 2), 16) + (parseInt(b.substr(i, 2), 16) - parseInt(a.substr(i, 2), 16)) * t); return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+  // K(nama, aksen, latar, tinta, warna1, warna2, t2, tekstur, kekuatan, ukuran, {kartu, btn1, btn2, kartuTekstur})
+  const K = (nama, acc, bg, ink, h1, h2, t2, x, xs, xk, o) => {
+    o = o || {}; const gl = lm(bg) < .18, W = gl ? "#ffffff" : "#000000";
+    const kartu = o.kartu || (gl ? mh(bg, "#ffffff", .07) : "#ffffff");
+    const p = P(nama, [mh(ink, bg, .4), mh(bg, ink, .18), acc, "#ffffff", gl ? "#ff6b6b" : "#c62828", gl ? "#e0b84a" : "#b45309"], {
+      umum: [bg, null, {t: ink}], hd: [h1, h2, {t2, s: 90}], nav: [gl ? mh(bg, "#ffffff", .06) : mh(bg, W, .06), null, {t: ink}],
+      tab: [h1, h2, {s: 180}], kartu: [kartu, null, {t: ink}], wh: [h1, h2, {s: 90}],
+      tbl: [gl ? mh(bg, "#ffffff", .05) : mh(bg, "#ffffff", .55), null, {t: ink}], th: [h1, h2, {s: 180}],
+      in: [gl ? mh(bg, "#ffffff", .1) : mh(bg, "#ffffff", .4), null, {t: ink}], btn: [o.btn1 || h1, o.btn2 || h2, {s: 180}]});
+    const z = p[1].z; ["hd", "wh", "tab", "th", "btn"].forEach(k => { z[k].x = x; z[k].xs = xs; z[k].xk = xk; });
+    z.umum.x = x; z.umum.xs = Math.round(xs * .55); z.umum.xk = xk;
+    if (o.kartuTekstur) { z.kartu.x = x; z.kartu.xs = Math.round(xs * .45); z.kartu.xk = xk; }
+    return p;
+  };
+  PRE.push(
+    K("Kulit Jeruk Oranye", "#d9570c", "#fbefe0", "#3d1d05", "#ff9a1f", "#e8590c", "#fff0d6", "jeruk", 60, 100),
+    K("Kulit Jeruk Lemon", "#b38a00", "#fdf8e1", "#3a3000", "#f9e04b", "#e6b800", "#4a3a00", "jeruk", 60, 100),
+    K("Kulit Jeruk Nipis", "#3f8f22", "#eef8e4", "#14320a", "#9be15d", "#4aa82a", "#eaffd9", "jeruk", 60, 100),
+    K("Kulit Jeruk Bali Pink", "#d23a73", "#fdeef2", "#4a1226", "#ff8fa8", "#e0457b", "#fff0f4", "jeruk", 60, 100),
+    K("Kulit Jeruk Darah", "#b3261e", "#f8e9e5", "#3b0f0a", "#d9381e", "#7f1a12", "#ffe3dc", "jeruk", 65, 100),
+    K("Pasir Pantai", "#a8742a", "#f6ecd9", "#3d2c12", "#e3c48d", "#c89a55", "#4a3410", "pasir", 55, 100),
+    K("Pasir Gurun", "#a8602a", "#f1e1cb", "#3a200c", "#d99a5b", "#a8602a", "#fff1dc", "pasir", 60, 100),
+    K("Surat Kerajaan", "#7a4a1c", "#efdfb8", "#3a2410", "#8b5a2b", "#5a3512", "#ffe9b8", "kuno", 75, 100, {kartu: "#f6e9c8", kartuTekstur: true}),
+    K("Marmer Putih", "#4a5568", "#f4f4f6", "#1f2430", "#4a5568", "#2d3748", "#eef1f6", "marmer", 60, 100, {kartuTekstur: true}),
+    K("Marmer Hitam Emas", "#d4af37", "#14161a", "#eceef2", "#2a2d33", "#0f1013", "#f1d98a", "marmer", 65, 100, {kartuTekstur: true, btn1: "#d4af37", btn2: "#a8801a"}),
+    K("Kanvas Linen", "#4f6340", "#efe9dc", "#2b2a1e", "#7d8f6a", "#4f6340", "#f0f5e8", "kanvas", 60, 100),
+    K("Granit Abu", "#4b5563", "#e5e7eb", "#111827", "#6b7280", "#374151", "#f3f4f6", "granit", 60, 100),
+    K("Beton Industri", "#e8590c", "#e7e5e1", "#1c1b19", "#8a8f94", "#4d5256", "#f2f2f0", "beton", 60, 100, {btn1: "#ff7a1a", btn2: "#e8590c"})
+  );
+  const bentukHtml = () => `<div class="sg">Bentuk kartu &amp; pita</div><div class="sgrid">`
+    + Object.keys(TK.bentuk).map(id => { const b = TK.bentuk[id], q = b.p || {}; return `<button type="button" class="sh" data-s="${id}"><span class="bv"><span class="bc" style="${q.c || ""}"><span class="bw" style="${q.w || ""}"></span><span class="bl"></span><span class="bl s"></span><span class="bbt" style="${q.b || ""}"></span></span></span>${b.n}</button>`; }).join("") + `</div>`;
+  const segarBt = () => tp.querySelectorAll(".sh").forEach(b => b.classList.toggle("on", b.dataset.s === (TK.get().bt || "")));
   const presetHtml = () => `<div class="sg">Pilihan tema</div><div class="pg"><button type="button" class="pr" data-p="-1"><span class="pv" style="background:linear-gradient(90deg,#0a7f8c,#06464d)"></span>Bawaan</button>`
     + PRE.map((t, i) => { const z = t[1].z; return `<button type="button" class="pr" data-p="${i}"><span class="pv" style="background:linear-gradient(90deg,${z.hd.a},${z.hd.b} 55%,${z.btn.b})"></span>${t[0]}</button>`; }).join("") + `</div>`;
   const edHtml = () =>
     `<div class="eh"><b>Atur tema</b><button type="button" id="ed-reset">Atur ulang</button><button type="button" id="ed-mini" aria-label="Perkecil panel">\u25BE</button><button type="button" id="tx2" aria-label="Tutup">\u00d7</button></div>`
     + `<div class="eb"><p class="ht">Perubahan langsung terlihat dan tersimpan di perangkat ini. Tiap bagian punya warna teks, latar (polos atau gradasi), dan tekstur sendiri.</p>`
     + presetHtml()
+    + bentukHtml()
     + `<div class="ex"><button type="button" id="ed-salin">Salin kode tema</button><button type="button" id="ed-tempel">Tempel kode tema</button></div>`
     + `<div class="tl" hidden><textarea id="ed-kode" spellcheck="false" placeholder="Tempel kode tema di sini"></textarea><button type="button" id="ed-terap">Terapkan</button><p class="ps" id="ed-ps" hidden></p></div>`
     + `<details class="zn" data-zn="g"><summary><span class="sw sd"></span><span class="tt"><b>Warna dasar</b><small>Teks redup, garis, aksen, angka negatif, peringatan</small></span></summary><div class="zb">`
@@ -947,7 +1065,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       d.querySelector(".sw").style.background = `linear-gradient(90deg,${g.acc} 0 34%,${g.bad} 34% 67%,${g.gold} 67%)`;
     }
   }
-  const semua = () => ["g"].concat(TK.zona.map(n => n[0])).forEach(segar);
+  const semua = () => { ["g"].concat(TK.zona.map(n => n[0])).forEach(segar); segarBt(); };
   const tutup = () => { ts.classList.remove("on", "ed"); tp.className = ""; document.body.classList.remove("edtema", "edmini"); };
   function bukaEd() { tp.className = "ed"; tp.innerHTML = edHtml(); ts.classList.add("on", "ed"); document.body.classList.add("edtema"); semua(); }
   tp.addEventListener("input", e => {
@@ -960,7 +1078,8 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     const b = e.target.closest("button"); if (!b) return;
     const sg = b.closest(".seg");
     if (sg) { TK.ubah(sg.dataset.z, sg.dataset.f, b.dataset.v); segar(sg.dataset.z); }
-    else if (b.classList.contains("pr")) { const i = +b.dataset.p; if (i < 0) TK.reset(); else TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); semua(); }
+    else if (b.classList.contains("sh")) { TK.ubah("bt", "", b.dataset.s); segarBt(); }
+    else if (b.classList.contains("pr")) { const i = +b.dataset.p; if (i < 0) { const bt0 = TK.get().bt; TK.reset(); TK.ubah("bt", "", bt0); } else TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); semua(); }
     else if (b.id === "ed-reset") { if (confirm("Kembalikan semua pengaturan tema ke bawaan?")) { TK.reset(); semua(); } }
     else if (b.id === "ed-salin") {
       const t = TK.ekspor(), ok = () => { b.textContent = "Tersalin \u2713"; setTimeout(() => b.textContent = "Salin kode tema", 1600); };
