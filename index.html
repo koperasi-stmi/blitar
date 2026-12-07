@@ -240,6 +240,7 @@ h2{font-size:18px;margin-bottom:14px}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.kunci{display:none;max-width:340px;margin:28px auto;text-align:center}.kunci b{display:block;font-size:38px;line-height:1.2}.kunci p{margin:6px 0 12px;color:var(--mut);font-size:13.5px}.kunci input{text-align:center;font-size:18px;letter-spacing:.2em;margin-bottom:6px}.kunci .ke{color:var(--bad);min-height:1.3em;margin:4px 0 8px;font-weight:600}section.terkunci>*:not(.kunci){display:none!important}section.terkunci>.kunci{display:block}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
 button.s{background:none;border:1px solid var(--line);color:var(--ink);padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
 .t{overflow:auto;max-height:70vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
@@ -750,13 +751,50 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { if (w !== "app") { kunciBuka = false; kunciTerapkan(); } if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   msg(""); if (t === "laporan") { lapV = ""; lapMenu = true; }
+  kunciTerapkan();
   ({bulanan, riwayat, saldo, bulan, laporan, isian: isianTampil}[t] || (() => {}))();
 }
+
+/* ---- kunci kartu input admin: perlu password, terkunci lagi otomatis bila 2 menit tidak dipakai ---- */
+const KUNCI_TAB = ["bulanan", "catat"], KUNCI_HASH = "e65184f56b986a104fcd3b888281a29b54d54becf145f0446c18f8855f2bae8f", KUNCI_MENIT = 2;
+let kunciBuka = false, kunciAktif = Date.now(), kunciGagal = 0, kunciTunggu = 0;
+const kunciSha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+function kunciTerapkan() {
+  KUNCI_TAB.forEach(k => { const s = $("#s-" + k); if (s) s.classList.toggle("terkunci", !kunciBuka); });
+  if (kunciBuka) return;
+  const t = document.querySelector("#nav button.on")?.dataset.t;
+  if (KUNCI_TAB.includes(t)) setTimeout(() => { const i = document.querySelector("#s-" + t + " .kunci input"); if (i && !i.closest("section").hidden) i.focus(); }, 60);
+}
+async function kunciCoba(e) {
+  e.preventDefault();
+  const f = e.currentTarget, i = f.querySelector("input"), er = f.querySelector(".ke");
+  if (Date.now() < kunciTunggu) { er.textContent = "Terlalu banyak percobaan. Tunggu sebentar."; return; }
+  let ok = false;
+  try { ok = (await kunciSha("blitar|" + i.value)) === KUNCI_HASH; } catch (x) { er.textContent = "Browser ini tidak mendukung kunci (perlu HTTPS)."; return; }
+  i.value = "";
+  if (ok) { kunciBuka = true; kunciGagal = 0; kunciAktif = Date.now(); er.textContent = ""; kunciTerapkan(); }
+  else if (++kunciGagal >= 5) { kunciGagal = 0; kunciTunggu = Date.now() + 30000; er.textContent = "Password salah 5 kali. Tunggu 30 detik."; }
+  else er.textContent = "Password salah.";
+}
+function kunciCek() {
+  if (kunciBuka && Date.now() - kunciAktif >= KUNCI_MENIT * 60000) { kunciBuka = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); kunciTerapkan(); }
+}
+KUNCI_TAB.forEach(k => {
+  const s = $("#s-" + k); if (!s) return;
+  const d = document.createElement("form"); d.className = "kunci"; d.autocomplete = "off";
+  d.innerHTML = '<b aria-hidden="true">\u{1F512}</b><h2 style="margin:6px 0">' + (k === "bulanan" ? "Input bulanan" : "Catat satu transaksi") + ' dikunci</h2>'
+    + '<p>Masukkan password untuk membuka. Kartu input terkunci otomatis bila tidak dipakai selama ' + KUNCI_MENIT + ' menit.</p>'
+    + '<input type="password" inputmode="numeric" autocomplete="new-password" placeholder="Password" aria-label="Password"><p class="ke" role="alert"></p><button class="p" type="submit">Buka</button>';
+  d.addEventListener("submit", kunciCoba); s.prepend(d);
+});
+["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { if (kunciBuka) kunciAktif = Date.now(); }, true));
+setInterval(kunciCek, 5000); document.addEventListener("visibilitychange", kunciCek);
+kunciTerapkan();
 const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
 const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => String(a.no_anggota) === k); };
 
