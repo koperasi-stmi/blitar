@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
-<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("tema");if(t!=="bawaan")document.documentElement.dataset.theme=t||"aqua"}catch(e){document.documentElement.dataset.theme="aqua"}</script>
 <style>
 :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2a24;--mut:#6a766f;--line:#ddd8cb;--acc:#1b5e46;--on:#fff;--bad:#b3261e;--gold:#a8741a}
 @media (prefers-color-scheme:dark){:root{--bg:#131a16;--card:#1b2420;--ink:#e9efea;--mut:#92a299;--line:#2b3731;--acc:#5cc795;--on:#06210f;--bad:#ff8a80;--gold:#e2b04a}}
@@ -653,7 +653,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   const r = document.documentElement, ts = $("#ts"), tp = $("#tp");
   let cur = r.dataset.theme || "";
   if (cur && !TH.some(t => t[0] === cur)) { cur = ""; delete r.dataset.theme; }
-  function apply(id) { cur = id; if (id) r.dataset.theme = id; else delete r.dataset.theme; try { id ? localStorage.setItem("tema", id) : localStorage.removeItem("tema"); } catch (e) {} requestAnimationFrame(fitAll); }
+  function apply(id) { cur = id; if (id) r.dataset.theme = id; else delete r.dataset.theme; try { localStorage.setItem("tema", id || "bawaan"); } catch (e) {} requestAnimationFrame(fitAll); }
   const card = t => `<button class="th ${t[0] === cur ? "on" : ""}" data-t="${t[0]}"><span class="pv" style="background:linear-gradient(135deg,${t[3]} 0 45%,${t[5]} 45% 62%,${t[4]} 62% 100%)"></span><b>${t[1]}</b><small>${t[2] === "dark" ? "Gelap" : "Terang"}</small></button>`;
   function draw() {
     tp.innerHTML = `<div class="t2"><span>Pilih tema</span><button id="tx2" aria-label="Tutup">\u00d7</button></div>`
