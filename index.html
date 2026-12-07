@@ -313,6 +313,10 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
 .rwo tbody tr.on td{background:color-mix(in srgb,var(--acc) 22%,var(--card));font-weight:700}
 .rwo tbody tr.on td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
 .rwo .ac{gap:.6em;justify-content:space-between}.rwo .ac .v,.rwo .ac .v.ng{padding-right:0}
+/* kartu Rekening sukarela (anggota) */
+.rwo.sk table{min-width:470px}.rwo.sk .ac .v{padding-right:.55em}.rwo.sk .ac .v.ng{padding-right:0}
+.rwo.sk tfoot td{font-weight:700;border-top:1px solid var(--acc)}.rwo.sk tr.mn td:first-child{color:var(--bad);font-weight:700}
+.rwo.sk .sm{font-size:12.5px;color:var(--mut);margin:8px 2px 2px}.rwo.sk .sm.bad{color:var(--bad)}
 .rwo td.n .ac{min-width:92px}.rwo td.n .tx{display:block;text-align:right}
 .bl-s{font-size:13.5px;margin:4px 0 8px}.bl-c{display:flex;flex-wrap:wrap;gap:6px}
 .bl-c span{padding:3px 11px;border-radius:99px;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:600}
@@ -420,6 +424,7 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
     <div class="win" id="mjb" hidden><div class="wh">Jasa bolong</div><div class="wb" id="mjbb"></div></div>
     <div class="win" id="msb" hidden><div class="wh">Sukarela bolong</div><div class="wb" id="msbb"></div></div>
     <div class="win" id="mrw" hidden><div class="wh">Riwayat bulanan</div><div class="wb"><div class="rwo" id="mrwb"></div><p class="note">Bila ada selisih, hubungi pengurus koperasi.</p></div></div>
+    <div class="win" id="msk" hidden><div class="wh">Rekening sukarela</div><div class="wb"><div class="rwo sk" id="mskb"></div><p class="note">Kredit = setoran masuk, Debet = penarikan. Saldo awal dihitung dari saldo sukarela sekarang dikurangi mutasi tahun ini.</p></div></div>
     <div class="win"><div class="wh">Transaksi tahun <span id="mtahun2"></span></div><div class="wb wbt">
       <p id="merr" style="color:var(--bad);margin:8px 0 0"></p>
       <div class="t"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>No. bukti</th></tr></thead><tbody id="mt"></tbody></table></div>
@@ -681,6 +686,21 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#huo,#hul")) sh(false); });
 }
 
+// Rekening sukarela: saldo awal tahun (dihitung mundur dari saldo sekarang), kredit (setor), debet (ambil), saldo akhir per bulan
+function rekSukarela(M, last, skNow, BLN) {
+  const kr = M.slice(0, last).reduce((t, o) => t + o.sp, 0), db = M.slice(0, last).reduce((t, o) => t + o.sa, 0);
+  const awal = skNow - kr + db;
+  let saldo = awal, minus = -1, rows = `<tr><td>Saldo awal tahun</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n">${AC(awal)}</td></tr>`;
+  for (let i = 0; i < last; i++) {
+    const o = M[i], a = saldo; saldo = a + o.sp - o.sa;
+    if (saldo < 0 && minus < 0) minus = i;
+    rows += `<tr class="${saldo < 0 ? "mn" : ""}${i === last - 1 ? " on" : ""}"><td>${BLN[i]}</td><td class="n">${AC(a)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td><td class="n">${AC(saldo)}</td></tr>`;
+  }
+  const info = minus >= 0 ? `<p class="sm bad">Saldo sukarela mulai minus pada bulan ${BLN[minus]}.</p>`
+    : (awal < 0 ? '<p class="sm bad">Saldo sukarela sudah minus sejak awal tahun.</p>' : "");
+  return `<table><thead><tr><th>Bulan</th><th>Saldo awal</th><th>Kredit (setor)</th><th>Debet (ambil)</th><th>Saldo akhir</th></tr></thead><tbody>${rows}</tbody>`
+    + `<tfoot><tr><td>Total</td><td class="n"></td><td class="n">${AC(kr)}</td><td class="n">${AC(db)}</td><td class="n">${AC(saldo)}</td></tr></tfoot></table>` + info;
+}
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
 let SAHAM = null;
 async function anggotaView(s) {
@@ -763,6 +783,8 @@ async function anggotaView(s) {
       ? `<table><thead><tr><th>Bulan</th><th>Wajib</th><th>Sukarela +</th><th>Sukarela −</th><th>Angsuran</th><th>Pinjaman baru</th><th>Total simpanan</th><th>Sisa pinjaman</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>';
     $("#mrw").hidden = false;
+    $("#msk").hidden = !adaSaldo || !last;
+    if (adaSaldo && last) $("#mskb").innerHTML = rekSukarela(M, last, Number(s.sukarela) || 0, BLN);
   }
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
