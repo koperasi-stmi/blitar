@@ -313,8 +313,9 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
 .rwo tbody tr.on td{background:color-mix(in srgb,var(--acc) 22%,var(--card));font-weight:700}
 .rwo tbody tr.on td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
 .rwo .ac{gap:.6em;justify-content:space-between}.rwo .ac .v,.rwo .ac .v.ng{padding-right:0}
-/* kartu Rekening sukarela (anggota) */
-.rwo.sk table{min-width:470px}.rwo.sk .ac .v{padding-right:.55em}.rwo.sk .ac .v.ng{padding-right:0}
+/* kartu Rekening sukarela (anggota): ringkas, tanpa Rp */
+.rwo.sk table{min-width:0;width:100%}.rwo.sk th{padding:5px 6px;font-size:12.5px}.rwo.sk td{padding:3px 6px;font-size:12.5px}
+.rwo.sk th:not(:first-child),.rwo.sk td.n{text-align:right}.rwo.sk .v{padding-right:.55em}.rwo.sk .v.ng{padding-right:0;color:var(--bad)}
 .rwo.sk tfoot td{font-weight:700;border-top:1px solid var(--acc)}.rwo.sk tr.mn td:first-child{color:var(--bad);font-weight:700}
 .rwo.sk .sm{font-size:12.5px;color:var(--mut);margin:8px 2px 2px}.rwo.sk .sm.bad{color:var(--bad)}
 .rwo td.n .ac{min-width:92px}.rwo td.n .tx{display:block;text-align:right}
@@ -688,18 +689,19 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
 
 // Rekening sukarela: saldo awal tahun (dihitung mundur dari saldo sekarang), kredit (setor), debet (ambil), saldo akhir per bulan
 function rekSukarela(M, last, skNow, BLN) {
+  const f = v => `<span class="v ${v < 0 ? "ng" : ""}">${v === 0 ? "-" : v < 0 ? "(" + rp(-v) + ")" : rp(v)}</span>`;
   const kr = M.slice(0, last).reduce((t, o) => t + o.sp, 0), db = M.slice(0, last).reduce((t, o) => t + o.sa, 0);
   const awal = skNow - kr + db;
-  let saldo = awal, minus = -1, rows = `<tr><td>Saldo awal tahun</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n">${AC(awal)}</td></tr>`;
+  let saldo = awal, minus = -1, rows = `<tr><td colspan="3">Saldo awal tahun</td><td class="n">${f(awal)}</td></tr>`;
   for (let i = 0; i < last; i++) {
-    const o = M[i], a = saldo; saldo = a + o.sp - o.sa;
+    const o = M[i]; saldo += o.sp - o.sa;
     if (saldo < 0 && minus < 0) minus = i;
-    rows += `<tr class="${saldo < 0 ? "mn" : ""}${i === last - 1 ? " on" : ""}"><td>${BLN[i]}</td><td class="n">${AC(a)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td><td class="n">${AC(saldo)}</td></tr>`;
+    rows += `<tr class="${saldo < 0 ? "mn" : ""}${i === last - 1 ? " on" : ""}"><td>${BLN[i]}</td><td class="n">${f(o.sp)}</td><td class="n">${f(o.sa)}</td><td class="n">${f(saldo)}</td></tr>`;
   }
   const info = minus >= 0 ? `<p class="sm bad">Saldo sukarela mulai minus pada bulan ${BLN[minus]}.</p>`
     : (awal < 0 ? '<p class="sm bad">Saldo sukarela sudah minus sejak awal tahun.</p>' : "");
-  return `<table><thead><tr><th>Bulan</th><th>Saldo awal</th><th>Kredit (setor)</th><th>Debet (ambil)</th><th>Saldo akhir</th></tr></thead><tbody>${rows}</tbody>`
-    + `<tfoot><tr><td>Total</td><td class="n"></td><td class="n">${AC(kr)}</td><td class="n">${AC(db)}</td><td class="n">${AC(saldo)}</td></tr></tfoot></table>` + info;
+  return `<table><thead><tr><th>Bulan</th><th>Kredit (setor)</th><th>Debet (ambil)</th><th>Saldo akhir</th></tr></thead><tbody>${rows}</tbody>`
+    + `<tfoot><tr><td>Total</td><td class="n">${f(kr)}</td><td class="n">${f(db)}</td><td class="n">${f(saldo)}</td></tr></tfoot></table>` + info;
 }
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
 let SAHAM = null;
