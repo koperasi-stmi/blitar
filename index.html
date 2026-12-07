@@ -677,7 +677,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
-  <nav id="nav"><button data-t="bulanan" hidden>Input bulanan</button><button data-t="catat" hidden>Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian">Isian laporan</button></nav>
+  <nav id="nav"><button data-t="catat" hidden>Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian" hidden>Isian laporan</button><button data-t="bulanan" hidden>Input bulanan</button></nav>
   <main>
     <div id="msg" hidden></div>
 
@@ -811,7 +811,7 @@ function tab(t) {
 }
 
 /* ---- tab input admin tersembunyi: ketik "input" untuk memunculkan, ketik lagi untuk menyembunyikan ---- */
-const INPUT_TAB = ["bulanan", "catat"];
+const INPUT_TAB = ["bulanan", "catat", "isian"];
 function inputTampil(ya) {
   INPUT_TAB.forEach(k => $(`#nav button[data-t="${k}"]`).hidden = !ya);
 }
