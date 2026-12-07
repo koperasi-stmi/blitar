@@ -306,6 +306,13 @@ tfoot td.tot{background:color-mix(in srgb,var(--tot,var(--acc)) 11%,var(--card))
 #bmw button{font:inherit;font-weight:600;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
 #bmw .bmt button{padding:2px 12px}
 #bmw button.on{background:linear-gradient(135deg,#047857,#0e7490);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(4,120,87,.45)}
+/* pop-up peringatan tutup bulan */
+#warn{width:min(440px,92vw);max-height:92vh;overflow:auto;padding:0 22px 20px;border:5px solid #d50000;border-radius:16px;background:#fff;color:#1a1a1a;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#warn::backdrop{background:rgba(40,0,0,.78)}
+#warn .wst{margin:0 -22px 16px;padding:10px;font-weight:800;color:#fff;background:repeating-linear-gradient(45deg,#d50000 0 14px,#8e0000 14px 28px)}
+#warn svg{width:110px;height:110px}#warn h3{margin:10px 0;font-size:20px;color:#b00000}#warn p{margin:8px 0;font-size:15px;line-height:1.5}
+#warn form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}#warn button{flex:1;min-width:140px;padding:11px;font:inherit;font-weight:700;border-radius:8px;border:2px solid #555;background:#fff;color:#222;cursor:pointer}
+#warn button.ya{border-color:#d50000;background:#d50000;color:#fff}#warn button:disabled{opacity:.45;cursor:wait}
 /* tabel bisa digeser: scrollbar selalu terlihat, drag mouse kanan-kiri-atas-bawah, jari di layar sentuh */
 .t,.rwo{scrollbar-width:thin;scrollbar-color:var(--acc) var(--line);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .t.dr,.rwo.dr{cursor:grab}.t.gs,.rwo.gs{cursor:grabbing;user-select:none}.t.gs *,.rwo.gs *{user-select:none;cursor:grabbing}
@@ -677,7 +684,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
-  <nav id="nav"><button data-t="catat" hidden>Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan">Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian" hidden>Isian laporan</button><button data-t="bulanan" hidden>Input bulanan</button></nav>
+  <nav id="nav"><button data-t="catat" hidden>Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan" hidden>Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian" hidden>Isian laporan</button><button data-t="bulanan" hidden>Input bulanan</button></nav>
   <main>
     <div id="msg" hidden></div>
 
@@ -811,7 +818,7 @@ function tab(t) {
 }
 
 /* ---- tab input admin tersembunyi: ketik "input" untuk memunculkan, ketik lagi untuk menyembunyikan ---- */
-const INPUT_TAB = ["bulanan", "catat", "isian"];
+const INPUT_TAB = ["bulanan", "catat", "isian", "bulan"];
 function inputTampil(ya) {
   INPUT_TAB.forEach(k => $(`#nav button[data-t="${k}"]`).hidden = !ya);
 }
@@ -826,7 +833,7 @@ const INPUT_IDLE = 3 * 60000;
 let inputAktif = Date.now();
 function inputCek() {
   if ($('#nav button[data-t="bulanan"]').hidden || Date.now() - inputAktif < INPUT_IDLE) return;
-  inputTampil(false);
+  inputTampil(false); $("#warn")?.close("");
   if (INPUT_TAB.includes(document.querySelector("#nav button.on")?.dataset.t)) tab("saldo");
 }
 ["pointerdown", "pointermove", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { inputCek(); inputAktif = Date.now(); }, true));
@@ -1537,9 +1544,26 @@ async function bulan() {
   if (error) return msg(error.message, 1);
   $("#pb").innerHTML = data.map(p => `<tr><td>${bln(p.periode)}</td><td>${p.status}</td><td>${p.status === "terbuka" ? `<button class="s" data-p="${p.periode}">Tutup bulan</button>` : ""}</td></tr>`).join("");
 }
+// Dua peringatan berurutan sebelum bulan ditutup. Tombol lanjut baru aktif setelah 3 detik supaya dibaca.
+function peringatan(ke, nama) {
+  const stop = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 3h40l27 27v40L70 97H30L3 70V30z" fill="#d50000" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-size="32" font-weight="900" fill="#fff" font-family="Arial,sans-serif">STOP</text></svg>';
+  const petir = '<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 3 98 89H2z" fill="#ffd600" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="M55 24 34 59h14l-5 24 23-37H52z" fill="#111"/></svg>';
+  const d = document.createElement("dialog"); d.id = "warn";
+  d.innerHTML = `<div class="wst">PERINGATAN ${ke} DARI 2</div>${ke === 1 ? stop : petir}`
+    + (ke === 1
+      ? `<h3>Hati-hati! Anda akan menutup ${nama}</h3><p>Setelah ditutup, <b>transaksi bulan ini tidak bisa diubah lagi</b> dan tidak bisa ditambah.</p><p>Pastikan semua simpanan, angsuran, dan jasa sudah dicatat dengan benar.</p>`
+      : `<h3>Yakin tutup ${nama}?</h3><p><b>Bulan yang sudah ditutup tidak bisa dibuka lagi dari aplikasi.</b></p><p>Koreksi sesudahnya hanya bisa dicatat sebagai transaksi pembalik di bulan berjalan.</p>`)
+    + `<form method="dialog"><button value="" autofocus>Batal</button><button value="ya" class="ya" disabled></button></form>`;
+  document.body.append(d);
+  const ya = d.querySelector(".ya"), teks = ke === 1 ? "Saya mengerti, lanjut" : "Ya, tutup bulan";
+  let n = 3; ya.textContent = `${teks} (${n})`;
+  const t = setInterval(() => { if (--n) ya.textContent = `${teks} (${n})`; else { clearInterval(t); ya.textContent = teks; ya.disabled = false; } }, 1000);
+  d.showModal();
+  return new Promise(ok => d.addEventListener("close", () => { clearInterval(t); d.remove(); ok(d.returnValue === "ya"); }));
+}
 $("#pb").onclick = async e => {
   const p = e.target.dataset.p; if (!p) return;
-  if (!confirm(`Tutup ${bln(p)}? Setelah ditutup, bulan ini tidak menerima transaksi baru dan tidak bisa dibuka lagi dari aplikasi.`)) return;
+  if (!await peringatan(1, bln(p)) || !await peringatan(2, bln(p))) return;
   const {error} = await db.rpc("tutup_periode", {p});
   if (error) return msg(error.message, 1);
   msg(bln(p) + " ditutup."); bulan();
