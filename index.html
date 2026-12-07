@@ -44,6 +44,22 @@ function bersih(c){
 function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function mix(a,b,t){var x=rgb(a),y=rgb(b);return"#"+x.map(function(v,i){var r=Math.round(v+(y[i]-v)*t);return(r<16?"0":"")+r.toString(16)}).join("")}
+/* Warna kolom "Total simpanan": dipilih otomatis dari tema aktif supaya (1) hue-nya sejauh mungkin dari semua warna tema
+   (aksen, kepala tabel, header, tab, tombol, merah/kuning), dan (2) selalu terbaca di atas latar tabel (kontras >= 5,2). */
+function hsl2hex(h,s,l){h=((h%360)+360)%360;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))}return"#"+[f(0),f(8),f(4)].map(function(v){return(v<16?"0":"")+v.toString(16)}).join("")}
+function hueOf(h){var c=rgb(h).map(function(v){return v/255}),mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),d=mx-mn,l=(mx+mn)/2;if(d<.08||l<.08||l>.94)return null;if(d/(1-Math.abs(2*l-1))<.2)return null;var k=mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return k*60}
+function kontras(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function warnaTot(c){
+ var z=c.z,g=c.g,bgs=[z.tbl.a];if(z.tbl.m==="g")bgs.push(z.tbl.b);
+ var ref=[g.acc,g.bad,g.gold,z.th.a,z.th.b,z.tbl.t,z.hd.a,z.hd.b,z.wh.a,z.wh.b,z.tab.a,z.tab.b,z.btn.a,z.btn.b].map(hueOf).filter(function(h){return h!==null});
+ var hue=200,jauh=-1;
+ if(ref.length)for(var h=0;h<360;h+=5){var d=360;ref.forEach(function(r){var x=Math.abs(h-r);d=Math.min(d,Math.min(x,360-x))});if(d>jauh+.001){jauh=d;hue=h}}
+ function terburuk(col){return Math.min.apply(null,bgs.map(function(b){return kontras(col,b)}))}
+ var best=null;
+ [5.2,4.5].forEach(function(batas){if(best)return;var gap=9;
+  for(var l=.06;l<=.94;l+=.02){var col=hsl2hex(hue,.82,l);if(terburuk(col)>=batas&&Math.abs(l-.5)<gap){gap=Math.abs(l-.5);best=col}}});
+ if(!best){best="#000000";["#ffffff",z.tbl.t].forEach(function(col){if(terburuk(col)>terburuk(best))best=col})}   /* latar tabel sangat tengah-tengah: pakai hitam/putih/warna teks tabel yang paling terbaca */
+ return{c:best,ht:kontras(best,"#000000")>=kontras(best,"#ffffff")?"#000000":"#ffffff"}}
 
 /* ---- tekstur: SVG kecil yang diulang, digambar di atas gradasi (sebagian transparan sehingga warna dasar tetap terlihat) ---- */
 function fm(ink,a,b){return'<feColorMatrix type="matrix" values="0 0 0 0 '+ink[0]+' 0 0 0 0 '+ink[1]+' 0 0 0 0 '+ink[2]+' '+a+' 0 0 0 '+b+'"/>'}
@@ -159,9 +175,10 @@ function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
  ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]]),"--t-"+n[0]+":"+z[n[0]].t)});
  var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
+ var wt=warnaTot(c);
  var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
  var R=[
- ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
+ ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";--tot:"+wt.c+";--tot-ht:"+wt.ht+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
  "html[data-app]{background:var(--z-umum);background-attachment:fixed;min-height:100%}",
  "html[data-app] body{background:transparent;color:var(--t-umum)}",
  "html[data-app] #hd{background:var(--z-hd);color:var(--t-hd)}",
@@ -174,6 +191,9 @@ function css(c){
  "html[data-app] :is(.t,.rwo,table.rs,table.lp){background:var(--z-tbl);color:var(--t-tbl)}",
  "html[data-app] tfoot td{background:var(--tmid);color:var(--t-tbl)}",
  "html[data-app] th{background:var(--z-th);color:var(--t-th)}",
+ "html[data-app] th.tot{background:var(--tot);color:var(--tot-ht)}",
+ "html[data-app] td.tot{background:color-mix(in srgb,var(--tot) 11%,transparent);color:var(--tot)}",
+ "html[data-app] tfoot td.tot{background:color-mix(in srgb,var(--tot) 11%,var(--tmid));color:var(--tot)}",
  "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){background:var(--z-in);color:var(--t-in)}",
  "html[data-app] button.p{background:var(--z-btn);color:var(--t-btn)}",
  "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}"
@@ -263,6 +283,12 @@ td.ok{color:var(--acc)}
 .il .am .ai{width:190px}
 .t th.n,.t td.n{padding-left:22px}
 td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
+/* kolom Total simpanan (di tema kustom warnanya dihitung otomatis lewat --tot) */
+th.tot{background:var(--tot,var(--acc));color:var(--tot-ht,var(--on))}td.tot{font-weight:700;color:var(--tot,var(--acc));background:color-mix(in srgb,var(--tot,var(--acc)) 11%,transparent)}
+tfoot td.tot{background:color-mix(in srgb,var(--tot,var(--acc)) 11%,var(--card))}
+/* tabel bisa digeser: scrollbar selalu terlihat, drag mouse kanan-kiri-atas-bawah, jari di layar sentuh */
+.t,.rwo{scrollbar-width:thin;scrollbar-color:var(--acc) var(--line);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.t.dr,.rwo.dr{cursor:grab}.t.gs,.rwo.gs{cursor:grabbing;user-select:none}.t.gs *,.rwo.gs *{user-select:none;cursor:grabbing}
 tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
 /* Input bulanan: kartu ringkasan kontrol + warna baris (merah = harus dilengkapi, kuning = perlu dicek) */
 #mb tr.wr td:nth-child(2){border-left-color:var(--bad)}
@@ -668,7 +694,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 
     <section id="s-saldo" hidden><h2>Saldo anggota</h2>
       <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin"></label><label>Tahun<input id="ty" type="number"></label></div>
-      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Pokok</th><th class="n">Wajib</th><th class="n">Khusus</th><th class="n">Sukarela</th><th class="n">Sisa pinjaman</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
+      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n tot">Total simpanan</th><th class="n">Sukarela</th><th class="n">Khusus</th><th class="n">Wajib</th><th class="n">Pokok</th><th class="n">Sisa pinjaman</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
     </section>
 
     <section id="s-bulan" hidden><h2>Tutup bulan</h2>
@@ -818,7 +844,7 @@ async function start() {
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#ty").value = new Date().getFullYear();
   $("#bm").value = hari().slice(0, 7);
-  show("app"); tab("bulanan");
+  show("app"); tab("saldo");
 }
 
 $("#flogin").onsubmit = async e => {
@@ -1455,9 +1481,10 @@ async function saldo() {
 }
 function drawSaldo() {
   const k = $("#q").value.toLowerCase(), r = rows.filter(x => (x.no_anggota + " " + x.nama).toLowerCase().includes(k));
-  const f = ["pokok", "wajib", "khusus", "sukarela", "sisa_pinjaman"];
-  $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${f.map(c => num(x[c])).join("")}</tr>`).join("");
-  $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${f.map(c => num(r.reduce((s, x) => s + Number(x[c]), 0))).join("")}</tr>`;
+  const f = ["sukarela", "khusus", "wajib", "pokok"], jml = x => f.reduce((t, c) => t + Number(x[c] || 0), 0);   // total simpanan = sukarela + khusus + wajib + pokok
+  const tc = n => `<td class="n tot">${AC(n)}</td>`;
+  $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${tc(jml(x))}${f.map(c => num(x[c])).join("")}${num(x.sisa_pinjaman)}</tr>`).join("");
+  $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${tc(r.reduce((t, x) => t + jml(x), 0))}${f.map(c => num(r.reduce((t, x) => t + Number(x[c] || 0), 0))).join("")}${num(r.reduce((t, x) => t + Number(x.sisa_pinjaman || 0), 0))}</tr>`;
 }
 $("#q").oninput = drawSaldo; $("#ty").onchange = saldo;
 
@@ -1658,6 +1685,38 @@ $("#isv").onclick = async () => {
 };
 
 start();
+
+/* Geser tabel dengan drag mouse ke kanan-kiri-atas-bawah (laptop/PC). Di layar sentuh (HP) tabel sudah bisa digeser dengan jari. */
+(function () {
+  const SKIP = "input,select,textarea,button,a,label,[contenteditable]", AREA = ".t,.rwo";
+  let d = null, geser = false, blok = 0, lastEl = null;
+  const bisa = el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+  document.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || e.pointerType === "touch" || !e.target.closest || e.target.closest(SKIP)) return;
+    const el = e.target.closest(AREA); if (!el || !bisa(el)) return;
+    d = {el, x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop, id: e.pointerId}; geser = false;
+  });
+  document.addEventListener("pointermove", e => {
+    if (!d) {                                   // kursor "tangan" hanya bila tabel memang bisa digeser
+      if (e.pointerType === "touch" || !e.target.closest) return;
+      const el = e.target.closest(AREA);
+      if (el !== lastEl) { if (lastEl) lastEl.classList.remove("dr"); lastEl = el; }
+      if (el) el.classList.toggle("dr", bisa(el));
+      return;
+    }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!geser) {
+      if (Math.abs(dx) + Math.abs(dy) < 5) return;
+      geser = true; d.el.classList.add("gs"); const sel = getSelection(); if (sel) sel.removeAllRanges();
+      try { d.el.setPointerCapture(d.id); } catch (_) {}
+    }
+    d.el.scrollLeft = d.l - dx; d.el.scrollTop = d.t - dy; e.preventDefault();
+  });
+  const stop = () => { if (!d) return; d.el.classList.remove("gs"); if (geser) blok = Date.now(); d = null; geser = false; };
+  document.addEventListener("pointerup", stop); document.addEventListener("pointercancel", stop);
+  document.addEventListener("click", e => { if (Date.now() - blok < 60) { e.stopPropagation(); e.preventDefault(); } }, true);   // drag tidak dihitung sebagai klik
+  document.addEventListener("dragstart", e => { if (d) e.preventDefault(); });
+})();
 </script>
 </body>
 </html>
