@@ -46,6 +46,14 @@ td.ok{color:var(--acc)}
 .t th.n,.t td.n{padding-left:22px}
 td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
 tr:not([data-w="0"])[data-w] td:nth-child(2){border-left:3px solid var(--gold)}
+/* Input bulanan: kartu ringkasan kontrol + warna baris (merah = harus dilengkapi, kuning = perlu dicek) */
+#mb tr.wr td:nth-child(2){border-left-color:var(--bad)}
+#mb tr.wr td{background:color-mix(in srgb,var(--bad) 7%,transparent)}#mb tr.wy td{background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.wc{display:inline-block;margin:1px 4px 1px 0;padding:0 8px;border-radius:99px;border:1px solid;font-size:12px;line-height:1.6}.wc.r{color:var(--bad)}.wc.y{color:var(--gold)}
+.bk{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.kc{flex:1;min-width:128px;display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer}
+.kc small{font-size:12px;color:var(--mut)}.kc b{font-size:20px;line-height:1.2}.kc b i{font-style:normal;font-size:13px;font-weight:400;color:var(--mut)}.kc span{font-size:12px;color:var(--acc)}
+.kc.r{border-left-color:var(--bad)}.kc.r b,.kc.r span{color:var(--bad)}.kc.y{border-left-color:var(--gold)}.kc.y b,.kc.y span{color:var(--gold)}
+.kc.on{box-shadow:0 0 0 2px var(--ink)}.bkh{flex-basis:100%;margin:0;font-size:12.5px;color:var(--mut)}
 .stk{position:sticky;top:0;z-index:4;background:var(--card);padding:10px 0 2px;margin-top:-10px}
 #ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(3,10,8,.84);backdrop-filter:blur(6px)}
 .hud{position:relative;overflow:hidden;width:min(440px,90vw);padding:28px 26px;border:1px solid #4de3ff;border-radius:14px;background:rgba(8,20,17,.96);box-shadow:0 0 44px rgba(77,227,255,.28),inset 0 0 30px rgba(77,227,255,.07);text-align:center;color:#d9f5e7}
@@ -362,6 +370,7 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
         <label style="flex:1.4"><span style="display:flex;gap:6px;align-items:center;margin-top:22px"><input id="bo" type="checkbox" style="width:auto;margin:0">Hanya yang perlu perhatian</span></label>
         <button class="p" id="bsave" style="flex:0 0 150px;align-self:end;letter-spacing:.25em">SIMPAN</button></div>
       <p id="bs" style="color:var(--gold);margin:0 0 10px"></p></div>
+      <div id="bk" class="bk"></div>
       <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Sisa pinjaman</th><th class="n">Wajib</th><th class="n">Sukarela</th><th class="n">Angsuran</th><th class="n">Jasa</th><th>Perhatian</th></tr></thead><tbody id="mb"></tbody>
         <tfoot><tr><td></td><td>Akan disimpan</td><td></td><td class="n" id="t-wajib"></td><td class="n" id="t-suk"></td><td class="n" id="t-ang"></td><td class="n" id="t-jasa"></td><td id="t-n"></td></tr></tfoot></table></div>
       <p style="color:var(--mut);font-size:13px">Kolom bertanda ✓ sudah tercatat bulan ini dan tidak bisa terisi dua kali. Pinjaman baru, simpanan pokok, dan penarikan sukarela dicatat di tab Satu transaksi.</p>
@@ -836,36 +845,57 @@ async function bulanan() {
   const ca = agg(c), pa = agg(p), sm = Object.fromEntries(s.data.map(x => [x.anggota_id, x]));
   M = ang.map(a => ({a, c: ca[a.id] || {}, p: pa[a.id] || {}, s: sm[a.id] || null}));
   $("#mb").innerHTML = M.map((m, i) => `<tr data-i="${i}"><td>${m.a.no_anggota}</td><td>${esc(m.a.nama)}</td>${num(m.s ? m.s.sisa_pinjaman : 0)}${COLS.map(k => m.c[K[k]] > 0 ? `<td class="n ok">${AC(m.c[K[k]], "✓ Rp")}</td>` : `<td class="n">${rpIn(`data-c="${k}"`)}</td>`).join("")}<td class="w"></td></tr>`).join("");
-  M.forEach((_, i) => warn(i)); tot(); filt();
+  FK = null; M.forEach((_, i) => warn(i)); tot(); filt();
 }
+let FK = null;   // kartu ringkasan yang sedang dipakai menyaring tabel (wajib / ang / jasa / cek)
 function warn(i) {
   const tr = $(`#mb tr[data-i="${i}"]`), m = M[i], v = {}, ed = {};
   COLS.forEach(k => { const el = tr.querySelector(`[data-c=${k}]`); ed[k] = el ? parseNum(el.value) : 0; v[k] = el ? ed[k] : m.c[K[k]] || 0; });
   const w = [], p = m.p, sisa = m.s ? m.s.sisa_pinjaman : 0;
-  if (!m.s) w.push("Saldo awal tahun ini belum ada");
-  if (!v.wajib) w.push("Wajib belum diisi");
-  if (m.s && m.s.pokok <= 0) w.push("Simpanan pokok belum dibayar");
-  if (m.s && m.s.sukarela < 0) w.push("Saldo sukarela minus " + rp(m.s.sukarela));
-  if (sisa > 0) { if (!v.ang) w.push("Punya pinjaman, angsuran kosong"); if (!v.jasa) w.push("Punya pinjaman, jasa kosong"); if (ed.ang > sisa) w.push("Angsuran melebihi sisa pinjaman"); }
-  else if (ed.ang || ed.jasa) w.push("Tidak punya pinjaman, tapi angsuran/jasa diisi");
-  if (p.sukarela_setor && !v.suk) w.push("Bulan lalu setor sukarela " + rp(p.sukarela_setor) + ", sekarang kosong");
-  else if (p.sukarela_setor && v.suk !== p.sukarela_setor) w.push("Sukarela beda dari bulan lalu (" + rp(p.sukarela_setor) + ")");
-  if (p.angsuran && v.ang && v.ang !== p.angsuran) w.push("Angsuran beda dari bulan lalu (" + rp(p.angsuran) + ")");
-  if (p.jasa_pinjaman && v.jasa && v.jasa !== p.jasa_pinjaman) w.push("Jasa beda dari bulan lalu (" + rp(p.jasa_pinjaman) + ")");
-  tr.dataset.w = w.length; tr.lastElementChild.textContent = w.join(" · ");
+  // lv: r = harus dilengkapi/diperbaiki, y = perlu dicek; cat = kartu ringkasan yang menghitungnya
+  const add = (lv, cat, t) => w.push({lv, cat, t});
+  if (!m.s) add("r", "cek", "Saldo awal tahun ini belum ada");
+  if (!v.wajib) add("r", "wajib", "Wajib belum diisi");
+  if (m.s && m.s.pokok <= 0) add("r", "cek", "Simpanan pokok belum dibayar");
+  if (m.s && m.s.sukarela < 0) add("y", "cek", "Saldo sukarela minus Rp " + rp(-m.s.sukarela));
+  if (sisa > 0) {
+    if (!v.ang) add("r", "ang", "Punya pinjaman, angsuran belum diisi");
+    if (!v.jasa) add("r", "jasa", "Punya pinjaman, jasa belum diisi");
+    if (ed.ang > sisa) add("r", "cek", "Angsuran melebihi sisa pinjaman");
+  } else if (ed.ang || ed.jasa) add("r", "cek", "Tidak punya pinjaman, tapi angsuran/jasa diisi");
+  if (p.sukarela_setor && !v.suk) add("y", "cek", "Sukarela kosong (bulan lalu Rp " + rp(p.sukarela_setor) + ")");
+  else if (p.sukarela_setor && v.suk !== p.sukarela_setor) add("y", "cek", "Sukarela beda dari bulan lalu (Rp " + rp(p.sukarela_setor) + ")");
+  if (p.angsuran && v.ang && v.ang !== p.angsuran) add("y", "cek", "Angsuran beda dari bulan lalu (Rp " + rp(p.angsuran) + ")");
+  if (p.jasa_pinjaman && v.jasa && v.jasa !== p.jasa_pinjaman) add("y", "cek", "Jasa beda dari bulan lalu (Rp " + rp(p.jasa_pinjaman) + ")");
+  const uniq = f => [...new Set(w.filter(f).map(x => x.cat))].join(" "), merah = w.some(x => x.lv === "r");
+  tr.dataset.w = w.length; tr.dataset.k = uniq(() => true); tr.dataset.kr = uniq(x => x.lv === "r");
+  tr.dataset.fw = v.wajib > 0 ? 1 : 0; tr.dataset.pj = sisa > 0 ? 1 : 0; tr.dataset.fa = v.ang > 0 ? 1 : 0; tr.dataset.fj = v.jasa > 0 ? 1 : 0;
+  tr.classList.toggle("wr", merah); tr.classList.toggle("wy", w.length > 0 && !merah);
+  tr.lastElementChild.innerHTML = w.map(x => `<span class="wc ${x.lv}">${esc(x.t)}</span>`).join("");
 }
 function tot() {
   COLS.forEach(k => $("#t-" + k).innerHTML = AC([...document.querySelectorAll(`#mb [data-c=${k}]`)].reduce((s, e) => s + parseNum(e.value), 0)));
   const n = document.querySelectorAll('#mb tr:not([data-w="0"])').length;
   $("#t-n").textContent = n + " perlu perhatian";
-  $("#bs").textContent = n ? `${n} dari ${M.length} anggota punya catatan perhatian (kolom paling kanan).` : "Tidak ada catatan perhatian.";
+  $("#bs").textContent = n ? `${n} dari ${M.length} anggota punya catatan perhatian (merah = harus dilengkapi, kuning = perlu dicek).` : "Tidak ada catatan perhatian.";
+  // Kartu ringkasan kontrol (ketuk kartu untuk menyaring tabel)
+  const R = [...document.querySelectorAll("#mb tr")], c = f => R.filter(f).length, d = (r, k) => r.dataset[k] === "1", has = (r, a, k) => (r.dataset[a] || "").split(" ").includes(k);
+  const tt = R.length, pj = c(r => d(r, "pj")), fw = c(r => d(r, "fw")), fa = c(r => d(r, "pj") && d(r, "fa")), fj = c(r => d(r, "pj") && d(r, "fj"));
+  const cek = c(r => has(r, "k", "cek")), cekMerah = R.some(r => has(r, "kr", "cek"));
+  const kosong = (isi, tot) => tot === 0 ? ["g", "Tidak ada"] : isi < tot ? ["r", `${tot - isi} belum diisi`] : ["g", "Lengkap"];
+  const kc = (k, jud, isi, tot, cls, sub) => `<button type="button" class="kc ${cls}${FK === k ? " on" : ""}" data-k="${k}"><small>${jud}</small><b>${isi}${tot == null ? "" : `<i> / ${tot}</i>`}</b><span>${sub}</span></button>`;
+  const [c1, s1] = kosong(fw, tt), [c2, s2] = kosong(fa, pj), [c3, s3] = kosong(fj, pj);
+  $("#bk").innerHTML = !tt ? "" : kc("wajib", "Wajib terisi", fw, tt, c1, s1) + kc("ang", "Angsuran terisi", fa, pj, c2, s2) + kc("jasa", "Jasa terisi", fj, pj, c3, s3)
+    + kc("cek", "Perlu dicek", cek, null, cek ? (cekMerah ? "r" : "y") : "g", cek ? "jumlah janggal atau beda bulan lalu" : "Tidak ada")
+    + (FK ? '<p class="bkh">Hanya menampilkan anggota yang ditandai kartu ini. Ketuk kartu yang sama lagi untuk menampilkan semua.</p>' : "");
 }
-function filt() { document.querySelectorAll("#mb tr").forEach(tr => tr.hidden = $("#bo").checked && tr.dataset.w === "0"); }
+function filt() { document.querySelectorAll("#mb tr").forEach(tr => tr.hidden = !!(($("#bo").checked && tr.dataset.w === "0") || (FK && !(tr.dataset.k || "").split(" ").includes(FK)))); }
 function isi(k, f) {
   M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = fmtNum(v); });
   M.forEach((_, i) => warn(i)); tot();
 }
 $("#bm").onchange = bulanan; $("#bo").onchange = filt;
+$("#bk").onclick = e => { const b = e.target.closest(".kc"); if (!b) return; FK = FK === b.dataset.k ? null : b.dataset.k; tot(); filt(); };
 $("#mb").oninput = e => { const tr = e.target.closest("tr"); if (tr) { warn(+tr.dataset.i); tot(); } };
 $("#bw").onclick = () => isi("wajib", () => WAJIB);
 $("#bl").onclick = () => {
