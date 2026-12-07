@@ -300,6 +300,12 @@ tfoot td.tot{background:color-mix(in srgb,var(--tot,var(--acc)) 11%,var(--card))
 #s-saldo th.pjm{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff}
 #s-saldo td.pjm{font-weight:700;background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 14%,transparent),color-mix(in srgb,#6d28d9 22%,transparent))}
 #s-saldo tfoot td.pjm{background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 14%,var(--card)),color-mix(in srgb,#6d28d9 22%,var(--card)))}
+/* pemilih bulan berupa tombol */
+.bar>#bmw{flex-basis:100%}.bmt{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#bmg{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}@media (max-width:700px){#bmg{grid-template-columns:repeat(6,1fr)}}
+#bmw button{font:inherit;font-weight:600;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+#bmw .bmt button{padding:2px 12px}
+#bmw button.on{background:linear-gradient(135deg,#047857,#0e7490);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(4,120,87,.45)}
 /* tabel bisa digeser: scrollbar selalu terlihat, drag mouse kanan-kiri-atas-bawah, jari di layar sentuh */
 .t,.rwo{scrollbar-width:thin;scrollbar-color:var(--acc) var(--line);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .t.dr,.rwo.dr{cursor:grab}.t.gs,.rwo.gs{cursor:grabbing;user-select:none}.t.gs *,.rwo.gs *{user-select:none;cursor:grabbing}
@@ -676,7 +682,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
     <div id="msg" hidden></div>
 
     <section id="s-bulanan" hidden><h2>Input bulanan</h2>
-      <div class="stk"><div class="bar"><label>Bulan<input id="bm" type="month"></label>
+      <div class="stk"><div class="bar"><div id="bmw"><input id="bm" type="hidden"><div class="bmt">Bulan <button type="button" data-y="-1" aria-label="Tahun sebelumnya">‹</button><b id="bmy"></b><button type="button" data-y="1" aria-label="Tahun berikutnya">›</button></div><div id="bmg"></div></div>
         <label style="flex:3">Isi otomatis (tetap bisa diubah atau dikosongkan)<span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button type="button" class="s" id="bw">Wajib Rp 25.000 semua anggota</button><button type="button" class="s" id="bl">Sukarela, angsuran &amp; jasa seperti bulan lalu</button></span></label>
         <label style="flex:1.4"><span style="display:flex;gap:6px;align-items:center;margin-top:22px"><input id="bo" type="checkbox" style="width:auto;margin:0">Hanya yang perlu perhatian</span></label>
         <button class="p" id="bsave" style="flex:0 0 150px;align-self:end;letter-spacing:.25em">SIMPAN</button></div>
@@ -815,6 +821,16 @@ function inputGanti() {
   if (!ya && INPUT_TAB.includes(document.querySelector("#nav button.on")?.dataset.t)) tab("saldo");
   else msg(ya ? "Tombol input dimunculkan." : "Tombol input disembunyikan.");
 }
+// 3 menit tanpa aktivitas: tombol input tersembunyi lagi
+const INPUT_IDLE = 3 * 60000;
+let inputAktif = Date.now();
+function inputCek() {
+  if ($('#nav button[data-t="bulanan"]').hidden || Date.now() - inputAktif < INPUT_IDLE) return;
+  inputTampil(false);
+  if (INPUT_TAB.includes(document.querySelector("#nav button.on")?.dataset.t)) tab("saldo");
+}
+["pointerdown", "pointermove", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { inputCek(); inputAktif = Date.now(); }, true));
+setInterval(inputCek, 5000); document.addEventListener("visibilitychange", inputCek);
 let ketikan = "";
 document.addEventListener("keydown", e => {   // keyboard fisik, saat kursor tidak di kolom isian
   if ($("#app").hidden || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.target.closest?.("input,textarea,select")) return;
@@ -1360,8 +1376,10 @@ let M = [];
 
 async function bulanan() {
   const ym = $("#bm").value; if (!ym) return;
+  bmGambar();
   const get = p => db.from("transaksi").select("anggota_id,jenis,jumlah").eq("periode", p + "-01").in("jenis", Object.values(K));
   const [c, p, s] = await Promise.all([get(ym), get(pv(ym)), db.from("v_saldo_anggota").select("anggota_id,sukarela,sisa_pinjaman,pokok").eq("tahun", +ym.slice(0, 4))]);
+  if (ym !== $("#bm").value) return;   // bulan sudah diganti saat data masih dimuat
   if (c.error || p.error || s.error) return msg((c.error || p.error || s.error).message, 1);
   const agg = r => { const m = {}; r.data.forEach(t => { (m[t.anggota_id] ??= {})[t.jenis] = ((m[t.anggota_id] || {})[t.jenis] || 0) + t.jumlah; }); return m; };
   const ca = agg(c), pa = agg(p), sm = Object.fromEntries(s.data.map(x => [x.anggota_id, x]));
@@ -1422,7 +1440,21 @@ function isi(k, f) {
   M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = fmtNum(v); });
   M.forEach((_, i) => warn(i)); tot();
 }
-$("#bm").onchange = bulanan; $("#bo").onchange = filt;
+function bmGambar() {
+  const [y, m] = $("#bm").value.split("-");
+  $("#bmy").textContent = y;
+  $("#bmg").innerHTML = "Jan Peb Mar Apr Mei Jun Jul Agu Sep Okt Nop Des".split(" ").map((n, i) => `<button type="button" data-m="${i + 1}" class="${i + 1 === +m ? "on" : ""}" aria-pressed="${i + 1 === +m}">${n}</button>`).join("");
+}
+$("#bmw").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  let [y, m] = $("#bm").value.split("-").map(Number);
+  if (b.dataset.m) m = +b.dataset.m; else y += +b.dataset.y;
+  const ym = y + "-" + String(m).padStart(2, "0");
+  if (ym === $("#bm").value) return;
+  if ([...document.querySelectorAll("#mb input.ai")].some(i => i.value) && !confirm("Ada isian yang belum disimpan dan akan hilang. Ganti bulan?")) return;
+  $("#bm").value = ym; bulanan();
+};
+$("#bo").onchange = filt;
 $("#bk").onclick = e => { const b = e.target.closest(".kc"); if (!b) return; FK = FK === b.dataset.k ? null : b.dataset.k; tot(); filt(); };
 $("#mb").oninput = e => { const tr = e.target.closest("tr"); if (tr) { warn(+tr.dataset.i); tot(); } };
 $("#bw").onclick = () => isi("wajib", () => WAJIB);
