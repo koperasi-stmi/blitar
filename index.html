@@ -1146,7 +1146,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     "Blues|5b9dff|0b1020|d8e0f2|2747a6|101f52|c8d4f5",
     "Bricks Set|c62828|e6e1d3|2b1a12|d32f2f|1565c0|f5e6c0",
     "BubbleGum|c2337f|ebdce5|4a1033|e85aa6|a82670|f2dbe8",
-    "Bullfrog|8bc34a|101a0b|dce8d2|4e7d2a|24400f|d8ecc6",
+    "Bullfrog|b8e600|1b3300|e2e8d0|d8f21a|86a800|1c2800",
     "Citrus|b85c00|ebe6d4|3a2a05|f08a12|7a9a10|2e2200",
     "City Night|ffc857|0d0f1a|dadce8|2a2f55|11132a|f2d690",
     "Clover|2e7d32|dbe7dc|10301a|388e3c|14561d|d6ecd8",
@@ -1186,6 +1186,21 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     const teks = lm(mh(h1, h2, .5)) > .26 ? "#161616" : "#e6e6e6";
     ["hd", "tab", "wh", "th", "btn"].forEach(k => z[k].t = teks); if ((lm(z.hd.t2) < .26) === (teks === "#e6e6e6")) z.hd.t2 = teks;   // baris kedua judul ikut kontras
     if (lm(acc) > .3) t[1].g.on = "#161616";
+    const set = (k, a, b, tx) => Object.assign(z[k], {a, b, m: a === b ? "s" : "g", s: 180}, tx ? {t: tx} : {});
+    if (nama === "Bullfrog") {   // mengikuti tangkapan layar skin: bingkai hijau limau mengilap, daftar hijau tua
+      ["hd", "wh", "th", "btn", "tab"].forEach(k => set(k, "#e4fa3c", "#86a800", "#141c00"));
+      set("umum", "#0c1800", "#0c1800"); set("nav", "#a9c900", "#6f8c00", "#101800");
+      set("kartu", "#1b3300", "#1b3300"); set("tbl", "#163000", "#163000"); set("in", "#0f2200", "#0f2200", "#c8f050");
+      Object.assign(t[1].g, {mut: "#b4c890", line: "#4a6a10", acc: "#b8e600", on: "#141c00"});
+    }
+    if (nama === "Bricks Set") {   // mengikuti tangkapan layar skin: biru balok, merah, tombol kuning, daftar hijau
+      ["hd", "wh", "th"].forEach(k => set(k, "#1a72e8", "#0a3c9c", "#e6e6e6"));
+      z.hd.t2 = "#ffe21a";
+      set("tab", "#e0201a", "#98080a", "#e6e6e6"); set("btn", "#ffe81a", "#e0b000", "#101c4a");
+      set("umum", "#06122e", "#06122e", "#e6e6e6"); set("nav", "#0c4ab8", "#082f7c", "#e6e6e6");
+      set("kartu", "#0a2a6e", "#0a2a6e", "#e6e6e6"); set("tbl", "#1d6e30", "#1d6e30", "#e6e6e6"); set("in", "#071d50", "#071d50", "#e6e6e6");
+      Object.assign(t[1].g, {mut: "#b8ccf0", line: "#3a68c0", acc: "#ffe21a", on: "#101c4a", bad: "#ffb0a4", gold: "#ffd24a"});
+    }
     PRE.push(t);
   });
   const bentukHtml = () => `<div class="sg">Bentuk kartu &amp; pita</div><div class="sgrid">`
