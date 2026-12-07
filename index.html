@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
-<script>try{var t=localStorage.getItem("tema");if(t!=="bawaan")document.documentElement.dataset.theme=t||"aqua"}catch(e){document.documentElement.dataset.theme="aqua"}</script>
+<script>
+/* Tema dipisah: halaman login ("tema-login") dan setelah masuk ("tema"). Bawaan kedua-duanya: Aqua. */
+window.temaPilih=function(c){var t=null;try{t=localStorage.getItem(c==="login"?"tema-login":"tema")}catch(e){}return t==="bawaan"?"":(t||"aqua")};
+try{var s=0;for(var i=0;i<localStorage.length;i++)if((localStorage.key(i)||"").indexOf("sb-")==0)s=1;window.__tctx=s?"app":"login";var th=temaPilih(window.__tctx);if(th)document.documentElement.dataset.theme=th}catch(e){document.documentElement.dataset.theme="aqua"}
+</script>
 <style>
 :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2a24;--mut:#6a766f;--line:#ddd8cb;--acc:#1b5e46;--on:#fff;--bad:#b3261e;--gold:#a8741a}
 @media (prefers-color-scheme:dark){:root{--bg:#131a16;--card:#1b2420;--ink:#e9efea;--mut:#92a299;--line:#2b3731;--acc:#5cc795;--on:#06210f;--bad:#ff8a80;--gold:#e2b04a}}
@@ -489,7 +493,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -655,12 +659,16 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
 (() => {
   const TH = [["mesin", "Mesin Cyan", "dark", "#050d0b", "#4de3ff", "#0c2622"], ["electric", "Electric", "dark", "#04071a", "#2f8cff", "#0a1f5c"], ["zamrud", "Zamrud", "dark", "#06110c", "#4cf0a4", "#113b28"], ["samudra", "Samudra", "dark", "#060b11", "#4798f5", "#0f253d"], ["nebula", "Nebula", "dark", "#0b0611", "#a964f7", "#25113b"], ["rubi", "Rubi", "dark", "#110608", "#f34965", "#3b1118"], ["emas", "Emas Hitam", "dark", "#0f0d08", "#f0c24c", "#362d17"], ["senja", "Senja", "dark", "#110a06", "#f78645", "#3b2111"], ["sakura", "Sakura", "dark", "#10070c", "#f04ca4", "#391328"], ["tosca", "Tosca", "dark", "#061111", "#4cf0e8", "#0f3d3b"], ["titanium", "Titanium", "dark", "#0a0b0d", "#7298ca", "#1e252f"], ["matrix", "Matrix", "dark", "#070f09", "#3dff57", "#15371a"], ["daun", "Daun", "light", "#eef6f2", "#22a05b", "#1b7e48"], ["langit", "Langit", "light", "#edf3f7", "#186daa", "#135686"], ["sogan", "Krem Emas", "light", "#f7f3ed", "#af751d", "#845815"], ["mawar", "Mawar Muda", "light", "#f7edf1", "#a02250", "#7e1b3f"], ["salju", "Salju", "light", "#f0f2f5", "#3a5a88", "#2e476b"], ["metal", "Metal", "dark", "#0b0d10", "#92a6b8", "#262b31"], ["perunggu", "Perunggu", "dark", "#120c06", "#c3853a", "#352410"], ["zaitun", "Zaitun", "dark", "#0d0f05", "#99a935", "#292d0f"], ["indigo", "Indigo", "dark", "#070818", "#7581eb", "#1d2042"], ["lava", "Lava", "dark", "#140703", "#eb542a", "#3e160b"], ["glasier", "Glasier", "dark", "#06111a", "#84caeb", "#1f3643"], ["fajar", "Fajar", "dark", "#140a08", "#eb9276", "#3e251e"], ["anggur", "Anggur", "dark", "#0f0714", "#b562eb", "#30193e"], ["kopi", "Kopi", "dark", "#120d09", "#b99570", "#33281d"], ["lemon-neon", "Neon Lemon", "dark", "#0d0f03", "#d5eb38", "#343a0d"], ["gold", "Gold", "light", "#f9f6ed", "#cc9800", "#a67c00"], ["silver", "Silver", "light", "#f3f4f5", "#2e669e", "#55606b"], ["aqua", "Aqua", "light", "#eef6f7", "#0eadbe", "#0a7f8c"], ["daun-muda", "Daun Muda", "light", "#f2f7ef", "#57a824", "#4a8f1f"], ["lavender", "Lavender", "light", "#f5f2fb", "#4a2e9e", "#6a4cc2"], ["persik", "Persik", "light", "#fbf3f0", "#a74725", "#c0522a"], ["lemon", "Lemon", "light", "#f7f6ed", "#ccb900", "#8a7d00"], ["mint", "Mint", "light", "#eef7f5", "#14b899", "#0f8a73"], ["koral", "Koral", "light", "#fbf2f1", "#a2362a", "#cc4a3c"], ["mutiara", "Mutiara", "light", "#f5f4f6", "#6c2e9e", "#6d5d7a"]];
   const r = document.documentElement, ts = $("#ts"), tp = $("#tp");
-  let cur = r.dataset.theme || "";
+  let ctx = window.__tctx || "login", cur = r.dataset.theme || "";   // ctx: "login" (halaman login) atau "app" (setelah masuk), masing-masing punya pilihan tema sendiri
   if (cur && !TH.some(t => t[0] === cur)) { cur = ""; delete r.dataset.theme; }
-  function apply(id) { cur = id; if (id) r.dataset.theme = id; else delete r.dataset.theme; try { localStorage.setItem("tema", id || "bawaan"); } catch (e) {} requestAnimationFrame(fitAll); }
+  const key = () => ctx === "login" ? "tema-login" : "tema";
+  const baca = () => { let t = null; try { t = localStorage.getItem(key()); } catch (e) {} return t === "bawaan" ? "" : (t && TH.some(x => x[0] === t) ? t : "aqua"); };
+  function pasang(id) { cur = id; if (id) r.dataset.theme = id; else delete r.dataset.theme; requestAnimationFrame(fitAll); }
+  function apply(id) { try { localStorage.setItem(key(), id || "bawaan"); } catch (e) {} pasang(id); }
+  window.setTemaCtx = c => { ctx = c; pasang(baca()); };
   const card = t => `<button class="th ${t[0] === cur ? "on" : ""}" data-t="${t[0]}"><span class="pv" style="background:linear-gradient(135deg,${t[3]} 0 45%,${t[5]} 45% 62%,${t[4]} 62% 100%)"></span><b>${t[1]}</b><small>${t[2] === "dark" ? "Gelap" : "Terang"}</small></button>`;
   function draw() {
-    tp.innerHTML = `<div class="t2"><span>Pilih tema</span><button id="tx2" aria-label="Tutup">\u00d7</button></div>`
+    tp.innerHTML = `<div class="t2"><span>Pilih tema ${ctx === "login" ? "halaman login" : "setelah masuk"}</span><button id="tx2" aria-label="Tutup">\u00d7</button></div>`
       + `<div class="tg2">${card(["", "Bawaan", "light", "#f4f1ea", "#1b5e46", "#b3243a"])}</div>`
       + `<div class="t2"><span>Tema gelap</span></div><div class="tg2">${TH.filter(t => t[2] === "dark").map(card).join("")}</div>`
       + `<div class="t2"><span>Tema terang</span></div><div class="tg2">${TH.filter(t => t[2] === "light").map(card).join("")}</div>`;
