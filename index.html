@@ -49,6 +49,11 @@ function mix(a,b,t){var x=rgb(a),y=rgb(b);return"#"+x.map(function(v,i){var r=Ma
 function hsl2hex(h,s,l){h=((h%360)+360)%360;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))}return"#"+[f(0),f(8),f(4)].map(function(v){return(v<16?"0":"")+v.toString(16)}).join("")}
 function hueOf(h){var c=rgb(h).map(function(v){return v/255}),mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),d=mx-mn,l=(mx+mn)/2;if(d<.08||l<.08||l>.94)return null;if(d/(1-Math.abs(2*l-1))<.2)return null;var k=mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return k*60}
 function kontras(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+/* Putih terlalu silau di halaman admin: latar kartu/tabel/isian yang lebih terang dari L=0,90 dilunakkan jadi krem lembut (putih -> #e5e2da).
+   Hanya berlaku di dalam #app (admin); tema yang gelap tidak berubah. Pilihan di editor tema tidak diubah, hanya tampilan admin yang dilunakkan. */
+function hslOf(h){var c=rgb(h).map(function(v){return v/255}),mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),d=mx-mn,l=(mx+mn)/2,s=d?d/(1-Math.abs(2*l-1)):0,k=!d?0:mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return[k*60,s,l]}
+function lembutBg(h){var x=hslOf(h);if(x[2]<=.9)return h;return x[1]<.06?hsl2hex(45,.12,.9):hsl2hex(x[0],Math.min(x[1],.3),.9)}
+function lembut(c){var o=JSON.parse(JSON.stringify(c));["kartu","tbl","in"].forEach(function(k){var d=o.z[k];d.a=lembutBg(d.a);d.b=lembutBg(d.b)});return o}
 function warnaTot(c){
  var z=c.z,g=c.g,bgs=[z.tbl.a];if(z.tbl.m==="g")bgs.push(z.tbl.b);
  var ref=[g.acc,g.bad,g.gold,z.th.a,z.th.b,z.tbl.t,z.hd.a,z.hd.b,z.wh.a,z.wh.b,z.tab.a,z.tab.b,z.btn.a,z.btn.b].map(hueOf).filter(function(h){return h!==null});
@@ -56,7 +61,7 @@ function warnaTot(c){
  if(ref.length)for(var h=0;h<360;h+=5){var d=360;ref.forEach(function(r){var x=Math.abs(h-r);d=Math.min(d,Math.min(x,360-x))});if(d>jauh+.001){jauh=d;hue=h}}
  function terburuk(col){return Math.min.apply(null,bgs.map(function(b){return kontras(col,b)}))}
  var best=null;
- [5.2,4.5].forEach(function(batas){if(best)return;var gap=9;
+ [5.8,4.5].forEach(function(batas){if(best)return;var gap=9;
   for(var l=.06;l<=.94;l+=.02){var col=hsl2hex(hue,.82,l);if(terburuk(col)>=batas&&Math.abs(l-.5)<gap){gap=Math.abs(l-.5);best=col}}});
  if(!best){best="#000000";["#ffffff",z.tbl.t].forEach(function(col){if(terburuk(col)>terburuk(best))best=col})}   /* latar tabel sangat tengah-tengah: pakai hitam/putih/warna teks tabel yang paling terbaca */
  return{c:best,ht:kontras(best,"#000000")>=kontras(best,"#ffffff")?"#000000":"#ffffff"}}
@@ -175,7 +180,7 @@ function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
  ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]]),"--t-"+n[0]+":"+z[n[0]].t)});
  var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
- var wt=warnaTot(c);
+ var sf=lembut(c),wt=warnaTot(sf);
  var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
  var R=[
  ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";--tot:"+wt.c+";--tot-ht:"+wt.ht+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
@@ -198,6 +203,8 @@ function css(c){
  "html[data-app] button.p{background:var(--z-btn);color:var(--t-btn)}",
  "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}"
  ];
+ var tm2=sf.z.tbl.m==="g"?mix(sf.z.tbl.a,sf.z.tbl.b,.5):sf.z.tbl.a;
+ R.push("html[data-app] #app{--card:"+sf.z.kartu.a+";--z-kartu:"+latar(sf.z.kartu)+";--z-tbl:"+latar(sf.z.tbl)+";--z-in:"+latar(sf.z.in)+";--tmid:"+tm2+"}");
  return"@media screen{\n"+R.concat(bentukCss(c.bt)).join("\n")+"\n}"}
 
 function muat(){var r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}return bersih(r)}
@@ -344,6 +351,8 @@ tr.ambil td{color:var(--bad)}
 /* halaman admin: Rp menempel di nominal (rata kanan) supaya kolom tidak lebar; (0,1,0) agar aturan khusus tabel tertentu tetap menang */
 :where(#app) .ac{justify-content:flex-end;gap:.25em}
 :where(#app) th,:where(#app) td{padding-left:6px;padding-right:6px}
+/* tabel admin berisi nama: baris selang-seling supaya garis horizontalnya mudah diikuti (warna dari --ink, jadi cocok di tema terang maupun gelap) */
+#app .t tbody:not(#mb) tr:nth-child(even),#app #mb tr.zb{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs .ac .v.ng{padding-right:.55em}   /* angka negatif di Rincian Simpanan rata kanan dengan angka di atasnya */
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
@@ -1411,7 +1420,13 @@ function tot() {
     + kc("cek", "Perlu dicek", cek, null, cek ? (cekMerah ? "r" : "y") : "g", cek ? "jumlah janggal atau beda bulan lalu" : "Tidak ada")
     + (FK ? '<p class="bkh">Hanya menampilkan anggota yang ditandai kartu ini. Ketuk kartu yang sama lagi untuk menampilkan semua.</p>' : "");
 }
-function filt() { document.querySelectorAll("#mb tr").forEach(tr => tr.hidden = !!(($("#bo").checked && tr.dataset.w === "0") || (FK && !(tr.dataset.k || "").split(" ").includes(FK)))); }
+function filt() {
+  let n = 0;
+  document.querySelectorAll("#mb tr").forEach(tr => {
+    tr.hidden = !!(($("#bo").checked && tr.dataset.w === "0") || (FK && !(tr.dataset.k || "").split(" ").includes(FK)));
+    tr.classList.toggle("zb", !tr.hidden && ++n % 2 === 0);   // selang-seling hanya dihitung dari baris yang tampil
+  });
+}
 function isi(k, f) {
   M.forEach((m, i) => { const el = $(`#mb tr[data-i="${i}"] [data-c=${k}]`), v = f(m); if (el && v > 0 && !el.value) el.value = fmtNum(v); });
   M.forEach((_, i) => warn(i)); tot();
