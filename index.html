@@ -146,7 +146,11 @@ function tex(z){
 function grad(z){
  if(z.m!=="g")return"linear-gradient("+z.a+","+z.a+")";
  return z.k==="r"?"radial-gradient(circle at 50% 35%,"+z.a+","+z.b+")":"linear-gradient("+z.s+"deg,"+z.a+","+z.b+")"}
-function latar(z){var t=tex(z);return(t?t+",":"")+grad(z)+","+z.a}
+/* bidang yang berisi judul/teks: tekstur diselimuti warna dasarnya (78%) supaya tulisan tetap jelas */
+var BERTEKS={hd:1,nav:1,tab:1,wh:1,th:1,btn:1};
+function latar(z,id){var t=tex(z);if(!t)return grad(z)+","+z.a;
+ var tutup=BERTEKS[id]?grad({m:z.m,k:z.k,s:z.s,a:z.a+"c7",b:z.b+"c7"})+",":"";
+ return tutup+t+","+grad(z)+","+z.a}
 
 /* ---- bentuk kartu / pita / bilah (hanya bentuk, bukan warna). c=kartu, w=pita judul kartu, h=header, v=tab menu, th=kepala tabel, b=tombol; p=contoh kecil di editor ---- */
 var SH={
@@ -178,9 +182,10 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(b.th)r.push(P+".t th{"+b.th+"}"+(id==="pita"||id==="miring"?P+".t th:last-child{clip-path:none;padding-right:3px}":""));
  if(b.b)r.push(P+"button.p{"+b.b+"}");
  return r}
+function bayang(t){return lum(t)>.3?"rgba(0,0,0,.65)":"rgba(230,230,230,.8)"}
 function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
- ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]]),"--t-"+n[0]+":"+z[n[0]].t)});
+ ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]],n[0]),"--t-"+n[0]+":"+z[n[0]].t)});
  var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
  var sf=lembut(c),wt=warnaTot(sf);
  var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
@@ -203,7 +208,11 @@ function css(c){
  "html[data-app] tfoot td.tot{background:color-mix(in srgb,var(--tot) 11%,var(--tmid));color:var(--tot)}",
  "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){background:var(--z-in);color:var(--t-in)}",
  "html[data-app] button.p{background:var(--z-btn);color:var(--t-btn)}",
- "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}"
+ "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}",
+ /* bayangan tipis berlawanan warna teks pada judul */
+ "html[data-app] #hd b{text-shadow:0 1px 3px "+bayang(z.hd.t)+"}",
+ "html[data-app] nav button.on{text-shadow:0 1px 2px "+bayang(z.tab.t)+"}",
+ "html[data-app] th:not(.tot):not(.pjm){text-shadow:0 1px 2px "+bayang(z.th.t)+"}"
  ];
  var tm2=sf.z.tbl.m==="g"?mix(sf.z.tbl.a,sf.z.tbl.b,.5):sf.z.tbl.a;
  R.push("html[data-app] #app{--card:"+sf.z.kartu.a+";--z-kartu:"+latar(sf.z.kartu)+";--z-tbl:"+latar(sf.z.tbl)+";--z-in:"+latar(sf.z.in)+";--tmid:"+tm2+"}");
@@ -245,7 +254,7 @@ function impor(t){var r;try{r=JSON.parse(String(t).replace(/^\s*TEMA-BLITAR\s*/,
  if(!ST)ST=muat();var bt0=ST.bt;ST=bersih(r);if(!r.hasOwnProperty("bt"))ST.bt=bt0;kotor=true;tulis();tulisSimpan();return true}
 return{bentuk:SH,ekspor:ekspor,impor:impor,zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
  get:function(){if(!ST)ST=muat();return ST},
- latar:function(zid){if(!ST)ST=muat();return latar(ST.z[zid])}}
+ latar:function(zid){if(!ST)ST=muat();return latar(ST.z[zid],zid)}}
 })();
 
 /* Tema: halaman login memakai pilihan preset ("tema-login", bawaan Aqua); setelah masuk memakai tema kustom ("tema-kustom"). */
