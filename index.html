@@ -281,9 +281,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);position:sticky;bottom:
 td.ok{color:var(--acc)}
 .am{position:relative;display:inline-block}.am i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.9em;color:var(--mut);pointer-events:none}
 .am .ai{width:128px;margin:0;padding:5px 8px 5px 30px;text-align:right;font-variant-numeric:tabular-nums}.am .ai.ng{color:var(--bad)}
+:where(#app) .am:not(.blk) .ai{width:116px;padding-left:26px}:where(#app) .am:not(.blk) i{left:8px}
 .am.blk{display:block}.am.blk .ai{width:100%;margin-top:4px;padding:9px 10px 9px 36px}.am.blk i{top:calc(50% + 2px)}
 .il .am .ai{width:190px}
-.t td.n{padding-left:22px}
+.t td.n{padding-left:6px}
 td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
 /* kolom Total simpanan (di tema kustom warnanya dihitung otomatis lewat --tot) */
 th.tot{background:var(--tot,var(--acc));color:var(--tot-ht,var(--on))}td.tot{font-weight:700;color:var(--tot,var(--acc));background:color-mix(in srgb,var(--tot,var(--acc)) 11%,transparent)}
@@ -340,6 +341,9 @@ tr.ambil td{color:var(--bad)}
 .rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .rs td:last-child{width:1%;white-space:nowrap}
 .ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
+/* halaman admin: Rp menempel di nominal (rata kanan) supaya kolom tidak lebar; (0,1,0) agar aturan khusus tabel tertentu tetap menang */
+:where(#app) .ac{justify-content:flex-end;gap:.25em}
+:where(#app) th,:where(#app) td{padding-left:6px;padding-right:6px}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs .ac .v.ng{padding-right:.55em}   /* angka negatif di Rincian Simpanan rata kanan dengan angka di atasnya */
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
