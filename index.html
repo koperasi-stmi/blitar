@@ -533,11 +533,19 @@ function hint() {
   const w = resolveId($("#lid").value), r = w && w.no && ROS.find(x => x.no === String(+w.no) || x.no === w.no);
   $("#nh").textContent = r && !$("#lid").value.includes("–") ? "→ " + r.nama : "";
 }
+// Prioritas pencarian nama: diawali ketikan > salah satu kata diawali ketikan > mengandung ketikan
+function urutNama(t) {
+  const sk = r => { const n = r.nama.toLowerCase();
+    return n.startsWith(t) ? 0 : n.split(/[\s.,]+/).some(k => k.startsWith(t)) ? 1 : n.includes(t) ? 2 : -1; };
+  const f = ROS.map(r => ({r, k: sk(r)})).filter(x => x.k >= 0)
+    .sort((a, b) => a.k - b.k || a.r.nama.localeCompare(b.r.nama, "id")).map(x => x.r);
+  return f.length ? f : ROS.filter(r => nlbl(r).toLowerCase().includes(t));
+}
 function showL(all) {
   const t = $("#lid").value.trim().toLowerCase();
   if (t.includes("@") || !ROS.length) return closeL();
   const f = all || !t || ROS.some(r => nlbl(r).toLowerCase() === t) ? ROS
-    : /^\d+$/.test(t) ? ROS.filter(r => r.no.startsWith(t)) : ROS.filter(r => nlbl(r).toLowerCase().includes(t));
+    : /^\d+$/.test(t) ? ROS.filter(r => r.no.startsWith(t)) : urutNama(t);
   if (!f.length) return closeL();
   $("#nl").innerHTML = f.map(r => `<li role="option" data-no="${r.no}">${esc(nlbl(r))}</li>`).join("");
   $("#nl").hidden = false; $("#nl").scrollTop = 0; hi = -1;
