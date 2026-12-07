@@ -6,9 +6,141 @@
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
 <script>
-/* Tema dipisah: halaman login ("tema-login") dan setelah masuk ("tema"). Bawaan kedua-duanya: Aqua. */
-window.temaPilih=function(c){var t=null;try{t=localStorage.getItem(c==="login"?"tema-login":"tema")}catch(e){}return t==="bawaan"?"":(t||"aqua")};
-try{var s=0;for(var i=0;i<localStorage.length;i++)if((localStorage.key(i)||"").indexOf("sb-")==0)s=1;window.__tctx=s?"app":"login";var th=temaPilih(window.__tctx);if(th)document.documentElement.dataset.theme=th}catch(e){document.documentElement.dataset.theme="aqua"}
+/* ===== Tema setelah masuk: kustom per bagian (warna teks, latar polos/gradasi, tekstur) =====
+   Halaman login tetap memakai pilihan tema bawaan ("tema-login"). Setelah masuk, semua diatur di "tema-kustom". */
+window.TK=(function(){
+var KEY="tema-kustom",ST=null,tmSimpan=0,raf=0;
+/* id, nama, keterangan, label warna teks */
+var ZONA=[
+ ["umum","Latar umum","Latar halaman di belakang semua kartu","Warna teks di luar kartu"],
+ ["hd","Header","Bilah judul paling atas (logo dan nama koperasi)","Teks judul"],
+ ["nav","Pita bilah","Pita tab menu (Input bulanan, Riwayat, dan seterusnya)","Teks tab"],
+ ["tab","Tab aktif","Tab menu yang sedang dibuka","Teks tab aktif"],
+ ["kartu","Kartu","Kotak isi, kartu ringkasan, dan jendela anggota","Teks kartu"],
+ ["wh","Kepala kartu","Judul berwarna di atas kartu anggota","Teks kepala kartu"],
+ ["tbl","Tabel","Latar badan tabel","Teks isi tabel"],
+ ["th","Kepala tabel","Baris judul kolom tabel","Teks kepala tabel"],
+ ["in","Kolom isian","Kotak ketik, pilihan, dan tanggal","Teks isian"],
+ ["btn","Tombol utama","Tombol Simpan, Cetak, dan sejenisnya","Teks tombol"]
+];
+var DASAR=[["mut","Teks redup / keterangan"],["line","Garis dan batas"],["acc","Aksen (angka, tanda centang, judul kecil)"],["on","Teks di atas aksen"],["bad","Angka negatif / peringatan merah"],["gold","Catatan / peringatan kuning"]];
+function Z(t,a,b,o){var z={t:t,m:b?"g":"s",a:a,b:b||a,s:135,k:"l",x:"",xs:40,xk:100};for(var k in o)z[k]=o[k];return z}
+/* bawaan = tampilan Aqua yang selama ini dipakai */
+var DEF={g:{mut:"#445c5e",line:"#c9e3e6",acc:"#0a7f8c",on:"#ffffff",bad:"#c62828",gold:"#b45309"},
+ z:{umum:Z("#022023","#eef6f7"),hd:Z("#ffffff","#0a7f8c","#06464d",{t2:"#ddedef"}),nav:Z("#445c5e","#eef6f7"),tab:Z("#022023","#fcfdfe"),
+    kartu:Z("#022023","#fcfdfe"),wh:Z("#ffffff","#0a7f8c"),tbl:Z("#022023","#fcfdfe"),th:Z("#445c5e","#fcfdfe",null,{s:180}),
+    in:Z("#022023","#eef6f7"),btn:Z("#ffffff","#0a7f8c")}};
+var HEX=/^#[0-9a-f]{6}$/i;
+function num(v,lo,hi,d){v=parseFloat(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d}
+function bersih(c){
+ var o=JSON.parse(JSON.stringify(DEF));c=c&&typeof c==="object"?c:{};
+ var g=c.g||{};for(var k in o.g)if(HEX.test(g[k]))o.g[k]=g[k];
+ var zz=c.z||{};
+ ZONA.forEach(function(n){var d=o.z[n[0]],s=zz[n[0]]||{};
+  ["t","t2","a","b"].forEach(function(f){if(f in d&&HEX.test(s[f]))d[f]=s[f]});
+  if(s.m==="s"||s.m==="g")d.m=s.m;
+  if(s.k==="l"||s.k==="r")d.k=s.k;
+  if(s.x===""||s.x==="kertas"||s.x==="kayu")d.x=s.x;
+  d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
+ return o}
+function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function mix(a,b,t){var x=rgb(a),y=rgb(b);return"#"+x.map(function(v,i){var r=Math.round(v+(y[i]-v)*t);return(r<16?"0":"")+r.toString(16)}).join("")}
+
+/* ---- tekstur: SVG kecil yang diulang, digambar di atas gradasi (sebagian transparan sehingga warna dasar tetap terlihat) ---- */
+function fm(ink,a,b){return'<feColorMatrix type="matrix" values="0 0 0 0 '+ink[0]+' 0 0 0 0 '+ink[1]+' 0 0 0 0 '+ink[2]+' '+a+' 0 0 0 '+b+'"/>'}
+function svg(w,inner){return'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+w+'">'+inner+'</svg>'}
+function flt(id,body){return'<filter id="'+id+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'+body+'</filter>'}
+function rect(id){return'<rect width="100%" height="100%" filter="url(#'+id+')"/>'}
+var TEKS={
+ kertas:{w:200,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="4" seed="4" stitchTiles="stitch"/>'+fm(ink,(1.25*st).toFixed(3),(-.5*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="9" stitchTiles="stitch"/>'+fm(ink,(.9*st).toFixed(3),(-.34*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".09 .22" numOctaves="2" seed="21" stitchTiles="stitch"/>'+fm(ink,(.9*st).toFixed(3),(-.38*st).toFixed(3)));
+  return svg(200,f+rect("b")+rect("c")+rect("a"))}},
+ kayu:{w:400,fn:function(ink,st){
+  var f=flt("a",'<feTurbulence type="fractalNoise" baseFrequency=".004 .035" numOctaves="3" seed="8" stitchTiles="stitch"/>'
+          +'<feColorMatrix type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"/>'
+          +'<feComponentTransfer><feFuncR type="table" tableValues="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1"/></feComponentTransfer>'
+          +fm(ink,(.9*st).toFixed(3),(-.05*st).toFixed(3)))
+        +flt("b",'<feTurbulence type="fractalNoise" baseFrequency=".006 .42" numOctaves="4" seed="3" stitchTiles="stitch"/>'+fm(ink,(3*st).toFixed(3),(-1.15*st).toFixed(3)))
+        +flt("c",'<feTurbulence type="fractalNoise" baseFrequency=".002 .06" numOctaves="2" seed="15" stitchTiles="stitch"/>'+fm(ink,(1.6*st).toFixed(3),(-.7*st).toFixed(3)));
+  return svg(400,f+rect("c")+rect("a")+rect("b"))}}
+};
+function inkTeks(z,gelap){return z.x==="kayu"?(gelap?[.86,.68,.45]:[.27,.14,.05]):(gelap?[.96,.93,.86]:[.34,.27,.17])}
+function tex(z){
+ var T=TEKS[z.x];if(!T)return"";
+ var st=z.xs/100;if(st<=0)return"";
+ var L=(lum(z.a)+lum(z.m==="g"?z.b:z.a))/2,gelap=L<.18;
+ var px=Math.round(T.w*z.xk/100);
+ return'url("data:image/svg+xml,'+encodeURIComponent(T.fn(inkTeks(z,gelap),st))+'") 0 0/'+px+'px '+px+'px repeat'}
+function grad(z){
+ if(z.m!=="g")return"linear-gradient("+z.a+","+z.a+")";
+ return z.k==="r"?"radial-gradient(circle at 50% 35%,"+z.a+","+z.b+")":"linear-gradient("+z.s+"deg,"+z.a+","+z.b+")"}
+function latar(z){var t=tex(z);return(t?t+",":"")+grad(z)+","+z.a}
+
+function css(c){
+ var g=c.g,z=c.z,v=[],kt=z.kartu;
+ ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]]),"--t-"+n[0]+":"+z[n[0]].t)});
+ var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
+ var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
+ var R=[
+ ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
+ "html[data-app]{background:var(--z-umum);background-attachment:fixed;min-height:100%}",
+ "html[data-app] body{background:transparent;color:var(--t-umum)}",
+ "html[data-app] #hd{background:var(--z-hd);color:var(--t-hd)}",
+ "html[data-app] #hd b,html[data-app] #thb,html[data-app] #huo{color:var(--t-hd)}",
+ "html[data-app] nav{background:var(--z-nav)}",
+ "html[data-app] nav button{color:var(--t-nav)}",
+ "html[data-app] nav button.on{background:var(--z-tab);color:var(--t-tab)}",
+ "html[data-app] :is(section,.win,.kc,.lmenu,#msg,.stk,#dtm .bx){background:var(--z-kartu);color:var(--ink)}",
+ "html[data-app] .wh{background:var(--z-wh);color:var(--t-wh)}",
+ "html[data-app] :is(.t,.rwo,table.rs,table.lp){background:var(--z-tbl);color:var(--t-tbl)}",
+ "html[data-app] tfoot td{background:var(--tmid);color:var(--t-tbl)}",
+ "html[data-app] th{background:var(--z-th);color:var(--t-th)}",
+ "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){background:var(--z-in);color:var(--t-in)}",
+ "html[data-app] button.p{background:var(--z-btn);color:var(--t-btn)}",
+ "html[data-app] .vp{color:color-mix(in srgb,var(--ink) 65%,#2f7bff)}"
+ ];
+ return"@media screen{\n"+R.join("\n")+"\n}"}
+
+function muat(){var r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}return bersih(r)}
+var kotor=false;
+function tulisSimpan(){clearTimeout(tmSimpan);if(!kotor||!ST)return;kotor=false;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function simpan(){kotor=true;clearTimeout(tmSimpan);tmSimpan=setTimeout(tulisSimpan,300)}
+addEventListener("pagehide",tulisSimpan);document.addEventListener("visibilitychange",function(){if(document.hidden)tulisSimpan()});
+function tulis(){
+ var e=document.getElementById("tema-app");
+ if(!e){e=document.createElement("style");e.id="tema-app";document.head.appendChild(e)}
+ e.textContent=css(ST)}
+function pasang(){
+ if(!ST)ST=muat();
+ tulis();document.documentElement.setAttribute("data-app","1");
+ try{localStorage.removeItem("tema")}catch(e){}   /* pilihan tema lama (preset) setelah masuk sudah dihapus */
+}
+function lepas(){var e=document.getElementById("tema-app");if(e)e.textContent="";document.documentElement.removeAttribute("data-app")}
+function ubah(zid,f,val){
+ if(!ST)ST=muat();
+ if(zid==="g"){if(HEX.test(val)&&f in ST.g)ST.g[f]=val}
+ else{var d=ST.z[zid];if(!d)return;
+  if(f==="t"||f==="t2"||f==="a"||f==="b"){if(HEX.test(val)&&f in d)d[f]=val}
+  else if(f==="m"){if(val==="s"||val==="g")d.m=val}
+  else if(f==="k"){if(val==="l"||val==="r")d.k=val}
+  else if(f==="x"){if(val===""||val==="kertas"||val==="kayu")d.x=val}
+  else if(f==="s")d.s=num(val,0,360,d.s);
+  else if(f==="xs")d.xs=num(val,0,100,d.xs);
+  else if(f==="xk")d.xk=num(val,50,200,d.xk)}
+ if(!raf)raf=requestAnimationFrame(function(){raf=0;tulis()});
+ simpan()}
+function reset(){ST=bersih(null);kotor=false;clearTimeout(tmSimpan);try{localStorage.removeItem(KEY)}catch(e){}tulis()}
+return{zona:ZONA,dasar:DASAR,pasang:pasang,lepas:lepas,ubah:ubah,reset:reset,
+ get:function(){if(!ST)ST=muat();return ST},
+ latar:function(zid){if(!ST)ST=muat();return latar(ST.z[zid])}}
+})();
+
+/* Tema: halaman login memakai pilihan preset ("tema-login", bawaan Aqua); setelah masuk memakai tema kustom ("tema-kustom"). */
+window.temaPilih=function(c){var t=null;try{t=localStorage.getItem("tema-login")}catch(e){}return t==="bawaan"?"":(t||"aqua")};
+try{var s=0;for(var i=0;i<localStorage.length;i++)if((localStorage.key(i)||"").indexOf("sb-")==0)s=1;window.__tctx=s?"app":"login";if(s)TK.pasang();else{var th=temaPilih("login");if(th)document.documentElement.dataset.theme=th}}catch(e){document.documentElement.dataset.theme="aqua"}
 </script>
 <style>
 :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2a24;--mut:#6a766f;--line:#ddd8cb;--acc:#1b5e46;--on:#fff;--bad:#b3261e;--gold:#a8741a}
@@ -339,6 +471,39 @@ button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",syst
 .bl-c span{padding:3px 11px;border-radius:99px;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:600}
 .bl-ok{color:var(--acc);font-weight:600}
 #mrw .note{font-size:13px;color:var(--mut);margin:6px 0 0}
+/* ===== Editor tema setelah masuk: palet panel dibuat tetap supaya selalu terbaca, apa pun tema yang dipilih ===== */
+body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
+#ts.ed{background:transparent;pointer-events:none}#ts.ed #tp{pointer-events:auto}
+#tp.ed{max-width:640px;max-height:54vh;padding:0 0 env(safe-area-inset-bottom,0px);background:#fff;color:#1b2430;border-top:3px solid #0a7f8c;box-shadow:0 -8px 30px rgba(0,0,0,.4);color-scheme:light;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+#tp.ed.mini{max-height:none;overflow:visible}#tp.ed.mini .eb{display:none}
+#tp.ed .eh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fff;border-bottom:1px solid #dfe5ec}
+#tp.ed .eh b{flex:1;font:700 13px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:#0a7f8c}
+#tp.ed .eh button{margin:0;width:auto;border:1px solid #c3ccd6;background:#f3f6f9;color:#1b2430;border-radius:8px;padding:5px 11px;font:600 12.5px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#tp.ed .eh #tx2{border:0;background:none;font-size:26px;line-height:1;padding:0 4px;color:#5b6773}
+#tp.ed .eb{padding:6px 12px 12px}
+#tp.ed .ht{margin:6px 0 8px;font-size:12.5px;color:#5b6773}
+#tp.ed .zn{border:1px solid #dfe5ec;border-radius:12px;margin:8px 0;background:#fff}
+#tp.ed .zn>summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}
+#tp.ed .zn>summary::-webkit-details-marker{display:none}
+#tp.ed .zn>summary::after{content:"\25B8";margin-left:auto;color:#5b6773}
+#tp.ed .zn[open]>summary::after{content:"\25BE"}
+#tp.ed .sw{flex:none;width:46px;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.3);display:grid;place-items:center;font:700 14px Georgia,serif}
+#tp.ed .sw.sd{background:#f3f6f9;color:#0a7f8c;font-size:18px}
+#tp.ed .tt{min-width:0;display:flex;flex-direction:column}
+#tp.ed .tt b{font-size:14px}#tp.ed .tt small{color:#5b6773;font-size:11.5px;line-height:1.3}
+#tp.ed .zb{padding:2px 12px 12px;border-top:1px solid #eef1f5}
+#tp.ed .sg{margin:12px 0 2px;font:700 11px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:#0a7f8c}
+#tp.ed label.rw{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:13.5px;color:#1b2430}
+#tp.ed label.rw>span{flex:1;min-width:0}
+#tp.ed label.rw code{flex:none;min-width:58px;text-align:right;font:12px "Courier New",monospace;color:#5b6773}
+#tp.ed input[data-f]{display:inline-block;margin:0;padding:0;border:0;background:none;color:inherit;width:auto}
+#tp.ed input[type=color]{flex:none;width:44px;height:30px;border:1px solid #c3ccd6;border-radius:7px;background:#fff;padding:2px;cursor:pointer}
+#tp.ed input[type=range]{flex:none;width:46%;height:24px;accent-color:#0a7f8c}
+#tp.ed .seg{display:flex;margin:8px 0 0;border:1px solid #c3ccd6;border-radius:9px;overflow:hidden}
+#tp.ed .seg button{flex:1;margin:0;width:auto;padding:7px 4px;border:0;border-left:1px solid #c3ccd6;border-radius:0;background:#f3f6f9;color:#1b2430;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#tp.ed .seg button:first-child{border-left:0}
+#tp.ed .seg button.on{background:#0a7f8c;color:#fff}
+#tp.ed .zn[data-m="s"] .gr,#tp.ed .zn[data-k="r"] .lin,#tp.ed .zn[data-x=""] .tx{display:none}
 </style>
 </head>
 <body>
@@ -656,27 +821,102 @@ addEventListener("resize", fitAll); if (document.fonts && document.fonts.ready) 
 new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body, {subtree: true, childList: true, characterData: true});
 
 // ---- Pemilih tema ----
+// Halaman login: pilihan preset ("tema-login"). Setelah masuk: editor tema kustom (TK, disimpan di "tema-kustom").
 (() => {
   const TH = [["mesin", "Mesin Cyan", "dark", "#050d0b", "#4de3ff", "#0c2622"], ["electric", "Electric", "dark", "#04071a", "#2f8cff", "#0a1f5c"], ["zamrud", "Zamrud", "dark", "#06110c", "#4cf0a4", "#113b28"], ["samudra", "Samudra", "dark", "#060b11", "#4798f5", "#0f253d"], ["nebula", "Nebula", "dark", "#0b0611", "#a964f7", "#25113b"], ["rubi", "Rubi", "dark", "#110608", "#f34965", "#3b1118"], ["emas", "Emas Hitam", "dark", "#0f0d08", "#f0c24c", "#362d17"], ["senja", "Senja", "dark", "#110a06", "#f78645", "#3b2111"], ["sakura", "Sakura", "dark", "#10070c", "#f04ca4", "#391328"], ["tosca", "Tosca", "dark", "#061111", "#4cf0e8", "#0f3d3b"], ["titanium", "Titanium", "dark", "#0a0b0d", "#7298ca", "#1e252f"], ["matrix", "Matrix", "dark", "#070f09", "#3dff57", "#15371a"], ["daun", "Daun", "light", "#eef6f2", "#22a05b", "#1b7e48"], ["langit", "Langit", "light", "#edf3f7", "#186daa", "#135686"], ["sogan", "Krem Emas", "light", "#f7f3ed", "#af751d", "#845815"], ["mawar", "Mawar Muda", "light", "#f7edf1", "#a02250", "#7e1b3f"], ["salju", "Salju", "light", "#f0f2f5", "#3a5a88", "#2e476b"], ["metal", "Metal", "dark", "#0b0d10", "#92a6b8", "#262b31"], ["perunggu", "Perunggu", "dark", "#120c06", "#c3853a", "#352410"], ["zaitun", "Zaitun", "dark", "#0d0f05", "#99a935", "#292d0f"], ["indigo", "Indigo", "dark", "#070818", "#7581eb", "#1d2042"], ["lava", "Lava", "dark", "#140703", "#eb542a", "#3e160b"], ["glasier", "Glasier", "dark", "#06111a", "#84caeb", "#1f3643"], ["fajar", "Fajar", "dark", "#140a08", "#eb9276", "#3e251e"], ["anggur", "Anggur", "dark", "#0f0714", "#b562eb", "#30193e"], ["kopi", "Kopi", "dark", "#120d09", "#b99570", "#33281d"], ["lemon-neon", "Neon Lemon", "dark", "#0d0f03", "#d5eb38", "#343a0d"], ["gold", "Gold", "light", "#f9f6ed", "#cc9800", "#a67c00"], ["silver", "Silver", "light", "#f3f4f5", "#2e669e", "#55606b"], ["aqua", "Aqua", "light", "#eef6f7", "#0eadbe", "#0a7f8c"], ["daun-muda", "Daun Muda", "light", "#f2f7ef", "#57a824", "#4a8f1f"], ["lavender", "Lavender", "light", "#f5f2fb", "#4a2e9e", "#6a4cc2"], ["persik", "Persik", "light", "#fbf3f0", "#a74725", "#c0522a"], ["lemon", "Lemon", "light", "#f7f6ed", "#ccb900", "#8a7d00"], ["mint", "Mint", "light", "#eef7f5", "#14b899", "#0f8a73"], ["koral", "Koral", "light", "#fbf2f1", "#a2362a", "#cc4a3c"], ["mutiara", "Mutiara", "light", "#f5f4f6", "#6c2e9e", "#6d5d7a"]];
-  const r = document.documentElement, ts = $("#ts"), tp = $("#tp");
-  let ctx = window.__tctx || "login", cur = r.dataset.theme || "";   // ctx: "login" (halaman login) atau "app" (setelah masuk), masing-masing punya pilihan tema sendiri
+  const r = document.documentElement, ts = $("#ts"), tp = $("#tp"), thb = $("#thb");
+  let ctx = window.__tctx || "login", cur = r.dataset.theme || "";   // ctx: "login" atau "app" (setelah masuk)
   if (cur && !TH.some(t => t[0] === cur)) { cur = ""; delete r.dataset.theme; }
-  const key = () => ctx === "login" ? "tema-login" : "tema";
-  const baca = () => { let t = null; try { t = localStorage.getItem(key()); } catch (e) {} return t === "bawaan" ? "" : (t && TH.some(x => x[0] === t) ? t : "aqua"); };
+  const baca = () => { let t = null; try { t = localStorage.getItem("tema-login"); } catch (e) {} return t === "bawaan" ? "" : (t && TH.some(x => x[0] === t) ? t : "aqua"); };
   function pasang(id) { cur = id; if (id) r.dataset.theme = id; else delete r.dataset.theme; requestAnimationFrame(fitAll); }
-  function apply(id) { try { localStorage.setItem(key(), id || "bawaan"); } catch (e) {} pasang(id); }
-  window.setTemaCtx = c => { ctx = c; pasang(baca()); };
+  function apply(id) { try { localStorage.setItem("tema-login", id || "bawaan"); } catch (e) {} pasang(id); }
   const card = t => `<button class="th ${t[0] === cur ? "on" : ""}" data-t="${t[0]}"><span class="pv" style="background:linear-gradient(135deg,${t[3]} 0 45%,${t[5]} 45% 62%,${t[4]} 62% 100%)"></span><b>${t[1]}</b><small>${t[2] === "dark" ? "Gelap" : "Terang"}</small></button>`;
-  function draw() {
-    tp.innerHTML = `<div class="t2"><span>Pilih tema ${ctx === "login" ? "halaman login" : "setelah masuk"}</span><button id="tx2" aria-label="Tutup">\u00d7</button></div>`
+  function draw() {   // pilihan tema halaman login
+    tp.innerHTML = `<div class="t2"><span>Pilih tema halaman login</span><button id="tx2" aria-label="Tutup">\u00d7</button></div>`
       + `<div class="tg2">${card(["", "Bawaan", "light", "#f4f1ea", "#1b5e46", "#b3243a"])}</div>`
       + `<div class="t2"><span>Tema gelap</span></div><div class="tg2">${TH.filter(t => t[2] === "dark").map(card).join("")}</div>`
       + `<div class="t2"><span>Tema terang</span></div><div class="tg2">${TH.filter(t => t[2] === "light").map(card).join("")}</div>`;
   }
-  $("#thb").onclick = () => { draw(); ts.classList.add("on"); };
-  ts.onclick = e => { const b = e.target.closest("button"); if (e.target === ts || (b && b.id === "tx2")) return ts.classList.remove("on");
-    if (b && b.classList.contains("th")) { apply(b.dataset.t); draw(); } };
-  addEventListener("keydown", e => { if (e.key === "Escape") ts.classList.remove("on"); });
+
+  // ---- editor tema kustom (setelah masuk) ----
+  const warna = (z, f, lab) => `<label class="rw"><span>${lab}</span><input type="color" data-z="${z}" data-f="${f}"><code></code></label>`;
+  const geser = (z, f, lab, mn, mx, u) => `<label class="rw"><span>${lab}</span><input type="range" min="${mn}" max="${mx}" data-z="${z}" data-f="${f}" data-u="${u}"><code></code></label>`;
+  const seg = (z, f, o) => `<div class="seg" data-z="${z}" data-f="${f}">${o.map(x => `<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+  const blok = n => {
+    const id = n[0];
+    return `<details class="zn" data-zn="${id}"><summary><span class="sw">Aa</span><span class="tt"><b>${n[1]}</b><small>${n[2]}</small></span></summary><div class="zb">`
+      + warna(id, "t", n[3]) + (id === "hd" ? warna(id, "t2", "Teks nama pengguna dan garis bawah") : "")
+      + `<div class="sg">Latar</div>` + seg(id, "m", [["s", "Polos"], ["g", "Gradasi"]])
+      + warna(id, "a", "Warna 1")
+      + `<div class="gr">` + warna(id, "b", "Warna 2") + seg(id, "k", [["l", "Lurus"], ["r", "Melingkar"]])
+      + `<div class="lin">` + geser(id, "s", "Sudut", 0, 360, "\u00b0") + `</div></div>`
+      + (id === "th" ? `<p class="ht">Gradasi diterapkan di tiap kolom, paling rapi dengan sudut 180\u00b0.</p>` : "")
+      + `<div class="sg">Tekstur</div>` + seg(id, "x", [["", "Tanpa"], ["kertas", "Kertas"], ["kayu", "Kayu"]])
+      + `<div class="tx">` + geser(id, "xs", "Kekuatan", 0, 100, "%") + geser(id, "xk", "Ukuran", 50, 200, "%") + `</div></div></details>`;
+  };
+  const edHtml = () =>
+    `<div class="eh"><b>Atur tema</b><button type="button" id="ed-reset">Atur ulang</button><button type="button" id="ed-mini" aria-label="Perkecil panel">\u25BE</button><button type="button" id="tx2" aria-label="Tutup">\u00d7</button></div>`
+    + `<div class="eb"><p class="ht">Perubahan langsung terlihat dan tersimpan di perangkat ini. Tiap bagian punya warna teks, latar (polos atau gradasi), dan tekstur sendiri.</p>`
+    + `<details class="zn" data-zn="g"><summary><span class="sw sd"></span><span class="tt"><b>Warna dasar</b><small>Teks redup, garis, aksen, angka negatif, peringatan</small></span></summary><div class="zb">`
+    + TK.dasar.map(d => warna("g", d[0], d[1])).join("") + `</div></details>`
+    + TK.zona.map(blok).join("") + `</div>`;
+  const nilai = (zid, f) => { const c = TK.get(); return zid === "g" ? c.g[f] : c.z[zid][f]; };
+  function segar(zid) {   // perbarui satu bagian: nilai kontrol, tampilan bersyarat, kotak contoh
+    const d = tp.querySelector(`details[data-zn="${zid}"]`); if (!d) return;
+    d.querySelectorAll("[data-f]").forEach(el => {
+      const v = nilai(zid, el.dataset.f);
+      if (el.classList.contains("seg")) el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(v)));
+      else {
+        if (document.activeElement !== el) el.value = v;
+        const o = el.parentNode.querySelector("code");
+        if (o) o.textContent = el.type === "range" ? v + (el.dataset.u || "") : String(v).toUpperCase();
+      }
+    });
+    if (zid !== "g") {
+      const z = TK.get().z[zid], sw = d.querySelector(".sw");
+      d.dataset.m = z.m; d.dataset.k = z.k; d.dataset.x = z.x;
+      sw.style.background = TK.latar(zid); sw.style.color = z.t;
+    } else {
+      const g = TK.get().g;
+      d.querySelector(".sw").style.background = `linear-gradient(90deg,${g.acc} 0 34%,${g.bad} 34% 67%,${g.gold} 67%)`;
+    }
+  }
+  const semua = () => ["g"].concat(TK.zona.map(n => n[0])).forEach(segar);
+  const tutup = () => { ts.classList.remove("on", "ed"); tp.className = ""; document.body.classList.remove("edtema", "edmini"); };
+  function bukaEd() { tp.className = "ed"; tp.innerHTML = edHtml(); ts.classList.add("on", "ed"); document.body.classList.add("edtema"); semua(); }
+  tp.addEventListener("input", e => {
+    const el = e.target;
+    if (!tp.classList.contains("ed") || !el.dataset || !el.dataset.f) return;
+    TK.ubah(el.dataset.z, el.dataset.f, el.type === "range" ? +el.value : el.value); segar(el.dataset.z);
+  });
+  tp.addEventListener("click", e => {
+    if (!tp.classList.contains("ed")) return;
+    const b = e.target.closest("button"); if (!b) return;
+    const sg = b.closest(".seg");
+    if (sg) { TK.ubah(sg.dataset.z, sg.dataset.f, b.dataset.v); segar(sg.dataset.z); }
+    else if (b.id === "ed-reset") { if (confirm("Kembalikan semua pengaturan tema ke bawaan?")) { TK.reset(); semua(); } }
+    else if (b.id === "ed-mini") { const m = tp.classList.toggle("mini"); b.textContent = m ? "\u25B4" : "\u25BE"; document.body.classList.toggle("edmini", m); }
+  });
+
+  window.setTemaCtx = c => {
+    const prev = ctx; ctx = c;
+    if (prev !== c) tutup();
+    if (c === "login") { TK.lepas(); pasang(baca()); }
+    else { cur = ""; delete r.dataset.theme; TK.pasang(); requestAnimationFrame(fitAll); }
+    thb.setAttribute("aria-label", c === "login" ? "Pilih tema" : "Atur tema");
+  };
+  thb.setAttribute("aria-label", ctx === "login" ? "Pilih tema" : "Atur tema");
+  thb.onclick = () => {
+    if (ctx === "login") { tutup(); draw(); ts.classList.add("on"); }
+    else if (ts.classList.contains("ed")) tutup(); else bukaEd();
+  };
+  ts.onclick = e => {
+    const b = e.target.closest("button");
+    if (ts.classList.contains("ed")) { if (b && b.id === "tx2") tutup(); return; }
+    if (e.target === ts || (b && b.id === "tx2")) return ts.classList.remove("on");
+    if (b && b.classList.contains("th")) { apply(b.dataset.t); draw(); }
+  };
+  addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
 })();
 
 // ---- Pop up Detail: cara hitung saham (untuk SHU) ----
