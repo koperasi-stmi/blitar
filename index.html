@@ -257,6 +257,7 @@ tr.ambil td{color:var(--bad)}
 /* Transaksi tahun berjalan: format accounting Excel (Rp rata kiri, angka rata kanan) */
 .wb.wbt .t .ac{justify-content:space-between;gap:.6em;min-width:104px}.wb.wbt .t .ac .v{padding-right:.55em}.wb.wbt .t .ac .v.ng{padding-right:0}
 .wb .t tr.ambil td,.wb .t tr.ambil td.n{color:var(--bad);font-weight:600}
+.wb.wbt .t th,.wb.wbt .t td,.wb.wbt .t th.n,.wb.wbt .t td.n{text-align:center}.wb.wbt .t td.n .v{font-variant-numeric:tabular-nums}.wb.wbt .t td.n .v.ng{color:var(--bad)}
 [hidden]{display:none!important}
 
 /* ===== Laporan keuangan (pengurus) ===== */
@@ -754,6 +755,8 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
 {
   const n = $("#lid"), l = $("#nl");
   n.addEventListener("focus", () => showL(false));
+  // Ketuk / klik kolom nama yang sudah terisi -> teks langsung terhapus semua dan daftar nama muncul
+  n.addEventListener("pointerdown", () => { if (n.value) { n.value = ""; hint(); pinMode(); showL(false); } });
   n.addEventListener("input", () => { showL(false); hint(); });
   n.addEventListener("blur", () => { const w = resolveId(n.value), r = w && w.no && ROS.find(x => x.no === w.no); if (r && /^\d+$/.test(n.value.trim())) n.value = nlbl(r); hint(); });
   $("#nb").addEventListener("click", () => { if (l.hidden) { showL(true); n.focus(); } else closeL(); });
@@ -1014,7 +1017,7 @@ async function anggotaView(s) {
   const {data, error} = await db.rpc("transaksi_saya");
   if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
   const tgl = d => new Date(d + "T00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"});
-  $("#mt").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${tgl(t.tanggal)}</td><td>${t.pembalik ? "Pembatalan: " : ""}${JENIS[t.jenis] || esc(t.jenis)}</td>${num(t.jumlah)}<td>${esc(t.no_bukti || "")}</td></tr>`).join("") : '<tr><td colspan="4">Belum ada transaksi tahun ini.</td></tr>';
+  $("#mt").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${tgl(t.tanggal)}</td><td>${t.pembalik ? "Pembatalan: " : ""}${JENIS[t.jenis] || esc(t.jenis)}</td><td class="n"><span class="v ${Number(t.jumlah) < 0 ? "ng" : ""}">${Number(t.jumlah) === 0 ? "-" : Number(t.jumlah) < 0 ? "(" + rp(-t.jumlah) + ")" : rp(t.jumlah)}</span></td><td>${esc(t.no_bukti || "")}</td></tr>`).join("") : '<tr><td colspan="4">Belum ada transaksi tahun ini.</td></tr>';
   // Kartu Pinjaman: dihitung dari transaksi tahun berjalan (transaksi pembalik mengurangi)
   {
     const net = j => data.reduce((t, x) => x.jenis === j ? t + (x.pembalik ? -1 : 1) * Math.abs(Number(x.jumlah) || 0) : t, 0);
