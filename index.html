@@ -25,11 +25,8 @@ var ZONA=[
 ];
 var DASAR=[["mut","Teks redup / keterangan"],["line","Garis dan batas"],["acc","Aksen (angka, tanda centang, judul kecil)"],["on","Teks di atas aksen"],["bad","Angka negatif / peringatan merah"],["gold","Catatan / peringatan kuning"]];
 function Z(t,a,b,o){var z={t:t,m:b?"g":"s",a:a,b:b||a,s:135,k:"l",x:"",xs:40,xk:100};for(var k in o)z[k]=o[k];return z}
-/* bawaan = tampilan Aqua yang selama ini dipakai */
-var DEF={g:{mut:"#445c5e",line:"#c9e3e6",acc:"#0a7f8c",on:"#ffffff",bad:"#c62828",gold:"#b45309"},
- z:{umum:Z("#022023","#eef6f7"),hd:Z("#ffffff","#0a7f8c","#06464d",{t2:"#ddedef"}),nav:Z("#445c5e","#eef6f7"),tab:Z("#022023","#fcfdfe"),
-    kartu:Z("#022023","#fcfdfe"),wh:Z("#ffffff","#0a7f8c"),tbl:Z("#022023","#fcfdfe"),th:Z("#445c5e","#fcfdfe",null,{s:180}),
-    in:Z("#022023","#eef6f7"),btn:Z("#ffffff","#0a7f8c")}};
+/* bawaan = TEMA-BLITAR (tema kustom pilihan pengurus) */
+var DEF={"g":{"mut":"#445c5e","line":"#c9e3e6","acc":"#0a7f8c","on":"#ffffff","bad":"#c62828","gold":"#b45309"},"z":{"umum":{"t":"#022023","m":"g","a":"#154e09","b":"#31022a","s":194,"k":"l","x":"kayu","xs":73,"xk":100},"hd":{"t":"#ffffff","m":"g","a":"#7c41c3","b":"#8e3901","s":180,"k":"l","x":"kertas","xs":87,"xk":64,"t2":"#ddedef"},"nav":{"t":"#0b0514","m":"s","a":"#eef6f7","b":"#eef6f7","s":135,"k":"l","x":"","xs":40,"xk":100},"tab":{"t":"#022023","m":"s","a":"#fcfdfe","b":"#fcfdfe","s":135,"k":"l","x":"","xs":40,"xk":100},"kartu":{"t":"#022023","m":"s","a":"#fcfdfe","b":"#fcfdfe","s":135,"k":"l","x":"","xs":40,"xk":100},"wh":{"t":"#ffffff","m":"s","a":"#030303","b":"#0a7f8c","s":135,"k":"l","x":"kertas","xs":40,"xk":100},"tbl":{"t":"#022023","m":"g","a":"#965b9a","b":"#fcfdfe","s":135,"k":"l","x":"","xs":40,"xk":100},"th":{"t":"#445c5e","m":"s","a":"#fcfdfe","b":"#fcfdfe","s":180,"k":"l","x":"","xs":40,"xk":100},"in":{"t":"#022023","m":"s","a":"#eef6f7","b":"#eef6f7","s":135,"k":"l","x":"","xs":40,"xk":100},"btn":{"t":"#ffffff","m":"s","a":"#0a7f8c","b":"#0a7f8c","s":135,"k":"l","x":"","xs":40,"xk":100}}};
 var HEX=/^#[0-9a-f]{6}$/i;
 function num(v,lo,hi,d){v=parseFloat(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d}
 function bersih(c){
