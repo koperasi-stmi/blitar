@@ -296,6 +296,10 @@ td.w{white-space:normal;min-width:240px;font-size:12px;color:var(--gold)}
 /* kolom Total simpanan (di tema kustom warnanya dihitung otomatis lewat --tot) */
 th.tot{background:var(--tot,var(--acc));color:var(--tot-ht,var(--on))}td.tot{font-weight:700;color:var(--tot,var(--acc));background:color-mix(in srgb,var(--tot,var(--acc)) 11%,transparent)}
 tfoot td.tot{background:color-mix(in srgb,var(--tot,var(--acc)) 11%,var(--card))}
+/* kolom Sisa pinjaman di Saldo anggota: gradasi biru-ungu, beda dari Total simpanan */
+#s-saldo th.pjm{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff}
+#s-saldo td.pjm{font-weight:700;background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 14%,transparent),color-mix(in srgb,#6d28d9 22%,transparent))}
+#s-saldo tfoot td.pjm{background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 14%,var(--card)),color-mix(in srgb,#6d28d9 22%,var(--card)))}
 /* tabel bisa digeser: scrollbar selalu terlihat, drag mouse kanan-kiri-atas-bawah, jari di layar sentuh */
 .t,.rwo{scrollbar-width:thin;scrollbar-color:var(--acc) var(--line);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .t.dr,.rwo.dr{cursor:grab}.t.gs,.rwo.gs{cursor:grabbing;user-select:none}.t.gs *,.rwo.gs *{user-select:none;cursor:grabbing}
@@ -709,7 +713,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 
     <section id="s-saldo" hidden><h2>Saldo anggota</h2>
       <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin"></label><label>Tahun<input id="ty" type="number"></label></div>
-      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n tot">Total simpanan</th><th class="n">Sukarela</th><th class="n">Khusus</th><th class="n">Wajib</th><th class="n">Pokok</th><th class="n">Sisa pinjaman</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
+      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n pjm">Sisa pinjaman</th><th class="n tot">Total simpanan</th><th class="n">Sukarela</th><th class="n">Khusus</th><th class="n">Wajib</th><th class="n">Pokok</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
     </section>
 
     <section id="s-bulan" hidden><h2>Tutup bulan</h2>
@@ -1503,9 +1507,9 @@ async function saldo() {
 function drawSaldo() {
   const k = $("#q").value.toLowerCase(), r = rows.filter(x => (x.no_anggota + " " + x.nama).toLowerCase().includes(k));
   const f = ["sukarela", "khusus", "wajib", "pokok"], jml = x => f.reduce((t, c) => t + Number(x[c] || 0), 0);   // total simpanan = sukarela + khusus + wajib + pokok
-  const tc = n => `<td class="n tot">${AC(n)}</td>`;
-  $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${tc(jml(x))}${f.map(c => num(x[c])).join("")}${num(x.sisa_pinjaman)}</tr>`).join("");
-  $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${tc(r.reduce((t, x) => t + jml(x), 0))}${f.map(c => num(r.reduce((t, x) => t + Number(x[c] || 0), 0))).join("")}${num(r.reduce((t, x) => t + Number(x.sisa_pinjaman || 0), 0))}</tr>`;
+  const tc = n => `<td class="n tot">${AC(n)}</td>`, pc = n => `<td class="n pjm">${AC(n)}</td>`;
+  $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${pc(x.sisa_pinjaman)}${tc(jml(x))}${f.map(c => num(x[c])).join("")}</tr>`).join("");
+  $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${pc(r.reduce((t, x) => t + Number(x.sisa_pinjaman || 0), 0))}${tc(r.reduce((t, x) => t + jml(x), 0))}${f.map(c => num(r.reduce((t, x) => t + Number(x[c] || 0), 0))).join("")}</tr>`;
 }
 $("#q").oninput = drawSaldo; $("#ty").onchange = saldo;
 
