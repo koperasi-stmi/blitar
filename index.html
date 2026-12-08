@@ -200,6 +200,8 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(b.th)r.push(P+".t th{"+b.th+"}"+(id==="pita"||id==="miring"?P+".t th:last-child{clip-path:none;padding-right:3px}":""));
  if(b.b)r.push(P+"button.p{"+b.b+"}");
  return r}
+/* teks "terukir" ke dalam bingkai: tepi atas gelap + tepi bawah terang (huruf terang di latar gelap: kebalikannya diatur oleh luminans) */
+function ukir(t){return lum(t)>.3?"0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.14)":"0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.2)"}
 function bayang(t){return lum(t)>.3?"rgba(0,0,0,.65)":"rgba(230,230,230,.8)"}
 function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
@@ -207,6 +209,7 @@ function css(c){
  var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
  var sf=lembut(c),wt=warnaTot(sf);
  var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
+ var hl=gelap?".14":".38";
  var R=[
  ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";--tot:"+wt.c+";--tot-ht:"+wt.ht+";--no-a:"+z.tab.a+";--no-b:"+(z.tab.m==="g"?z.tab.b:mix(z.tab.a,"#000000",.28))+";--no-t:"+z.tab.t+";--no-s:"+bayang(z.tab.t)+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
  "html[data-app]{background:var(--z-umum);background-attachment:fixed;min-height:100%}",
@@ -231,7 +234,16 @@ function css(c){
  /* bayangan tipis berlawanan warna teks pada judul */
  "html[data-app] #hd b{text-shadow:0 1px 3px "+bayang(z.hd.t)+"}",
  "html[data-app] nav button.on{text-shadow:0 1px 2px "+bayang(z.tab.t)+"}",
- "html[data-app] th:not(.tot):not(.pjm){text-shadow:0 1px 2px "+bayang(z.th.t)+"}"
+ "html[data-app] th:not(.tot):not(.pjm){text-shadow:"+ukir(z.th.t)+"}",
+ /* ===== efek tertanam: teks terukir ke dalam bingkai, bingkai tabel/kartu tampak cekung seperti layar player ===== */
+ "html[data-app] .mh{text-shadow:"+ukir(z.umum.t)+"}",
+ "html[data-app] :is(section,.win,.kc,.lmenu,#msg,.stk,#dtm .bx){text-shadow:"+ukir(kt.t)+"}",
+ "html[data-app] .wh{text-shadow:"+ukir(z.wh.t)+"}",
+ "html[data-app] :is(.t,.rwo,table.rs,table.lp),html[data-app] tfoot td{text-shadow:"+ukir(z.tbl.t)+"}",
+ "html[data-app] th.tot{text-shadow:none}",
+ "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){text-shadow:"+ukir(z["in"].t)+";box-shadow:inset 0 2px 4px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
+ "html[data-app] :is(.t,.rwo,table.rs,table.lp){box-shadow:inset 0 3px 7px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
+ "html[data-app] .win .wb{box-shadow:inset 0 2px 5px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,"+hl+")}"
  ];
  var tm2=sf.z.tbl.m==="g"?mix(sf.z.tbl.a,sf.z.tbl.b,.5):sf.z.tbl.a;
  R.push("html[data-app] #app{--card:"+sf.z.kartu.a+";--z-kartu:"+latar(sf.z.kartu)+";--z-tbl:"+latar(sf.z.tbl)+";--z-in:"+latar(sf.z.in)+";--tmid:"+tm2+"}");
