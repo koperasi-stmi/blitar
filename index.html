@@ -250,11 +250,11 @@ function css(c){
  "html[data-app] th.tot{text-shadow:none}",
  "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){text-shadow:"+ukir(z["in"])+";box-shadow:inset 0 2px 4px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
  "html[data-app] :is(.t,.rwo,table.rs,table.lp){box-shadow:inset 0 2px 3px rgba(0,0,0,.34),inset 0 -2px 3px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.2)}",
- /* batas bawah tabel setara batas atasnya: garis 2px berwarna turunan teks tabel + bayangan dalam simetris */
- "html[data-app] :is(.t,.rwo,table.rs,table.lp:not(.t *):not(.rwo *)){border-bottom:2px solid color-mix(in srgb,var(--t-tbl) 45%,transparent)}",
- "html[data-app] :is(table.rs,table.lp,.t table) tr:not(.pj):not(.gap)>td:first-child{box-shadow:inset 7px 0 6px -5px rgba(0,0,0,.42)}",
- "html[data-app] :is(table.rs,table.lp,.t table) tr:not(.pj):not(.gap)>td:last-child{box-shadow:inset -7px 0 6px -5px rgba(0,0,0,.42)}",
- "html[data-app] .rs tr.pj td{text-shadow:"+ukir({t:g.on,a:g.acc,b:g.acc,m:"s"})+";box-shadow:inset 0 3px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.18)}",
+ /* bingkai tabel seragam: batas atas, bawah, kiri, kanan sama tebal (bayangan dalam 2px); tanpa garis tambahan di bawah. Baris gap ikut bergaris samping; bar pj diberi jarak dari tepi (lihat CSS .rs tr.pj) */
+ "html[data-app] :is(table.rs,table.lp,.t table,.rwo table) tr>td:first-child{box-shadow:inset 2px 0 3px rgba(0,0,0,.34)}",
+ "html[data-app] :is(table.rs,table.lp,.t table,.rwo table) tr>td:last-child{box-shadow:inset -2px 0 3px rgba(0,0,0,.34)}",
+ "html[data-app] .rs tr.pj td{text-shadow:"+ukir({t:g.on,a:g.acc,b:g.acc,m:"s"})+";}",
+ "html[data-app] .rs tr.pj td::before{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 5px),linear-gradient(0deg,rgba(255,255,255,.18),rgba(255,255,255,0) 1px),var(--acc)}",   /* bayangan ukir atas lewat gradasi (bukan inset shadow) agar tidak ada garis tegak di sambungan dua sel */
  /* panel isi tampak tertanam di bingkainya (seperti kertas di dalam bingkai berukir): tepi menggelap lembut seperti vinyet, tengah sedikit lebih terang; bingkai luar menonjol dengan bayangan */
  "html[data-app] :is(.win>.wb,#app section){position:relative}",
  "html[data-app] :is(.win>.wb,#app section)::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,"+(gelap?".03":".10")+") 0,rgba(0,0,0,0) 62%);box-shadow:inset 0 0 16px rgba(0,0,0,.36),inset 0 0 0 1px rgba(0,0,0,.2),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
@@ -418,7 +418,7 @@ tr.ambil td{color:var(--bad)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
 .wh{background:#1f7a4d;color:#e6e6e6;font:700 14px "Segoe UI",system-ui,sans-serif;padding:5px 12px}
 .wb{padding:6px 16px 12px}
-.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line);white-space:nowrap}.rs td:first-child{padding-left:10px}
+.rs{width:100%;border-collapse:separate;border-spacing:0;font-size:clamp(13px,3.9vw,15px)}.rs td{line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line);white-space:nowrap}.rs td:first-child{padding-left:10px}
 .rs i{display:inline-block;box-sizing:border-box;width:11px;height:11px;border-radius:50%;margin-right:10px;vertical-align:-1px;border:1px solid rgba(0,0,0,.4);background-image:radial-gradient(circle at 50% 12%,rgba(0,0,0,.5),rgba(0,0,0,0) 62%),radial-gradient(circle at 50% 92%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.55)}
 .rs td:last-child{width:1%;white-space:nowrap}
 .ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
@@ -431,8 +431,13 @@ tr.ambil td{color:var(--bad)}
 .rs .ac .v.ng{padding-right:.55em}   /* angka negatif di Rincian Simpanan rata kanan dengan angka di atasnya */
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .rs tr.gap td{border-bottom:0;padding:3px}
-.rs tr.pj td{background:var(--acc);color:var(--on);font-weight:700;padding:4px 12px;border:0}
-.rs tr.pj td:first-child{border-radius:8px 0 0 8px}.rs tr.pj td:last-child{border-radius:0 8px 8px 0}
+.rs tr.pj td{position:relative;z-index:0;background:none;color:var(--on);font-weight:700;padding:4px 12px;border:0}
+/* bar Sisa Pinjaman digambar sebagai ::before yang dijarakkan 7px dari tepi bingkai, supaya garis bingkai kiri-kanan tetap utuh dan teks terkesan di dalam frame */
+.rs tr.pj td::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;background:var(--acc)}
+.rs tr.pj td:first-child{padding-left:15px}.rs tr.pj td:first-child::before{left:7px;right:0;border-radius:15px 0 0 15px}
+.rs tr.pj td:last-child{padding-right:13px}.rs tr.pj td:last-child::before{left:0;right:7px;border-radius:0 15px 15px 0}
+.rs tr:has(+tr.tt)>td{border-bottom:0}   /* garis tebal Total tidak bertumpuk dengan garis tipis di atasnya */
+:is(table.rs,table.lp,.t table,.rwo table)>:last-child>tr:last-child>td{border-bottom:0}   /* baris terakhir: batas bawah hanya dari bingkai, setipis batas atas */
 .rs tr.pj .ac .v{padding-right:0}
 .rs td.sm{color:var(--mut);font-size:12px}
 @media (max-width:480px){main{padding-left:12px;padding-right:12px}.wb{padding:6px 12px 10px}}
@@ -635,7 +640,7 @@ body.lgn::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 #tp .th.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}#tp .th.on b::after{content:" \2713";color:var(--acc)}
 
 /* baris Saham: tombol Detail + pop up cara hitung */
-.shr{display:flex;align-items:center;justify-content:flex-end;gap:10px}.shr .ac .v{padding-right:0}
+.shr{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-right:.55em}.shr .ac .v{padding-right:0}
 button.dtb{flex:none;margin:0;padding:2px 11px;font:600 12px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--acc);background:none;border:1px solid var(--acc);border-radius:99px;cursor:pointer}
 #dtm{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}#dtm.on{display:flex}
 #dtm .bx{width:100%;max-width:440px;max-height:80vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:14px 16px 16px}
