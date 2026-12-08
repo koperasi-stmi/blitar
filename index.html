@@ -56,7 +56,14 @@ function jaminKontras(o){
  var z=o.z,g=o.g;
  ZONA.forEach(function(n){var d=z[n[0]],bg=latarZona(d);
   if(n[0]==="kartu"||n[0]==="tbl"||n[0]==="in")bg=bg.concat(bg.map(lembutBg));
-  d.t=jamin(d.t,bg,4.5);if(d.t2)d.t2=jamin(d.t2,latarZona(z.hd),4.5)});
+  d.t=jamin(d.t,bg,4.5);
+  /* gradasi lebar (terang di satu ujung, gelap di ujung lain) tidak bisa dibaca dengan satu warna teks: latar digelapkan/diterangkan bertahap sampai terbaca */
+  function bgl(){var r=latarZona(d);if(n[0]==="kartu"||n[0]==="tbl"||n[0]==="in")r=r.concat(r.map(lembutBg));return r}
+  function terburuk(){return Math.min.apply(null,bgl().map(function(b){return kontras(d.t,b)}))}
+  for(var i=0;i<25&&terburuk()<4.5;i++){
+   var rata=latarZona(d).reduce(function(x,y){return x+lum(y)},0)/latarZona(d).length,tujuan=lum(d.t)>rata?"#000000":"#ffffff";
+   d.a=mix(d.a,tujuan,.06);d.b=mix(d.b,tujuan,.06)}
+  if(d.t2)d.t2=jamin(d.t2,latarZona(z.hd),4.5)});
  var teksBg=[].concat(latarZona(z.umum),latarZona(z.kartu),latarZona(z.tbl)).concat(latarZona(z.kartu).concat(latarZona(z.tbl)).map(lembutBg));
  ["mut","acc","bad","gold"].forEach(function(k){g[k]=jamin(g[k],teksBg,4.5)});
  /* teks di atas aksen (tombol / kepala kartu bergaya aksen) */
@@ -201,7 +208,7 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(b.b)r.push(P+"button.p{"+b.b+"}");
  return r}
 /* teks "terukir" ke dalam bingkai: tepi atas gelap + tepi bawah terang (huruf terang di latar gelap: kebalikannya diatur oleh luminans) */
-function ukir(t){return lum(t)>.3?"0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.14)":"0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.2)"}
+function ukir(d){var b=latarZona(d).map(lum),m=b.reduce(function(x,y){return x+y},0)/b.length;return lum(d.t)>m?"0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.14)":"0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.2)"}
 function bayang(t){return lum(t)>.3?"rgba(0,0,0,.65)":"rgba(230,230,230,.8)"}
 function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
@@ -234,14 +241,14 @@ function css(c){
  /* bayangan tipis berlawanan warna teks pada judul */
  "html[data-app] #hd b{text-shadow:0 1px 3px "+bayang(z.hd.t)+"}",
  "html[data-app] nav button.on{text-shadow:0 1px 2px "+bayang(z.tab.t)+"}",
- "html[data-app] th:not(.tot):not(.pjm){text-shadow:"+ukir(z.th.t)+"}",
+ "html[data-app] th:not(.tot):not(.pjm){text-shadow:"+ukir(z.th)+"}",
  /* ===== efek tertanam: teks terukir ke dalam bingkai, bingkai tabel/kartu tampak cekung seperti layar player ===== */
- "html[data-app] .mh{text-shadow:"+ukir(z.umum.t)+"}",
- "html[data-app] :is(section,.win,.kc,.lmenu,#msg,.stk,#dtm .bx){text-shadow:"+ukir(kt.t)+"}",
- "html[data-app] .wh{text-shadow:"+ukir(z.wh.t)+"}",
- "html[data-app] :is(.t,.rwo,table.rs,table.lp),html[data-app] tfoot td{text-shadow:"+ukir(z.tbl.t)+"}",
+ "html[data-app] .mh{text-shadow:"+ukir(z.umum)+"}",
+ "html[data-app] :is(section,.win,.kc,.lmenu,#msg,.stk,#dtm .bx){text-shadow:"+ukir(kt)+"}",
+ "html[data-app] .wh{text-shadow:"+ukir(z.wh)+"}",
+ "html[data-app] :is(.t,.rwo,table.rs,table.lp),html[data-app] tfoot td{text-shadow:"+ukir(z.tbl)+"}",
  "html[data-app] th.tot{text-shadow:none}",
- "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){text-shadow:"+ukir(z["in"].t)+";box-shadow:inset 0 2px 4px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
+ "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){text-shadow:"+ukir(z["in"])+";box-shadow:inset 0 2px 4px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
  "html[data-app] :is(.t,.rwo,table.rs,table.lp){box-shadow:inset 0 3px 7px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
  "html[data-app] .win .wb{box-shadow:inset 0 2px 5px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,"+hl+")}"
  ];
