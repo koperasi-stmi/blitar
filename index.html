@@ -1201,6 +1201,24 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       set("kartu", "#0a2a6e", "#0a2a6e", "#e6e6e6"); set("tbl", "#1d6e30", "#1d6e30", "#e6e6e6"); set("in", "#071d50", "#071d50", "#e6e6e6");
       Object.assign(t[1].g, {mut: "#b8ccf0", line: "#3a68c0", acc: "#ffe21a", on: "#101c4a", bad: "#ffb0a4", gold: "#ffd24a"});
     }
+    // mengikuti tangkapan layar skin: [judul atas, bawah, teks], [tombol/tab atas, bawah, teks], latar luar, [kartu, teks], [daftar, teks], isian, [redup, garis, aksen, teks aksen]
+    const S = {
+      "Clover":       [["1f7a52","0c4a30","e6e6e6"], ["e2e4e4","a9adae","12301f"], "0f2a1c", ["d6d9d8","16241c"], ["23754f","e6e6e6"], "e2e4e3", ["3f5448","9aa6a0","17603f","e6e6e6"]],
+      "Amethyst":     [["8c3496","4a1352","e6e6e6"], ["dccbe2","a984b4","2c0a33"], "1d0722", ["561761","e6e6e6"], ["4e1a58","e6e6e6"], "35103c", ["d4b4da","8a4a96","ee9cf5","2c0a33"]],
+      "Arctica":      [["d4dae4","98a3b5","18202e"], ["e0e4ea","a8b0be","18202e"], "5c6678", ["d8dce3","1c2433"], ["9ba5b5","101622"], "e4e6ea", ["475066","8a94a8","2c3c66","e6e6e6"]],
+      "Baby Jeans":   [["5a6788","2c3552","e6e6e6"], ["e8d2bc","c4a488","1c2440"], "141a2c", ["343e60","e6e6e6"], ["dcc3a9","1c1c24"], "262e4a", ["c4cce0","6a769c","f0c9a4","1c2440"]],
+      "Bitter Lemon": [["dcee5a","a6bc28","1c2200"], ["e2e4e6","adb0b6","20240a"], "50545c", ["d8dade","20222a"], ["c4da58","161a00"], "e4e6e2", ["484c56","9a9ea6","4c5c00","e6e6e6"]],
+      "Bloods":       [["a01438","560418","e6e6e6"], ["e2e0e1","aca6a8","4a0414"], "26020a", ["d8d5d6","2a0a12"], ["7e0828","e6e6e6"], "e4e2e3", ["5c3a44","a89298","8e0a2c","e6e6e6"]]
+    }[nama];
+    if (S) {
+      const h = v => "#" + v, [J, B, U, C, D, I, G] = S;
+      ["hd", "wh", "th", "nav"].forEach(k => set(k, h(J[0]), h(J[1]), h(J[2])));
+      z.hd.t2 = h(J[2]);
+      ["tab", "btn"].forEach(k => set(k, h(B[0]), h(B[1]), h(B[2])));
+      set("umum", h(U), h(U), "#e6e6e6"); set("kartu", h(C[0]), h(C[0]), h(C[1]));
+      set("tbl", h(D[0]), h(D[0]), h(D[1])); set("in", h(I), h(I), lm(h(I)) > .26 ? "#161616" : "#e6e6e6");
+      Object.assign(t[1].g, {mut: h(G[0]), line: h(G[1]), acc: h(G[2]), on: h(G[3])});
+    }
     PRE.push(t);
   });
   const bentukHtml = () => `<div class="sg">Bentuk kartu &amp; pita</div><div class="sgrid">`
