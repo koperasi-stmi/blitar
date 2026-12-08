@@ -676,7 +676,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 #tp.ed .seg button.on{background:#0a7f8c;color:#e6e6e6}
 #tp.ed .seg.wrap{flex-wrap:wrap}#tp.ed .seg.wrap button{flex:1 0 33%;border:0;box-shadow:inset 1px 0 #c3ccd6,inset 0 1px #c3ccd6}
 #tp.ed .ex{display:flex;gap:8px;margin:0 0 4px}
-#tp.ed .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 12px}#tp.ed .pg .pr{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#e6e6e6;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}#tp.ed .pg .pr .pv{display:block;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}#tp.ed .pg .pr:active{transform:scale(.97)}
+#tp.ed .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 12px}#tp.ed .pg .pr{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#e6e6e6;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}#tp.ed .pg .pr .pv{display:block;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}#tp.ed .pg .pr:active{transform:scale(.97)}#tp.ed .pg .pr{position:relative;transition:background .15s,box-shadow .15s}#tp.ed .pg .pr.on{background:#cfe9ed;border-color:#0a7f8c;box-shadow:inset 0 0 0 2px #0a7f8c,0 2px 8px rgba(10,127,140,.35);font-weight:800;color:#06303a}#tp.ed .pg .pr.on::after{content:"\2713";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#0a7f8c;color:#fff;font:800 13px/20px "Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}#tp.ed .pg .pr.on .pv{border:2px solid #0a7f8c}
 #tp.ed .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 12px}#tp.ed .sh{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#e6e6e6;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}#tp.ed .sh.on{border-color:#0a7f8c;box-shadow:0 0 0 2px #0a7f8c}#tp.ed .sh:active{transform:scale(.97)}
 #tp.ed .bv{display:block;padding:4px;background:#dbe0e5;border-radius:6px}#tp.ed .bc{display:block;position:relative;height:46px;background:#e6e6e6;border:1px solid #b6c1cc;overflow:hidden;box-sizing:border-box}#tp.ed .bw{display:block;height:13px;background:#0a7f8c}#tp.ed .bl{display:block;height:4px;margin:5px 6px 0;background:#cfd8e0;border-radius:2px}#tp.ed .bl.s{width:60%}#tp.ed .bbt{display:block;position:absolute;right:6px;bottom:4px;width:22px;height:9px;background:#9b27d8}
 #tp.ed .ex button{flex:1;margin:0;width:auto;border:1px solid #0a7f8c;background:#e6e6e6;color:#0a7f8c;border-radius:9px;padding:8px 6px;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
@@ -1293,6 +1293,10 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   });
   const bentukHtml = () => `<div class="sg">Bentuk kartu &amp; pita</div><div class="sgrid">`
     + Object.keys(TK.bentuk).map(id => { const b = TK.bentuk[id], q = b.p || {}; return `<button type="button" class="sh" data-s="${id}"><span class="bv"><span class="bc" style="${q.c || ""}"><span class="bw" style="${q.w || ""}"></span><span class="bl"></span><span class="bl s"></span><span class="bbt" style="${q.b || ""}"></span></span></span>${b.n}</button>`; }).join("") + `</div>`;
+  const PKEY = "tema-preset-pilih";
+  const pBaca = () => { try { const v = localStorage.getItem(PKEY); return v === null ? null : +v; } catch (e) { return null; } };
+  const pTulis = i => { try { i === null ? localStorage.removeItem(PKEY) : localStorage.setItem(PKEY, String(i)); } catch (e) {} };
+  const segarPr = () => { const a = pBaca(); tp.querySelectorAll(".pr").forEach(b => { const on = a !== null && +b.dataset.p === a; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
   const segarBt = () => tp.querySelectorAll(".sh").forEach(b => b.classList.toggle("on", b.dataset.s === (TK.get().bt || "")));
   const presetHtml = () => `<div class="sg">Pilihan tema</div><div class="pg"><button type="button" class="pr" data-p="-1"><span class="pv" style="background:linear-gradient(90deg,#0a7f8c,#06464d)"></span>Bawaan</button>`
     + PRE.map((t, i) => { const z = t[1].z; return `<button type="button" class="pr" data-p="${i}"><span class="pv" style="background:linear-gradient(90deg,${z.hd.a},${z.hd.b} 38%,${z.tbl.a} 38% 70%,${z.btn.a} 70%)"></span>${t[0]}</button>`; }).join("") + `</div>`;
@@ -1327,22 +1331,22 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       d.querySelector(".sw").style.background = `linear-gradient(90deg,${g.acc} 0 34%,${g.bad} 34% 67%,${g.gold} 67%)`;
     }
   }
-  const semua = () => { ["g"].concat(TK.zona.map(n => n[0])).forEach(segar); segarBt(); };
+  const semua = () => { ["g"].concat(TK.zona.map(n => n[0])).forEach(segar); segarBt(); segarPr(); };
   const tutup = () => { ts.classList.remove("on", "ed"); tp.className = ""; document.body.classList.remove("edtema", "edmini"); };
   function bukaEd() { tp.className = "ed"; tp.innerHTML = edHtml(); ts.classList.add("on", "ed"); document.body.classList.add("edtema"); semua(); }
   tp.addEventListener("input", e => {
     const el = e.target;
     if (!tp.classList.contains("ed") || !el.dataset || !el.dataset.f) return;
-    TK.ubah(el.dataset.z, el.dataset.f, el.type === "range" ? +el.value : el.value); segar(el.dataset.z);
+    TK.ubah(el.dataset.z, el.dataset.f, el.type === "range" ? +el.value : el.value); pTulis(null); segarPr(); segar(el.dataset.z);
   });
   tp.addEventListener("click", e => {
     if (!tp.classList.contains("ed")) return;
     const b = e.target.closest("button"); if (!b) return;
     const sg = b.closest(".seg");
-    if (sg) { TK.ubah(sg.dataset.z, sg.dataset.f, b.dataset.v); segar(sg.dataset.z); }
+    if (sg) { TK.ubah(sg.dataset.z, sg.dataset.f, b.dataset.v); pTulis(null); segarPr(); segar(sg.dataset.z); }
     else if (b.classList.contains("sh")) { TK.ubah("bt", "", b.dataset.s); segarBt(); }
-    else if (b.classList.contains("pr")) { const i = +b.dataset.p; if (i < 0) { const bt0 = TK.get().bt; TK.reset(); TK.ubah("bt", "", bt0); } else TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); semua(); }
-    else if (b.id === "ed-reset") { if (confirm("Kembalikan semua pengaturan tema ke bawaan?")) { TK.reset(); semua(); } }
+    else if (b.classList.contains("pr")) { const i = +b.dataset.p; if (i < 0) { const bt0 = TK.get().bt; TK.reset(); TK.ubah("bt", "", bt0); } else TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); pTulis(i); semua(); }
+    else if (b.id === "ed-reset") { if (confirm("Kembalikan semua pengaturan tema ke bawaan?")) { TK.reset(); pTulis(-1); semua(); } }
     else if (b.id === "ed-salin") {
       const t = TK.ekspor(), ok = () => { b.textContent = "Tersalin \u2713"; setTimeout(() => b.textContent = "Salin kode tema", 1600); };
       const cadangan = () => { const k = $("#ed-kode"); k.parentNode.hidden = false; k.value = t; k.focus(); k.select(); };
@@ -1354,7 +1358,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     else if (b.id === "ed-tempel") { const w = $("#ed-kode").parentNode; w.hidden = !w.hidden; if (!w.hidden) $("#ed-kode").focus(); }
     else if (b.id === "ed-terap") {
       const ps = $("#ed-ps");
-      if (TK.impor($("#ed-kode").value)) { semua(); ps.hidden = true; $("#ed-kode").value = ""; $("#ed-kode").parentNode.hidden = true; }
+      if (TK.impor($("#ed-kode").value)) { pTulis(null); semua(); ps.hidden = true; $("#ed-kode").value = ""; $("#ed-kode").parentNode.hidden = true; }
       else { ps.textContent = "Kode tidak valid. Salin ulang dari tombol Salin kode tema."; ps.hidden = false; }
     }
     else if (b.id === "ed-mini") { const m = tp.classList.toggle("mini"); b.textContent = m ? "\u25B4" : "\u25BE"; document.body.classList.toggle("edmini", m); }
