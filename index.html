@@ -192,7 +192,7 @@ var SH={
   p:{c:"clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))",w:"clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);margin-right:8px",b:"clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)"}},
  pita:{n:"Pita Panah",c:"border-radius:12px",w:"clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);margin-right:36px;padding-right:26px",h:"border-radius:0",v:"clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);padding-right:24px;border-radius:0",th:"clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%);padding-right:12px",b:"clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-right:32px;border-radius:0",
   p:{c:"border-radius:7px",w:"clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);margin-right:14px",b:"clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%)"}},
- tab:{n:"Tab Map",c:"border-radius:14px",w:"width:fit-content;max-width:100%;box-sizing:border-box;border-radius:0 0 22px 0;padding-right:28px",h:"border-radius:0 0 16px 16px",v:"border-radius:12px 12px 0 0",th:"border-radius:8px 8px 0 0;box-shadow:inset -2px 0 var(--card)",b:"border-radius:8px",
+ tab:{n:"Tab Map",c:"border-radius:14px",w:"width:fit-content;max-width:100%;box-sizing:border-box;border-radius:12px 12px 22px 0;padding-right:28px",h:"border-radius:0 0 16px 16px",v:"border-radius:12px 12px 0 0",th:"border-radius:8px 8px 0 0;box-shadow:inset -2px 0 var(--card)",b:"border-radius:8px",
   p:{c:"border-radius:8px",w:"width:55%;border-radius:0 0 12px 0",b:"border-radius:3px"}},
  lengkung:{n:"Lekuk Setengah Lingkaran",c:"border-radius:20px",w:"padding:5px 12px 14px;text-align:center;-webkit-mask:radial-gradient(circle 14px at 50% 100%,#0000 13px,#000 14px);mask:radial-gradient(circle 14px at 50% 100%,#0000 13px,#000 14px)",h:"border-radius:0 0 18px 18px",v:"border-radius:14px 14px 0 0",th:"",b:"border-radius:14px",
   p:{c:"border-radius:10px",w:"height:15px;-webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 6px,#000 7px);mask:radial-gradient(circle 7px at 50% 100%,#0000 6px,#000 7px)",b:"border-radius:7px"}},
@@ -721,6 +721,12 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 #tp.ed .tl button{margin:0;width:auto;border:0;background:#0a7f8c;color:#e6e6e6;border-radius:8px;padding:7px 14px;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
 #tp.ed .tl .ps{margin:4px 0 0;font-size:12.5px;color:#b3261e}
 #tp.ed .zn[data-m="s"] .gr,#tp.ed .zn[data-k="r"] .lin,#tp.ed .zn[data-x=""] .tx{display:none}
+/* ===== daun judul bingkai: lebih besar dan menonjol keluar bingkai (layar saja, cetak tetap) ===== */
+@media screen{
+  html .win{overflow:visible;clip-path:none!important;margin-top:11px;margin-bottom:20px}
+  html .win>.wh{position:relative;z-index:2;width:fit-content;max-width:calc(100% - 12px);box-sizing:border-box;margin:-11px 0 4px -8px!important;font-size:18px;line-height:1.35;padding-top:9px;padding-bottom:9px;padding-left:20px;border-radius:12px 12px 22px 0;box-shadow:0 3px 7px rgba(0,0,0,.35)}
+  html .win>.wb{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+}
 </style>
 </head>
 <body>
