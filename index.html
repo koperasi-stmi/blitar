@@ -1134,6 +1134,66 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     K("Beton Industri", "#e8590c", "#e7e5e1", "#1c1b19", "#8a8f94", "#4d5256", "#e2e2e0", "beton", 60, 100, {btn1: "#ff7a1a", btn2: "#e8590c"})
   );
   const BT = {"Amethyst": "bulat", "Arctica": "bulat", "Baby Jeans": "bulat", "Bitter Lemon": "bulat", "Blue Martini": "bulat", "Blueberry": "bulat", "Blueberry And Cream": "bulat", "Blues": "bulat", "Citrus": "bulat", "Clover": "bulat", "Cream Soft": "bulat", "Default": "bulat", "Donatello": "bulat", "Dymunds": "bulat", "Emerald City": "bulat", "Fort Knox": "bulat", "Gold Rush": "bulat", "Grapefruit": "bulat", "Grapes": "bulat", "Jeans": "bulat", "Peachy": "bulat", "Popcorn": "bulat", "Rain Forest": "bulat", "Rosemary": "bulat", "Sunflower": "bulat", "Varsity": "bulat", "CowAmp": "bulat", "DeviantAmp": "bulat", "Stainless": "bulat", "Windows XP": "bulat", "BubbleGum": "pil", "Love Machine": "pil", "Powerpuff!": "pil", "Raspberry Club": "pil", "Bullfrog": "pil", "Pretty Peach": "pil", "AmpBoy": "pil", "DigisTalk": "pil", "Bloods": "kotak", "Bricks Set": "kotak", "Classic": "kotak", "Coagulated": "kotak", "Copper": "kotak", "Good Ol' Winamp": "kotak", "HaXb0x": "kotak", "Halloween": "kotak", "MonoDark": "kotak", "MonoLite": "kotak", "NightVision": "kotak", "Old Blue": "kotak", "Metal Silver": "kotak", "Qwayke": "kotak", "Toxic": "kotak", "Uranium": "kotak", "City Night": "kotak", "GlowSoft": "kotak", "Midnight Amp": "kotak"};   // bentuk tombol/pita mengikuti skin
+  // ---- gradasi tema skin (hasil ukur tangkapan layar): urutan bagian umum,hd,nav,tab,kartu,wh,tbl,th,in,btn = [atas bawah teks]; lalu teks-kecil-judul, redup, garis, aksen, teks-aksen, merah, kuning ----
+  const WN = {
+    "Amethyst": "8a3794 5c246d e6e6e6 9c3da5 5c246d e6e6e6 dedee5 f5f5f7 400051 92438e 762872 e6e6e6 5c266d 5e266f e6e6e6 9c3da5 5c246d e6e6e6 4e1f56 4e1f56 ffffff 90389a 532162 e6e6e6 4a1e58 4a1e58 e6e6e6 fefefe e3e4ea 000000 d9d0db af99b6 7f568c cb97dc 161616 ff8a80 e0b84a",
+    "Arctica": "cdd2da 929caf 161616 f0f4fe 929caf 161616 a6adc2 b8bfd1 000000 728292 566676 e6e6e6 8e98aa 919bad 161616 f0f4fe 929caf 161616 9aa6b3 9aa6b3 161616 dee3ee 848d9e 161616 737b89 737b89 161616 ffffff fcfdfd 000000 2b2b2d 474b52 717986 161616 e6e6e6 ff8a80 e0b84a",
+    "Baby Jeans": "616e94 35405d e6e6e6 566287 35405d e6e6e6 6b7080 767c8a 000000 767e92 5b6276 e6e6e6 323d5a 343e5c e6e6e6 566287 35405d e6e6e6 dcc1a9 dcc1a9 2f2d39 4f5b7f 2f3954 e6e6e6 293149 293149 e6e6e6 fffff2 fff3da 000000 d3d4d8 9ea3ae 60687e 161616 e6e6e6 ff8a80 e0b84a",
+    "Bitter Lemon": "fefefe a0a4b4 161616 f7f3fe a0a4b4 161616 bedb56 d4f25e 000000 9b9fac 7f828f 161616 9399a9 949aaa 161616 f7f3fe a0a4b4 161616 c3dd5f c3dd5f 00050a e6e3ef 9094a2 161616 767b88 767b88 161616 ffffff dbdfe0 000000 2c2c2d 484b51 747985 28286f e6e6e6 ff8a80 e0b84a",
+    "Bloods": "c8c8c8 919191 161616 dedede 919191 161616 e4e4e4 f6f6f6 000000 ce2150 b10736 e6e6e6 949494 959595 161616 dedede 919191 161616 7d0526 7d0526 ffffff cfcfcf 838383 161616 777777 777777 161616 fdfdfd e8e8e8 000000 292929 494949 757575 e6e6e6 161616 ff8a80 e0b84a",
+    "Blue Martini": "b0b8f8 676c92 161616 9ea4dd 676c92 161616 94816c a28e76 161616 6d7190 525574 e6e6e6 63678c 65698e e6e6e6 9ea4dd 676c92 161616 d7d7e7 d7d7e7 2b2b2b 9399ce 5d6183 161616 505371 505371 e6e6e6 ffffde ffeec8 000000 232429 b2b4c2 8488a3 161616 e6e6e6 ff8a80 e0b84a",
+    "Blueberry": "c278fe 8653ef 161616 b670ff 8653ef 161616 b06ccf c178e2 161616 1b6e80 025364 e6e6e6 6d43d9 6f44dc e6e6e6 b670ff 8653ef 161616 38226e 38226e 00eaff ad6bfc 794bd7 161616 5836af 5836af e6e6e6 bcffff a9fcff 000000 261f31 b6a5e1 8c6cdd bcffff 161616 ff8a80 e0b84a",
+    "Blueberry And Cream": "fefef8 a9a98e 161616 ffffdd a9a98e 161616 b06ccf c178e2 161616 1b6e80 025364 e6e6e6 a6a68b a8a88d 161616 ffffdd a9a98e 161616 38226e 38226e 00eaff eeeecd 989880 161616 d3d3c6 d3d3c6 161616 bcffff acfeff 000000 2d2d29 505045 83836e e6e6e6 161616 c62828 b45309",
+    "Blues": "3854b6 293d83 e6e6e6 3650ad 293d83 e6e6e6 c1d2f6 d2e2ff 072b7d 414fa7 27348a e6e6e6 22336e 233470 e6e6e6 3650ad 293d83 e6e6e6 587dbb 587dbb 161616 344da5 253776 e6e6e6 1c2959 1c2959 e6e6e6 dbecff becff4 000000 d0d3dd 989fb6 53608d e6e6e6 161616 ff8a80 e0b84a",
+    "Bricks Set": "0e91fe 0b67c3 161616 0e89fa 0b67c3 161616 ffffff ffffff 000000 ba1a1a 9d0000 e6e6e6 07529b 08539d e6e6e6 0e89fa 0b67c3 161616 217933 217933 ffffff 0d82ef 0a5db0 e6e6e6 06427d 06427d e6e6e6 ffff00 f4f700 000000 15222e 8dabc8 3f77ae ffff00 161616 ff8a80 e0b84a",
+    "BubbleGum": "fedada e996a0 161616 ffccd0 e996a0 161616 ffdec6 fff4d5 000000 9778a6 7a5c89 161616 cd7985 d07b87 161616 ffccd0 e996a0 161616 b794d0 b794d0 161616 fbc1c6 d28790 161616 a5626b a5626b 161616 fffff4 fffbdc 000000 312929 603e43 a0616a 161616 e6e6e6 ff8a80 e0b84a",
+    "Bullfrog": "e4fe00 8db801 161616 bee401 8db801 161616 d6defc edf4ff 000000 70a91a 548c01 161616 78a000 7aa201 161616 bee401 8db801 161616 0e3200 0e3200 ffffff b4db01 7fa601 161616 618100 618100 161616 ffffff f5ffff 000000 272c13 3e4e0d 607e06 e6e6e6 161616 ff8a80 e0b84a",
+    "Citrus": "f8f8f8 979797 161616 e1e1e1 979797 161616 e6e6e6 f5f5f5 000000 ffe31a e0c500 161616 969696 989898 161616 e1e1e1 979797 161616 f98b00 f98b00 161616 d2d2d2 888888 161616 797979 797979 161616 e3e3e3 aaaaaa 000000 2a2a2a 4a4a4a 777777 381000 e6e6e6 ff8a80 e0b84a",
+    "City Night": "a5a5a6 585e67 161616 919397 585e67 161616 e2e2e2 f3f3f3 000000 8f9298 73767c 161616 565b65 585d66 e6e6e6 919397 585e67 161616 706f77 706f77 ffffff 86888d 50545d e6e6e6 464a51 464a51 e6e6e6 e2e2e2 cccccc 000000 212223 adafb3 7b7e86 f9f6d2 161616 ff8a80 e0b84a",
+    "Clover": "f8f8f8 979797 161616 e1e1e1 979797 161616 e6e6e6 f5f5f5 000000 4bc68e 30a972 161616 969696 989898 161616 e1e1e1 979797 161616 227751 227751 ffffff d2d2d2 888888 161616 797979 797979 161616 6c6c6c 8e8e8e 000000 2a2a2a 4a4a4a 777777 161616 e6e6e6 ff8a80 e0b84a",
+    "Coagulated": "500600 310200 e6e6e6 490600 310200 e6e6e6 580000 5e0000 e6e6e6 c1aa6f a48d54 161616 300300 320400 e6e6e6 490600 310200 e6e6e6 231b1a 231b1a baa160 440500 2c0200 e6e6e6 270300 270300 e6e6e6 baa05f a79156 000000 d2cbca 9e8b8a 5e3c3a baa05f 161616 ff8a80 e0b84a",
+    "Copper": "868687 494d55 e6e6e6 76777b 494d55 e6e6e6 b29d8e c3ac9a 000000 84878c 686b70 161616 464a52 474c53 e6e6e6 76777b 494d55 e6e6e6 7d420d 7d420d e6e6e6 6d6f73 42454c e6e6e6 383c42 383c42 e6e6e6 e4b08a c99b7a 000000 d6d6d7 a6a8ab 6e7277 e9bd9e 161616 ff8a80 e0b84a",
+    "Default": "f6f6f8 a2a9b6 161616 e5e6ec a2a9b6 161616 dedee5 f5f5f7 000000 7694ce 5b78b1 161616 818997 838b99 161616 e5e6ec a2a9b6 161616 1c3d7d 1c3d7d ffffff d8dae1 9298a3 161616 686e7a 686e7a e6e6e6 fefefe dcdfe5 000000 2b2b2c 41444a 676d78 e6e6e6 161616 ff8a80 e0b84a",
+    "Donatello": "c7fe7c 8dba58 161616 bcf575 8dba58 161616 a8d85a b7ed63 000000 ffa51a e08800 161616 709446 729647 161616 bcf575 8dba58 161616 d06c1b d06c1b 161616 b2e96f 7fa850 161616 5a7738 5a7738 e6e6e6 fefefe dcdfe5 000000 272d20 3a4929 5a753a 161616 e6e6e6 ff8a80 e0b84a",
+    "Dymunds": "fee8cc aa9280 161616 f5d2b9 aa9280 161616 eee4d6 fff6e7 000000 a39082 877466 161616 a48c7b a68e7d 161616 f5d2b9 aa9280 161616 847681 847681 161616 e6c5ae 998374 161616 847163 847163 161616 fdfdfd e4e4e4 000000 2c2926 4f463f 816f62 161616 e6e6e6 ff8a80 e0b84a",
+    "Emerald City": "fefefe b8c9ce 161616 f6ffff b8c9ce 161616 72cad2 7cdee5 000000 46acbf 2b8fa2 161616 95a4a8 98a6aa 161616 f6ffff b8c9ce 161616 005457 005457 ffffff eaf4f5 a5b5ba 161616 cbd2d4 cbd2d4 161616 73fdff 65dfef 000000 2d2f2f 494f51 768184 161616 e6e6e6 c62828 b45309",
+    "Fort Knox": "c3c17a 92905a 161616 bab874 92905a 161616 c8c896 d8d8a2 000000 8f8e63 737247 161616 767549 78774b 161616 bab874 92905a 161616 747446 747446 ffffdb b2b06e 838151 161616 5f5e3b 5f5e3b e6e6e6 fafaa6 d6d68e 000000 272720 3d3c2b 5f5e3d e6e6e6 161616 ff8a80 e0b84a",
+    "Gold Rush": "fef07a cbb25c 161616 fce475 cbb25c 161616 fff8a7 ffffb6 000000 ae8c56 91703b 161616 a6924a a8944c 161616 fce475 cbb25c 161616 3a2c17 3a2c17 ffe692 f2da70 b7a052 161616 86763c 86763c 161616 ffffbd fff8a7 000000 2f2c20 50482b 83743e e6e6e6 161616 ff8a80 e0b84a",
+    "Good Ol' Winamp": "4a4a66 2e2e41 e6e6e6 3f3f57 2e2e41 e6e6e6 444462 484869 c2c2c2 1a4e1a 003300 e6e6e6 29293a 2a2a3b e6e6e6 3f3f57 2e2e41 e6e6e6 000000 000000 00ff00 3c3c53 2a2a3a e6e6e6 21212f 21212f e6e6e6 dfe7e7 cad1d1 000000 d1d1d4 9b9ba1 595965 4dff4d 161616 ff8a80 e0b84a",
+    "Grapefruit": "fefe9e f3ba6f 161616 fff796 f3ba6f 161616 74416a 77436e fcd250 deb073 c09358 161616 e3a05f e5a261 161616 fff796 f3ba6f 161616 673360 673360 fff0d3 fdeb8e daa764 161616 f2d0b0 f2d0b0 161616 fdfdfd e4e4e4 000000 312d23 684e34 b07e4e 161616 e6e6e6 c62828 b45309",
+    "Grapes": "a464de 623b86 e6e6e6 955bca 623b86 e6e6e6 6a298b 7c40a6 e6e6e6 957bad 795f90 161616 633c87 653d88 e6e6e6 955bca 623b86 e6e6e6 000000 000000 dbb7ff 8b55bc 593578 e6e6e6 50306d 50306d e6e6e6 69408f 8e6dab e6e6e6 d9d3df b2a2c0 84679f cebae0 161616 ff8a80 e0b84a",
+    "HaXb0x": "353535 212121 e6e6e6 383838 212121 e6e6e6 525252 585858 cefc00 faff76 dce05b 161616 242424 242424 e6e6e6 383838 212121 e6e6e6 74b920 74b920 161616 343434 1e1e1e e6e6e6 1d1d1d 1d1d1d e6e6e6 faff67 d8ff5d 000000 d0d0d0 989898 545454 e6e6e6 161616 ff8a80 e0b84a",
+    "Halloween": "404040 282828 e6e6e6 383838 282828 e6e6e6 ffb800 ffbf00 000000 6e6e6e 525252 e6e6e6 242424 252525 e6e6e6 383838 282828 e6e6e6 f9ad00 f9ad00 161616 343434 242424 e6e6e6 1d1d1d 1d1d1d e6e6e6 ffcd00 ffb900 000000 d0d0d0 999999 555555 e6e6e6 161616 ff8a80 e0b84a",
+    "Jeans": "4a5a7c 26304a e6e6e6 425072 26304a e6e6e6 e2e4e9 ececf0 000000 705660 553b45 e6e6e6 26324b 28334d e6e6e6 425072 26304a e6e6e6 4d1730 4d1730 d9f1ff 3c4a6a 222c43 e6e6e6 1f283d 1f283d e6e6e6 fefefe e3e4e9 000000 d1d2d6 9a9ea8 575f72 65bdd4 161616 ff8a80 e0b84a",
+    "Love Machine": "c0006a 850048 e6e6e6 d90076 850048 e6e6e6 e4e4e4 f6f6f6 000000 ad5383 903867 e6e6e6 87004a 89004b e6e6e6 d90076 850048 e6e6e6 b92063 b92063 ffffff c8006d 780041 e6e6e6 6d003b 6d003b e6e6e6 fdfdfd e4e4e4 000000 dfcad6 c08aa8 a03a71 e6e6e6 161616 ff8a80 e0b84a",
+    "MonoDark": "3a3a3a 111111 e6e6e6 171717 111111 e6e6e6 686868 707070 e6e6e6 4e4e34 33331a e6e6e6 242424 252525 e6e6e6 171717 111111 e6e6e6 000000 000000 ffffff 161616 101010 e6e6e6 1d1d1d 1d1d1d e6e6e6 eeeeee d2d2d2 000000 cdcdcd 999999 555555 c3c488 161616 ff8a80 e0b84a",
+    "MonoLite": "dedede 878787 161616 c9c9c9 878787 161616 e6e6e6 f5f5f5 000000 878787 6b6b6b 161616 868686 888888 161616 c9c9c9 878787 161616 5e5e5e 5e5e5e ffffff bcbcbc 797979 161616 6c6c6c 6c6c6c e6e6e6 e3e3e3 aaaaaa 000000 282828 434343 6b6b6b e6e6e6 161616 ff8a80 e0b84a",
+    "NightVision": "414141 232323 e6e6e6 3a3a3a 232323 e6e6e6 696969 6e6e6e e6e6e6 6b6b6b 4f4f4f e6e6e6 242424 252525 e6e6e6 3a3a3a 232323 e6e6e6 148a9a 148a9a 161616 353535 202020 e6e6e6 1d1d1d 1d1d1d e6e6e6 bcffff a9fcff 000000 d0d0d0 999999 555555 e6e6e6 161616 ff8a80 e0b84a",
+    "Peachy": "fec88e ff8a62 161616 ffbc86 ff8a62 161616 ffbe80 ffd08c 161616 e88969 ca6d4e 161616 fe7050 ff7251 161616 ffbc86 ff8a62 161616 8b513f 8b513f ffffff ffb27f e67c59 161616 cc5a40 cc5a40 161616 ffefd6 ffd8c2 000000 322721 733a2d c45a42 161616 e6e6e6 ff8a80 e0b84a",
+    "Popcorn": "bbb2a9 a29c92 161616 f3e8db a29c92 161616 f2e8da faefe0 000000 9d9790 817b74 161616 b4aca2 b0a8a0 161616 f3e8db a29c92 161616 f6deb5 f6deb5 5a1700 e3d9cd 928c84 161616 d8d4d0 d8d4d0 161616 ffffe8 ffffd1 000000 2c2b29 54514e 8b857e 4f391b e6e6e6 c62828 b45309",
+    "Powerpuff!": "fefe99 90c35c 161616 f4ff8c 90c35c 161616 2ca8ff 2dadff 000000 9ff4ff 82d6e0 161616 91c55d 93c75e 161616 f4ff8c 90c35c 161616 4877b8 4877b8 161616 e0f382 81af52 161616 c8e2ae c8e2ae 161616 94f3ff 8ce6ff 000000 2b2e21 485c33 739a4c 161616 e6e6e6 c62828 b45309",
+    "Qwayke": "414141 212121 e6e6e6 3a3a3a 212121 e6e6e6 422200 442300 e6e6e6 796042 5d4528 e6e6e6 242424 252525 e6e6e6 3a3a3a 212121 e6e6e6 281a00 281a00 e6e6e6 353535 1e1e1e e6e6e6 1d1d1d 1d1d1d e6e6e6 6a4e2d 5d4428 e6e6e6 d0d0d0 999999 555555 ff4d4d 161616 ff8a80 e0b84a",
+    "Rain Forest": "00a71c 00560e e6e6e6 00941a 00560e e6e6e6 727274 007f1b 000000 538d5c 387141 e6e6e6 005c10 005e11 e6e6e6 00941a 00560e e6e6e6 002506 002506 ebffea 008818 004e0d e6e6e6 004a0d 004a0d e6e6e6 fefefe dcdfe5 000000 cad8cd 8aaf91 3a7f46 4dff6c 161616 ff8a80 e0b84a",
+    "Raspberry Club": "cc185c 6c0c38 e6e6e6 b21654 6c0c38 e6e6e6 921444 a0164a e6e6e6 e3b360 c59645 161616 6a0d37 6c0e39 e6e6e6 b21654 6c0c38 e6e6e6 d99a22 d99a22 161616 a4144e 610b33 e6e6e6 560b2d 560b2d e6e6e6 ffd147 ffbd40 000000 dcccd3 b58fa0 8a4464 e6e6e6 161616 ff8a80 e0b84a",
+    "Rosemary": "fef6f6 c4a3a3 161616 ffe6e6 c4a3a3 161616 fbe2e8 ffebef 000000 b89d9d 9b8181 161616 a68a8a a98c8c 161616 ffe6e6 c4a3a3 161616 8d8283 8d8283 161616 f3d9d9 b09292 161616 866f6f 866f6f 161616 fffdfd f0dfdf 000000 2e2b2b 504545 836e6e 161616 e6e6e6 ff8a80 e0b84a",
+    "Sunflower": "fefe90 fea858 161616 fffa83 fea858 161616 ffce1f ffde22 6c4825 fffd90 e0de74 161616 fea757 ffa959 161616 fffa83 fea858 161616 f9bf56 f9bf56 5a1700 ffea7a e4974f 161616 ffd4ac ffd4ac 161616 fffd84 bfbe63 000000 322c20 735030 c48448 723801 e6e6e6 c62828 b45309",
+    "Toxic": "b0c48c 808f66 161616 a7ba84 808f66 161616 6a7604 728004 161616 828e6c 667151 161616 6b7754 6c7956 161616 a7ba84 808f66 161616 3a4102 3a4102 e4ffd6 9fb17e 74815c 161616 566044 566044 e6e6e6 4d5604 899b04 000000 252721 383d2f 566045 e6e6e6 161616 ff8a80 e0b84a",
+    "Uranium": "d0f0d2 7a8d7b 161616 b9d6bb 7a8d7b 161616 6e887c 789488 000000 7c8c7d 607061 161616 758776 768978 161616 b9d6bb 7a8d7b 161616 706f77 706f77 e6e6e6 acc7ae 6d7f6e 161616 5e6d5f 5e6d5f e6e6e6 badeec a4c3d0 000000 262926 3c443d 5e6c5f 161616 e6e6e6 ff8a80 e0b84a",
+    "Varsity": "fef5eb b6afa8 161616 ded6ce b6afa8 161616 680c0f 700d10 fcb80c ada7a1 908a85 161616 9c9690 9e9892 161616 ded6ce b6afa8 161616 646254 646254 ffffdc d6cec6 a39d97 161616 7e7974 7e7974 161616 fdfdfd e4e4e4 000000 2c2b2a 4c4a47 7b7772 161616 e6e6e6 ff8a80 e0b84a",
+    "Classic": "292930 0a0a10 e6e6e6 3a3a5a 1c1c2e e6e6e6 8e9ca8 bdced6 161616 666672 4b4b56 e6e6e6 262638 232334 e6e6e6 3a3a5a 1c1c2e e6e6e6 000000 0f0f0f 00ff00 343451 191929 e6e6e6 1d1d2b 1d1d2b e6e6e6 bdced6 8e9ca8 141c28 d0d0d3 9999a0 555562 00ff00 161616 ff8a80 e0b84a",
+    "Old Blue": "1f3a37 011916 e6e6e6 5b6670 2a3844 e6e6e6 84909d 4d6470 161616 6f7981 545d65 e6e6e6 2c3a46 283540 e6e6e6 5b6670 2a3844 e6e6e6 011f1c 102c2a 28c5da 515d67 26323d e6e6e6 222d36 222d36 e6e6e6 6e8496 3a4a58 e0f0f4 d2d4d5 9ba0a5 59636c 28c5da 161616 ff8a80 e0b84a",
+    "Metal Silver": "606060 3b3b3b e6e6e6 c8c8c8 8e8e8e 161616 e5e5e5 b3b3b3 161616 8d8d8d 707070 161616 bfbfbf b5b5b5 161616 c8c8c8 8e8e8e 161616 000000 0f0f0f d0d0d8 bcbcbc 808080 161616 dddddd dddddd 161616 d6d6d6 a8a8a8 111111 282828 585858 919191 e6e6e6 161616 c62828 b45309",
+    "Cream Soft": "525457 2e3133 e6e6e6 6c7076 4b4f53 e6e6e6 4b4f53 484c50 e6e6e6 86888b 6a6c6f 161616 ddd9cc d2cec2 161616 6c7076 4b4f53 e6e6e6 ddd9cc c7c3b8 3a3a38 65696f 44474b e6e6e6 ebe9e3 ebe9e3 161616 acafb3 7d8084 161616 d5d6d6 63625d a7a49b 6e4e0e e6e6e6 c62828 b45309",
+    "Pretty Peach": "fde4ee beabb2 161616 f8b9d9 ee8ab5 161616 f8b9d9 ee8ab5 161616 da89ac bc6d8f 161616 ffffff f2f2f2 161616 f8b9d9 ee8ab5 161616 fff6f8 e6dddf 161616 f6b0d2 d67ca3 161616 fcfcfc fcfcfc 161616 ffe0ec f8b0cc 5a1a2e 31272b 717171 c0c0c0 8a2944 e6e6e6 c62828 b45309",
+    "Midnight Amp": "404453 1e2230 e6e6e6 5d6381 3c4260 e6e6e6 505771 505771 e6e6e6 7b7f94 606477 e6e6e6 93a5b8 8798a9 161616 5d6381 3c4260 e6e6e6 6b7988 8f9faf 10141c 565c7a 363b56 e6e6e6 717f8d 717f8d 161616 666a8c 515775 f0f2f8 d4d4d8 464d54 6f7c8a 161616 e6e6e6 ff8a80 e0b84a",
+    "Stainless": "47422d 25200d e6e6e6 e0e0e0 9f9f9f 161616 cacac9 c9c9c9 161616 9a9a9a 7e7e7e 161616 7a6a22 70621f e6e6e6 e0e0e0 9f9f9f 161616 8d7a2e 847436 161616 d3d3d3 8f8f8f 161616 5e511a 5e511a e6e6e6 cfcfcf 9a9a9a 101010 2a2a2a b9b397 918652 e6e6e6 161616 ff8a80 e0b84a",
+    "Windows XP": "3753a8 16307d e6e6e6 2468e8 0347c4 e6e6e6 ecead9 eaebd7 161616 5583d7 3a67b9 161616 c3dbff b9d0f2 161616 2468e8 0347c4 e6e6e6 c2dafd afc4e4 0c2a6e 1d61e1 0340b0 e6e6e6 dfeafc dfeafc 161616 fafaf6 dcd8c4 1a2f70 cdd5e4 596371 94a6c0 0347c4 e6e6e6 c62828 b45309",
+    "AmpBoy": "6e6e6e 484848 e6e6e6 d5d5d5 aaaaaa 161616 cacaca cacaca 161616 bf5c5c a24141 e6e6e6 cfcfcf c5c5c5 161616 d5d5d5 aaaaaa 161616 8c9468 7e855e 161616 cccccc 999999 161616 e4e4e4 e4e4e4 161616 b84a4a 8f2a2a ffffff 2a2a2a 5e5e5e 9d9d9d 3d1212 e6e6e6 c62828 b45309",
+    "DeviantAmp": "526052 2e3b2e e6e6e6 a8b2a2 7f8a7a 161616 999d99 999d99 161616 80897c 656d61 161616 99a593 8d9887 161616 a8b2a2 7f8a7a 161616 95a595 879587 141c14 a0aa9a 727c6e 161616 767f71 767f71 161616 b4beae 8e9a88 141c14 252624 484d46 747c6f 161616 e6e6e6 ff8a80 e0b84a",
+    "CowAmp": "272727 080808 e6e6e6 2a2a2a 000000 e6e6e6 010100 030305 e6e6e6 535353 383838 e6e6e6 fffff3 f2f2e7 161616 2a2a2a 000000 e6e6e6 c2c5a7 afb296 101408 222222 000000 e6e6e6 fcfcf6 fcfcf6 161616 ffffff c8c8c0 000000 cdcdcd 71716c c0c0b7 161616 e6e6e6 c62828 b45309",
+    "DigisTalk": "2b4430 0b2210 e6e6e6 4a8a3a 25603a e6e6e6 8c9499 91969c 161616 6c947a 51775e 161616 3a7f46 357540 e6e6e6 4a8a3a 25603a e6e6e6 2b6e41 27633a f2fff2 43823a 215634 e6e6e6 2d6236 2d6236 e6e6e6 ffffff d8e8d8 143a1a d1d8d1 a0bba5 63956c c8ffa0 161616 ff8a80 e0b84a",
+    "GlowSoft": "404453 1e2230 e6e6e6 5d6381 3c4260 e6e6e6 505771 505771 e6e6e6 7b7f94 606477 e6e6e6 93a5b8 8798a9 161616 5d6381 3c4260 e6e6e6 93a5b8 8494a6 10141c 565c7a 363b56 e6e6e6 717f8d 717f8d 161616 666a8c 515775 f0f2f8 d4d4d8 464d54 6f7c8a 161616 e6e6e6 ff8a80 e0b84a"
+  };
   // ---- tema bernama ala skin Winamp: nama|aksen|latar|tinta|judul 1|judul 2|teks judul kecil ----
   [
     "Amethyst|7b3fb5|e4dcea|2a1240|8e4cc6|4a1d7a|e6d8f0",
@@ -1201,82 +1261,13 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     ["hd", "tab", "wh", "th", "btn"].forEach(k => z[k].t = teks); if ((lm(z.hd.t2) < .26) === (teks === "#e6e6e6")) z.hd.t2 = teks;   // baris kedua judul ikut kontras
     if (lm(acc) > .3) t[1].g.on = "#161616";
     const set = (k, a, b, tx) => Object.assign(z[k], {a, b, m: a === b ? "s" : "g", s: 180}, tx ? {t: tx} : {});
-    if (nama === "Bricks Set") {   // mengikuti tangkapan layar skin: biru balok, merah, tombol kuning, daftar hijau
-      ["hd", "wh", "th"].forEach(k => set(k, "#1a72e8", "#0a3c9c", "#e6e6e6"));
-      z.hd.t2 = "#ffe21a";
-      set("tab", "#e0201a", "#98080a", "#e6e6e6"); set("btn", "#ffe81a", "#e0b000", "#101c4a");
-      set("umum", "#06122e", "#06122e", "#e6e6e6"); set("nav", "#0c4ab8", "#082f7c", "#e6e6e6");
-      set("kartu", "#0a2a6e", "#0a2a6e", "#e6e6e6"); set("tbl", "#1d6e30", "#1d6e30", "#e6e6e6"); set("in", "#071d50", "#071d50", "#e6e6e6");
-      Object.assign(t[1].g, {mut: "#b8ccf0", line: "#3a68c0", acc: "#ffe21a", on: "#101c4a", bad: "#ffb0a4", gold: "#ffd24a"});
-    }
-    // mengikuti tangkapan layar skin: [judul atas, bawah, teks], [tombol/tab atas, bawah, teks], latar luar, [kartu, teks], [daftar, teks], isian, [redup, garis, aksen, teks aksen]
-    const S = {
-      "Clover":       [["1f7a52","0c4a30","e6e6e6"], ["e2e4e4","a9adae","12301f"], "0f2a1c", ["d6d9d8","16241c"], ["23754f","e6e6e6"], "e2e4e3", ["3f5448","9aa6a0","17603f","e6e6e6"]],
-      "Amethyst":     [["8c3496","4a1352","e6e6e6"], ["dccbe2","a984b4","2c0a33"], "1d0722", ["561761","e6e6e6"], ["4e1a58","e6e6e6"], "35103c", ["d4b4da","8a4a96","ee9cf5","2c0a33"]],
-      "Arctica":      [["d4dae4","98a3b5","18202e"], ["e0e4ea","a8b0be","18202e"], "5c6678", ["d8dce3","1c2433"], ["9ba5b5","101622"], "e4e6ea", ["475066","8a94a8","2c3c66","e6e6e6"]],
-      "Baby Jeans":   [["5a6788","2c3552","e6e6e6"], ["e8d2bc","c4a488","1c2440"], "141a2c", ["343e60","e6e6e6"], ["dcc3a9","1c1c24"], "262e4a", ["c4cce0","6a769c","f0c9a4","1c2440"]],
-      "Bitter Lemon": [["dcee5a","a6bc28","1c2200"], ["e2e4e6","adb0b6","20240a"], "50545c", ["d8dade","20222a"], ["c4da58","161a00"], "e4e6e2", ["484c56","9a9ea6","4c5c00","e6e6e6"]],
-      "Bloods":       [["a01438","560418","e6e6e6"], ["e2e0e1","aca6a8","4a0414"], "26020a", ["d8d5d6","2a0a12"], ["7e0828","e6e6e6"], "e4e2e3", ["5c3a44","a89298","8e0a2c","e6e6e6"]],
-      /* lima skin berikut: warna diambil langsung dari tangkapan layar Winamp (bingkai, tombol, daftar putar, LCD) */
-      "Bullfrog":     [["9ed200","5d8200","0c1400"], ["e5ff01","a3cc00","141c00"], "0b2200", ["245c18","f3f7f2"], ["0e3200","ffffff"], "0a2400", ["b4d08a","3f7a10","aff601","0c1400"]],
-      "Citrus":       [["f0f0f0","b6b6b6","1d1d1d"], ["f3f3f3","bfbfbf","1d1d1d"], "6e3f08", ["ececec","2b1c05"], ["f08600","1f1000"], "f6f6f6", ["5a5a5a","b6b6b6","a85200","f6f6f6"]],
-      "City Night":   [["a0a0a2","6d727a","111111"], ["c8c8ca","8c8c90","111111"], "222222", ["34363c","e8e8ea"], ["706f77","ffffff"], "26282c", ["b4b6bc","5a5d66","ffd92c","1a1a1a"]],
-      "Coagulated":   [["5c0a04","2a0402","d6c27a"], ["8a7742","5e5028","1a0a00"], "140000", ["3b0400","d9c586"], ["231b1a","c9b06a"], "1a1010", ["a08e58","5c1a14","d6bb6e","1a0600"]],
-      "Copper":       [["64676d","3c3e44","f0e8e0"], ["b6a190","8a7664","2a1a0c"], "2a2b2e", ["595d64","f0e8e0"], ["7d420d","e4cc8e"], "5a2e08", ["c8b8a0","8a6a4a","f0c878","2a1a0c"]],
-      "AmpBoy":       [["d5d5d5","aaaaaa","3a1a1a"], ["b84a4a","8f2a2a","ffffff"], "5a5a5a", ["cfcfcf","1c1c1c"], ["8d9363","1a2008"], "c9cfa4", ["555555","a0a0a0","8f2a2a","ffffff"]],
-      "CowAmp":       [["2a2a2a","000000","ffffff"], ["ffffff","c8c8c0","000000"], "0a0a0a", ["fffff3","000000"], ["bdc3a5","101408"], "fffff3", ["444444","999990","222222","fffff3"]],
-      "DeviantAmp":   [["a8b2a2","7f8a7a","1a241a"], ["b4beae","8e9a88","141c14"], "3a4a3a", ["99a593","141c14"], ["93a593","141c14"], "c0cabb", ["3a4a3a","6f7f6a","1f4a1f","ffffff"]],
-      "DigisTalk":    [["4a8a3a","25603a","ffffff"], ["ffffff","d8e8d8","143a1a"], "0e2a14", ["3a7f46","ffffff"], ["25603a","f2fff2"], "1a4a28", ["b8e0bc","4a9a58","c8ffa0","0e2a14"]],
-      "GlowSoft":     [["5d6381","3c4260","f0f2f8"], ["666a8c","515775","f0f2f8"], "262a3c", ["93a5b8","10141c"], ["93a5b8","10141c"], "a8b6c6", ["2c3448","6a7898","1f3a78","ffffff"]],
-      "Midnight Amp": [["5d6381","3c4260","f0f2f8"], ["666a8c","515775","f0f2f8"], "262a3c", ["93a5b8","10141c"], ["93a5b8","10141c"], "a8b6c6", ["2c3448","6a7898","1f3a78","ffffff"]],
-      "Stainless":    [["e0e0e0","9f9f9f","101010"], ["cfcfcf","9a9a9a","101010"], "2e2810", ["7a6a22","fff8d0"], ["7d6c22","fff4c0"], "6a5a1c", ["e0d498","bfae52","fff0a0","1a1400"]],
-      "Windows XP":   [["2468e8","0347c4","ffffff"], ["fafaf6","dcd8c4","1a2f70"], "1c3c9c", ["c3dbff","0a1f55"], ["c3dbff","0c2a6e"], "ffffff", ["3d5a9a","8aaaf0","0a4fcf","ffffff"]],
-      "Good Ol' Winamp": [["4b4b6e","25253c","f0e8c0"], ["5a5a7a","3a3a52","e6e6e6"], "14141c", ["2c2c40","d0d8d0"], ["000000","00ee00"], "10101a", ["8a90a8","4a4a66","00e000","08080c"]],
-      "Grapefruit":   [["ffc274","d98e48","3a1a30"], ["ffe0a0","e0a050","3a1a30"], "4a2446", ["fedea8","3a1a30"], ["673360","fff0d3"], "fff4dc", ["7a4a5e","e0a860","a8342f","fff4dc"]],
-      "Grapes":       [["8a56b8","5a2d7b","f4ecff"], ["b48ae0","8a5cb8","1f0f2b"], "1f0f2b", ["5a387e","f0e6ff"], ["000000","ffffff"], "2a1840", ["c4a8e8","7a4aa4","dbb7ff","1f0f2b"]],
-      "HaXb0x":       [["424242","1e1e1e","e6e6e6"], ["5a5a5a","333333","e6e6e6"], "0a0a0a", ["2d2d2d","dcdcdc"], ["74b920","142200"], "1a1a1a", ["a0a0a0","555555","8de62a","0a0a0a"]],
-      "Halloween":    [["d68215","b8650c","180a00"], ["ffbd00","d98f00","180a00"], "1c1c1c", ["3a3a3a","f0e6d0"], ["f9ad00","1c0e00"], "262626", ["b8b0a0","5a5a5a","ffbd00","1c0e00"]],
-      "Jeans":        [["4a5880","313e5c","e8f0ff"], ["e9e9ee","a8aec0","1c2438"], "232c44", ["3d4a6c","e6eefc"], ["4d1730","d9f1ff"], "2a3454", ["b0bede","6a7aa8","9fd0ff","1c2438"]],
-      "Love Machine": [["e3007d","ab005e","ffffff"], ["f8e9f0","d890b0","4a0828"], "480027", ["f4d6e4","4a0828"], ["b92063","ffffff"], "fdf0f6", ["7a3a58","e090b8","b0004f","ffffff"]],
-      "MonoDark":     [["414141","171717","f0f0f0"], ["5a5a5a","333333","f0f0f0"], "0c0c0c", ["2d2d2d","e6e6e6"], ["000000","ffffff"], "1a1a1a", ["a0a0a0","4a4a4a","dbdb90","0c0c0c"]],
-      "MonoLite":     [["b8b8b8","8a8a8a","1a1a1a"], ["d3d3d3","a0a0a0","1a1a1a"], "4a4a4a", ["d8d8d8","1c1c1c"], ["5e5e5e","ffffff"], "eeeeee", ["444444","a0a0a0","3a5a96","ffffff"]],
-      "NightVision":  [["434343","262626","d8ffff"], ["5a5a5a","333333","d8ffff"], "1c1c1c", ["2e2e2e","d8f4f4"], ["0f7c8c","f0ffff"], "262626", ["9ac8d0","4a5a5e","00eaff","041214"]],
-      "Peachy":       [["ff976c","e06a42","3a0f08"], ["ffc282","e89a55","3a1608"], "561e18", ["fcc28a","3a1608"], ["8b513f","ffffff"], "ffe9d4", ["7a4030","e8a070","9a2c18","ffffff"]],
-      "Popcorn":      [["d6cbbe","9d876d","2a1a10"], ["ffffff","d9cec4","3a2a20"], "7a6652", ["fef3e6","3a2210"], ["f6deb5","5a1700"], "fffaf2", ["7a5a48","dad0c5","a8321c","fff8f0"]],
-      "Powerpuff!":   [["b7f471","7ab030","1c2c08"], ["d4ff8a","a1d463","1c2c08"], "355018", ["c9fe79","1c2c08"], ["3f6eb0","c8ffc0"], "f0ffd8", ["4a6a20","9ad050","2468b8","ffffff"]],
-      "Qwayke":       [["734f15","292929","e6d0a0"], ["434343","2a2a2a","ffb0a0"], "141008", ["3a2a10","f0d8c0"], ["281a00","ff3a2a"], "1a1000", ["b09878","5a3a10","ff5a48","1a0800"]],
-      "Rain Forest":  [["158a28","006312","f0fff0"], ["1a8e30","00510e","f0fff0"], "00250a", ["006a16","f0fff0"], ["002506","ebffea"], "00390c", ["a8d8b0","20803a","c9df85","00250a"]],
-      "Raspberry Club": [["c51659","871144","ffffff"], ["d63a78","b0124e","ffffff"], "3f082f", ["97124b","ffffff"], ["d99a22","2a0a1a"], "4a0a30", ["f0c0d8","c0306e","ffd86a","3f082f"]],
-      "Rosemary":     [["e1bbbb","b88a8a","2e1a1a"], ["ffe8ed","d4a0a0","3a2020"], "5b4f4f", ["fdf0f0","3a2424"], ["7e7374","ffffff"], "fffafa", ["7a5a5a","ceabab","8a3a4a","ffffff"]],
-      "Sunflower":    [["ffdb72","e8b840","3a2200"], ["ffff8a","ffd36f","3a2200"], "5b2d04", ["ffecb0","3a2200"], ["f9bf56","3a1500"], "fff6d0", ["7a5a20","e8c060","9a4a00","ffffff"]],
-      "Toxic":        [["6a7a3a","323801","f0ffd8"], ["8c9d6f","7a8c54","12180a"], "1a1e00", ["2a3002","e4ffd6"], ["3a4102","e4ffd6"], "1e2400", ["b0c890","5a6a2a","c6ff00","1a1e00"]],
-      "Uranium":      [["b4d0b5","8ea590","18281a"], ["d0f1d2","96ad97","18281a"], "3c3c42", ["c0dec0","18281a"], ["666570","96ff40"], "e6f2e6", ["4a6a4c","8ea590","1f6a0c","ffffff"]],
-      "Varsity":      [["7a1418","4a0a0c","f8ece0"], ["e8e0d8","bfb7b0","2a1a18"], "3a382e", ["e6dfd6","2a2420"], ["646254","ffffdc"], "f6f2ea", ["6a5a50","bfb7b0","8a1a1e","ffffff"]],
-      "Classic":      [["3a3a5a","1c1c2e","dbdb90"], ["bdced6","8e9ca8","141c28"], "0c0c14", ["262638","d0d8d0"], ["000000","00ff00"], "0c0c18", ["8a90a8","3a3a5a","00ff00","000000"]],
-      "Old Blue":     [["5b6670","2a3844","e0eef4"], ["6e8496","3a4a58","e0f0f4"], "011f1c", ["2c3a46","d0e4ec"], ["011f1c","28c5da"], "00302c", ["88a8b4","3a5058","28c5da","011f1c"]],
-      "Metal Silver": [["c8c8c8","8e8e8e","111111"], ["d6d6d6","a8a8a8","111111"], "4a4a4a", ["bfbfbf","111111"], ["000000","d0d0d8"], "e0e0e0", ["444444","888888","2a46a0","ffffff"]],
-      "Cream Soft":   [["6c7076","4b4f53","f4f4f0"], ["acafb3","7d8084","1c1e22"], "3a3d40", ["ddd9cc","2c2e33"], ["ddd9cc","3a3a38"], "efece2", ["6a6a64","b8b4a4","7a5610","ffffff"]],
-      "Pretty Peach": [["f8b9d9","ee8ab5","5a1a2e"], ["ffe0ec","f8b0cc","5a1a2e"], "fde4ee", ["ffffff","6a2a40"], ["fff6f8","c8456a"], "ffffff", ["a0607a","f8b9d9","c8456a","ffffff"]],
-      "Default":      [["414f6e","152549","f0f2f8"], ["e8eaee","a8afbc","141c30"], "152549", ["dfe1e6","141c30"], ["1c3d7d","ffffff"], "f0f1f4", ["4a5266","a1a8b5","1c4a9e","ffffff"]],
-      "Donatello":    [["9acb5f","6f9a3c","10200a"], ["c7ff7c","87b254","10200a"], "233618", ["cfe8a8","14260a"], ["b85a10","ffffff"], "eef5e0", ["4a6030","8bb756","a84a00","ffffff"]],
-      "Dymunds":      [["6f6f70","2e2e2f","f4f4f4"], ["f1e7d9","c9ac96","3a2a20"], "4b4048", ["f5dbc0","3a2a20"], ["7a6c77","f4ffff"], "fbf1e4", ["6a574a","c4a890","6a3a58","f8f0e8"]],
-      "Emerald City": [["008a8f","004a4d","ffffff"], ["ffffff","bfd1d7","0a2a2c"], "00282a", ["c3d5db","0a2a2c"], ["005457","ffffff"], "eef5f7", ["3f5f66","9fbac2","006a70","ffffff"]],
-      "Fort Knox":    [["9d9b62","7e7e4a","14140a"], ["c2c079","8c8b57","14140a"], "2e2e1a", ["cece9a","1c1c0c"], ["747446","ffffdb"], "e8e8c0", ["4a4a28","a3a370","5c5c10","fffff0"]],
-      "Gold Rush":    [["dabf61","a8903c","241c08"], ["ffe576","d4ba60","241c08"], "2a2010", ["f3e3a0","2a2008"], ["3a2c17","ffe692"], "fff4c0", ["6a5a2c","c8b060","7a5a00","241c08"]],
-      "Blue Martini": [["5c619b","3a3e66","f4f4ff"], ["c8b49a","988268","2a1f12"], "2c2f4c", ["c2c7ee","1c1e3c"], ["dcdcea","2a2c60"], "ebebf5", ["4c507e","8a90c4","2f4fa8","e6e6e6"]],
-      "Blueberry":    [["6a40d0","33207a","e6e6e6"], ["c880ff","a064f0","1f0f4a"], "241448", ["55349f","eae6ff"], ["38226e","a8f4ff"], "2a1a58", ["c3b0f5","7a56d0","00eaff","1a1034"]],
-      "Blueberry And Cream": [["5a3aa8","2a1a5e","e6faff"], ["8466d4","5e40b0","e6faff"], "e0e0bc", ["f1f1d6","2a1d5c"], ["38226e","a8f4ff"], "fbfbe6", ["6a5e8a","c6c6a0","007a85","e6e6e6"]],
-      "Blues":        [["3650ae","263a85","eaf1ff"], ["d4e4ff","a8bce8","14224e"], "0b1530", ["2b3f88","e6eefc"], ["4a6fae","ffffff"], "1e2d62", ["b4c6ee","6f8fd0","c8defe","14224e"]],
-      "BubbleGum":    [["ffb4be","f48a9e","4a1a28"], ["d63c63","9e2241","f9f285"], "f7c0c8", ["ffe3d2","4a1f2c"], ["b794d0","40204e"], "fff3ea", ["7a4a60","e8a8b4","a01c48","fff6c8"]]
-    }[nama];
-    if (S) {
-      const h = v => "#" + v, [J, B, U, C, D, I, G] = S;
-      ["hd", "wh", "th", "nav"].forEach(k => set(k, h(J[0]), h(J[1]), h(J[2])));
-      z.hd.t2 = h(J[2]);
-      ["tab", "btn"].forEach(k => set(k, h(B[0]), h(B[1]), h(B[2])));
-      set("umum", h(U), h(U), lm(h(U)) > .26 ? "#161616" : "#e6e6e6"); set("kartu", h(C[0]), h(C[0]), h(C[1]));
-      set("tbl", h(D[0]), h(D[0]), h(D[1])); set("in", h(I), h(I), lm(h(I)) > .26 ? "#161616" : "#e6e6e6");
-      Object.assign(t[1].g, {mut: h(G[0]), line: h(G[1]), acc: h(G[2]), on: h(G[3])});
+    // gradasi & warna diukur langsung dari tangkapan layar skin di Tema.docx: tiap bagian = [warna atas, warna bawah, warna teks]
+    const W = WN[nama];
+    if (W) {
+      const q = W.split(" ").map(v => "#" + v);
+      ["umum", "hd", "nav", "tab", "kartu", "wh", "tbl", "th", "in", "btn"].forEach((k, n) => set(k, q[n * 3], q[n * 3 + 1], q[n * 3 + 2]));
+      z.hd.t2 = q[30];
+      Object.assign(t[1].g, {mut: q[31], line: q[32], acc: q[33], on: q[34], bad: q[35], gold: q[36]});
     }
     if (BT[nama]) t[1].bt = BT[nama];
     PRE.push(t);
@@ -1285,7 +1276,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     + Object.keys(TK.bentuk).map(id => { const b = TK.bentuk[id], q = b.p || {}; return `<button type="button" class="sh" data-s="${id}"><span class="bv"><span class="bc" style="${q.c || ""}"><span class="bw" style="${q.w || ""}"></span><span class="bl"></span><span class="bl s"></span><span class="bbt" style="${q.b || ""}"></span></span></span>${b.n}</button>`; }).join("") + `</div>`;
   const segarBt = () => tp.querySelectorAll(".sh").forEach(b => b.classList.toggle("on", b.dataset.s === (TK.get().bt || "")));
   const presetHtml = () => `<div class="sg">Pilihan tema</div><div class="pg"><button type="button" class="pr" data-p="-1"><span class="pv" style="background:linear-gradient(90deg,#0a7f8c,#06464d)"></span>Bawaan</button>`
-    + PRE.map((t, i) => { const z = t[1].z; return `<button type="button" class="pr" data-p="${i}"><span class="pv" style="background:linear-gradient(90deg,${z.hd.a},${z.hd.b} 55%,${z.btn.b})"></span>${t[0]}</button>`; }).join("") + `</div>`;
+    + PRE.map((t, i) => { const z = t[1].z; return `<button type="button" class="pr" data-p="${i}"><span class="pv" style="background:linear-gradient(90deg,${z.hd.a},${z.hd.b} 38%,${z.tbl.a} 38% 70%,${z.btn.a} 70%)"></span>${t[0]}</button>`; }).join("") + `</div>`;
   const edHtml = () =>
     `<div class="eh"><b>Atur tema</b><button type="button" id="ed-reset">Atur ulang</button><button type="button" id="ed-mini" aria-label="Perkecil panel">\u25BE</button><button type="button" id="tx2" aria-label="Tutup">\u00d7</button></div>`
     + `<div class="eb"><p class="ht">Perubahan langsung terlihat dan tersimpan di perangkat ini. Tiap bagian punya warna teks, latar (polos atau gradasi), dan tekstur sendiri.</p>`
