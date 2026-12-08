@@ -1187,12 +1187,6 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     ["hd", "tab", "wh", "th", "btn"].forEach(k => z[k].t = teks); if ((lm(z.hd.t2) < .26) === (teks === "#e6e6e6")) z.hd.t2 = teks;   // baris kedua judul ikut kontras
     if (lm(acc) > .3) t[1].g.on = "#161616";
     const set = (k, a, b, tx) => Object.assign(z[k], {a, b, m: a === b ? "s" : "g", s: 180}, tx ? {t: tx} : {});
-    if (nama === "Bullfrog") {   // mengikuti tangkapan layar skin: bingkai hijau limau mengilap, daftar hijau tua
-      ["hd", "wh", "th", "btn", "tab"].forEach(k => set(k, "#e4fa3c", "#86a800", "#141c00"));
-      set("umum", "#0c1800", "#0c1800"); set("nav", "#a9c900", "#6f8c00", "#101800");
-      set("kartu", "#1b3300", "#1b3300"); set("tbl", "#163000", "#163000"); set("in", "#0f2200", "#0f2200", "#c8f050");
-      Object.assign(t[1].g, {mut: "#b4c890", line: "#4a6a10", acc: "#b8e600", on: "#141c00"});
-    }
     if (nama === "Bricks Set") {   // mengikuti tangkapan layar skin: biru balok, merah, tombol kuning, daftar hijau
       ["hd", "wh", "th"].forEach(k => set(k, "#1a72e8", "#0a3c9c", "#e6e6e6"));
       z.hd.t2 = "#ffe21a";
@@ -1210,6 +1204,11 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       "Bitter Lemon": [["dcee5a","a6bc28","1c2200"], ["e2e4e6","adb0b6","20240a"], "50545c", ["d8dade","20222a"], ["c4da58","161a00"], "e4e6e2", ["484c56","9a9ea6","4c5c00","e6e6e6"]],
       "Bloods":       [["a01438","560418","e6e6e6"], ["e2e0e1","aca6a8","4a0414"], "26020a", ["d8d5d6","2a0a12"], ["7e0828","e6e6e6"], "e4e2e3", ["5c3a44","a89298","8e0a2c","e6e6e6"]],
       /* lima skin berikut: warna diambil langsung dari tangkapan layar Winamp (bingkai, tombol, daftar putar, LCD) */
+      "Bullfrog":     [["9ed200","5d8200","0c1400"], ["e5ff01","a3cc00","141c00"], "0b2200", ["245c18","f3f7f2"], ["0e3200","ffffff"], "0a2400", ["b4d08a","3f7a10","aff601","0c1400"]],
+      "Citrus":       [["f0f0f0","b6b6b6","1d1d1d"], ["f3f3f3","bfbfbf","1d1d1d"], "6e3f08", ["ececec","2b1c05"], ["f08600","1f1000"], "f6f6f6", ["5a5a5a","b6b6b6","a85200","f6f6f6"]],
+      "City Night":   [["a0a0a2","6d727a","111111"], ["c8c8ca","8c8c90","111111"], "222222", ["34363c","e8e8ea"], ["706f77","ffffff"], "26282c", ["b4b6bc","5a5d66","ffd92c","1a1a1a"]],
+      "Coagulated":   [["5c0a04","2a0402","d6c27a"], ["8a7742","5e5028","1a0a00"], "140000", ["3b0400","d9c586"], ["231b1a","c9b06a"], "1a1010", ["a08e58","5c1a14","d6bb6e","1a0600"]],
+      "Copper":       [["64676d","3c3e44","f0e8e0"], ["b6a190","8a7664","2a1a0c"], "2a2b2e", ["595d64","f0e8e0"], ["7d420d","e4cc8e"], "5a2e08", ["c8b8a0","8a6a4a","f0c878","2a1a0c"]],
       "Blue Martini": [["5c619b","3a3e66","f4f4ff"], ["c8b49a","988268","2a1f12"], "2c2f4c", ["c2c7ee","1c1e3c"], ["dcdcea","2a2c60"], "ebebf5", ["4c507e","8a90c4","2f4fa8","e6e6e6"]],
       "Blueberry":    [["6a40d0","33207a","e6e6e6"], ["c880ff","a064f0","1f0f4a"], "241448", ["55349f","eae6ff"], ["38226e","a8f4ff"], "2a1a58", ["c3b0f5","7a56d0","00eaff","1a1034"]],
       "Blueberry And Cream": [["5a3aa8","2a1a5e","e6faff"], ["8466d4","5e40b0","e6faff"], "e0e0bc", ["f1f1d6","2a1d5c"], ["38226e","a8f4ff"], "fbfbe6", ["6a5e8a","c6c6a0","007a85","e6e6e6"]],
