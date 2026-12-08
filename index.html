@@ -1133,9 +1133,11 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     K("Granit Abu", "#4b5563", "#dcdee2", "#111827", "#6b7280", "#374151", "#e1e2e4", "granit", 60, 100),
     K("Beton Industri", "#e8590c", "#e7e5e1", "#1c1b19", "#8a8f94", "#4d5256", "#e2e2e0", "beton", 60, 100, {btn1: "#ff7a1a", btn2: "#e8590c"})
   );
+  const BT = {"Amethyst": "bulat", "Arctica": "bulat", "Baby Jeans": "bulat", "Bitter Lemon": "bulat", "Blue Martini": "bulat", "Blueberry": "bulat", "Blueberry And Cream": "bulat", "Blues": "bulat", "Citrus": "bulat", "Clover": "bulat", "Cream Soft": "bulat", "Default": "bulat", "Donatello": "bulat", "Dymunds": "bulat", "Emerald City": "bulat", "Fort Knox": "bulat", "Gold Rush": "bulat", "Grapefruit": "bulat", "Grapes": "bulat", "Jeans": "bulat", "Peachy": "bulat", "Popcorn": "bulat", "Rain Forest": "bulat", "Rosemary": "bulat", "Sunflower": "bulat", "Varsity": "bulat", "CowAmp": "bulat", "DeviantAmp": "bulat", "Stainless": "bulat", "Windows XP": "bulat", "BubbleGum": "pil", "Love Machine": "pil", "Powerpuff!": "pil", "Raspberry Club": "pil", "Bullfrog": "pil", "Pretty Peach": "pil", "AmpBoy": "pil", "DigisTalk": "pil", "Bloods": "kotak", "Bricks Set": "kotak", "Classic": "kotak", "Coagulated": "kotak", "Copper": "kotak", "Good Ol' Winamp": "kotak", "HaXb0x": "kotak", "Halloween": "kotak", "MonoDark": "kotak", "MonoLite": "kotak", "NightVision": "kotak", "Old Blue": "kotak", "Metal Silver": "kotak", "Qwayke": "kotak", "Toxic": "kotak", "Uranium": "kotak", "City Night": "kotak", "GlowSoft": "kotak", "Midnight Amp": "kotak"};   // bentuk tombol/pita mengikuti skin
   // ---- tema bernama ala skin Winamp: nama|aksen|latar|tinta|judul 1|judul 2|teks judul kecil ----
   [
     "Amethyst|7b3fb5|e4dcea|2a1240|8e4cc6|4a1d7a|e6d8f0",
+    "AmpBoy|8f2a2a|cfcfcf|1c1c1c|d5d5d5|aaaaaa|3a1a1a",
     "Arctica|1f6f99|dbe6ec|0c2a3a|3a8fb7|1d5575|d8ecf5",
     "Baby Jeans|3f6d9e|dde4ec|17283d|6f97c2|40648f|e0ebf5",
     "Bitter Lemon|d4e03a|1c1e0c|e4e6c8|c9d62b|8f9a10|2a2c08",
@@ -1153,12 +1155,16 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     "Clover|2e7d32|dbe7dc|10301a|388e3c|14561d|d6ecd8",
     "Coagulated|d4606a|1a0c10|e6d4d6|6e1a28|2c080f|e6c4c8",
     "Copper|a65a2e|e8ddd4|35190a|c47a45|7a3d1c|f0dccb",
+    "CowAmp|222222|fffff3|000000|2a2a2a|000000|ffffff",
     "Cream Soft|7a5610|ddd9cc|2c2e33|7d8186|4b4f53|f4f4f0",
     "Default|00e000|101018|c8d0c8|3a3a5c|1c1c30|7cfc7c",
+    "DeviantAmp|2a5a2a|99a593|141c14|a8b2a2|7f8a7a|1a241a",
+    "DigisTalk|9aff6a|0e2a14|d8f0d8|4a8a3a|25603a|ffffff",
     "Donatello|8e5cc0|152012|dce6d6|5a8f35|5c2f8a|e8dcf2",
     "Dymunds|3a7ca5|e0e4e8|1c2833|7f9bb5|47617c|e6f0f8",
     "Emerald City|2ecc8f|06201a|d4ece2|0f8a5f|044a36|c6f0dd",
     "Fort Knox|e0b83a|17140a|e8e0c4|b8901f|6a500a|2c2200",
+    "GlowSoft|2a4a8a|262a3c|dfe6f2|5d6381|3c4260|f0f2f8",
     "Gold Rush|8a6400|eae3cc|332600|d4a017|8a6400|2e2000",
     "Good Ol' Winamp|00e000|23232f|c4ccc4|4b4b6e|25253c|f0d060",
     "Grapefruit|c4423f|ecdfd8|42140f|f0705a|c0354a|f5ded8",
@@ -1168,6 +1174,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     "Jeans|2f5a87|dce1e8|132338|3f6c99|223f61|d8e5f2",
     "Love Machine|ff5c9d|1f0812|f0d6e0|c2185b|5c0a2c|f5cadb",
     "Metal Silver|2a46a0|d0d0d0|111111|c8c8c8|8e8e8e|111111",
+    "Midnight Amp|2a4a8a|262a3c|dfe6f2|5d6381|3c4260|f0f2f8",
     "MonoDark|c8c8c8|121212|dcdcdc|3a3a3a|181818|c0c0c0",
     "MonoLite|444444|e2e2e2|1c1c1c|6a6a6a|3c3c3c|e6e6e6",
     "NightVision|5dff7a|021204|b8e6bc|0e5c1c|032a0a|9cf5a8",
@@ -1180,10 +1187,12 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     "Rain Forest|7cc674|0b1a12|d6e6da|2e6b3f|0f3320|cce6c8",
     "Raspberry Club|b0165a|ead9e0|3d0a20|c2185b|6e0f36|f2d6e2",
     "Rosemary|55704f|e0e4da|202b1c|6f8a64|425a3b|e4ecdc",
+    "Stainless|ffe566|2e2810|f4ecc0|e0e0e0|9f9f9f|101010",
     "Sunflower|8a6a00|ebe6cc|33280a|f5c518|c78a00|2e2200",
     "Toxic|c6ff00|111406|e0e8c0|5c8000|232e00|e0ff7a",
     "Uranium|aaff33|0a1408|d6ecc8|3f7d12|16300a|d2ff8a",
-    "Varsity|a31f34|e7e2d8|1c2340|a31f34|1f2a55|f0e0b0"
+    "Varsity|a31f34|e7e2d8|1c2340|a31f34|1f2a55|f0e0b0",
+    "Windows XP|0a4fcf|1c3c9c|e6eeff|2a78f5|0347c4|ffffff"
   ].forEach(baris => {
     const [nama, ...w] = baris.split("|"), [acc, bg, ink, h1, h2, t2] = w.map(v => "#" + v);
     const t = K(nama, acc, bg, ink, h1, h2, t2, "", 0, 100), z = t[1].z;
@@ -1214,6 +1223,14 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       "City Night":   [["a0a0a2","6d727a","111111"], ["c8c8ca","8c8c90","111111"], "222222", ["34363c","e8e8ea"], ["706f77","ffffff"], "26282c", ["b4b6bc","5a5d66","ffd92c","1a1a1a"]],
       "Coagulated":   [["5c0a04","2a0402","d6c27a"], ["8a7742","5e5028","1a0a00"], "140000", ["3b0400","d9c586"], ["231b1a","c9b06a"], "1a1010", ["a08e58","5c1a14","d6bb6e","1a0600"]],
       "Copper":       [["64676d","3c3e44","f0e8e0"], ["b6a190","8a7664","2a1a0c"], "2a2b2e", ["595d64","f0e8e0"], ["7d420d","e4cc8e"], "5a2e08", ["c8b8a0","8a6a4a","f0c878","2a1a0c"]],
+      "AmpBoy":       [["d5d5d5","aaaaaa","3a1a1a"], ["b84a4a","8f2a2a","ffffff"], "5a5a5a", ["cfcfcf","1c1c1c"], ["8d9363","1a2008"], "c9cfa4", ["555555","a0a0a0","8f2a2a","ffffff"]],
+      "CowAmp":       [["2a2a2a","000000","ffffff"], ["ffffff","c8c8c0","000000"], "0a0a0a", ["fffff3","000000"], ["bdc3a5","101408"], "fffff3", ["444444","999990","222222","fffff3"]],
+      "DeviantAmp":   [["a8b2a2","7f8a7a","1a241a"], ["b4beae","8e9a88","141c14"], "3a4a3a", ["99a593","141c14"], ["93a593","141c14"], "c0cabb", ["3a4a3a","6f7f6a","1f4a1f","ffffff"]],
+      "DigisTalk":    [["4a8a3a","25603a","ffffff"], ["ffffff","d8e8d8","143a1a"], "0e2a14", ["3a7f46","ffffff"], ["25603a","f2fff2"], "1a4a28", ["b8e0bc","4a9a58","c8ffa0","0e2a14"]],
+      "GlowSoft":     [["5d6381","3c4260","f0f2f8"], ["666a8c","515775","f0f2f8"], "262a3c", ["93a5b8","10141c"], ["93a5b8","10141c"], "a8b6c6", ["2c3448","6a7898","1f3a78","ffffff"]],
+      "Midnight Amp": [["5d6381","3c4260","f0f2f8"], ["666a8c","515775","f0f2f8"], "262a3c", ["93a5b8","10141c"], ["93a5b8","10141c"], "a8b6c6", ["2c3448","6a7898","1f3a78","ffffff"]],
+      "Stainless":    [["e0e0e0","9f9f9f","101010"], ["cfcfcf","9a9a9a","101010"], "2e2810", ["7a6a22","fff8d0"], ["7d6c22","fff4c0"], "6a5a1c", ["e0d498","bfae52","fff0a0","1a1400"]],
+      "Windows XP":   [["2468e8","0347c4","ffffff"], ["fafaf6","dcd8c4","1a2f70"], "1c3c9c", ["c3dbff","0a1f55"], ["c3dbff","0c2a6e"], "ffffff", ["3d5a9a","8aaaf0","0a4fcf","ffffff"]],
       "Good Ol' Winamp": [["4b4b6e","25253c","f0e8c0"], ["5a5a7a","3a3a52","e6e6e6"], "14141c", ["2c2c40","d0d8d0"], ["000000","00ee00"], "10101a", ["8a90a8","4a4a66","00e000","08080c"]],
       "Grapefruit":   [["ffc274","d98e48","3a1a30"], ["ffe0a0","e0a050","3a1a30"], "4a2446", ["fedea8","3a1a30"], ["673360","fff0d3"], "fff4dc", ["7a4a5e","e0a860","a8342f","fff4dc"]],
       "Grapes":       [["8a56b8","5a2d7b","f4ecff"], ["b48ae0","8a5cb8","1f0f2b"], "1f0f2b", ["5a387e","f0e6ff"], ["000000","ffffff"], "2a1840", ["c4a8e8","7a4aa4","dbb7ff","1f0f2b"]],
@@ -1261,6 +1278,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
       set("tbl", h(D[0]), h(D[0]), h(D[1])); set("in", h(I), h(I), lm(h(I)) > .26 ? "#161616" : "#e6e6e6");
       Object.assign(t[1].g, {mut: h(G[0]), line: h(G[1]), acc: h(G[2]), on: h(G[3])});
     }
+    if (BT[nama]) t[1].bt = BT[nama];
     PRE.push(t);
   });
   const bentukHtml = () => `<div class="sg">Bentuk kartu &amp; pita</div><div class="sgrid">`
