@@ -208,7 +208,7 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(b.b)r.push(P+"button.p{"+b.b+"}");
  return r}
 /* teks "terukir" ke dalam bingkai: tepi atas gelap + tepi bawah terang (huruf terang di latar gelap: kebalikannya diatur oleh luminans) */
-function ukir(d){var b=latarZona(d).map(lum),m=b.reduce(function(x,y){return x+y},0)/b.length;return lum(d.t)>m?"0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.14)":"0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.2)"}
+function ukir(d){var b=latarZona(d).map(lum),m=b.reduce(function(x,y){return x+y},0)/b.length;return lum(d.t)>m?"0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.18)":"0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(0,0,0,.32)"}
 function bayang(t){return lum(t)>.3?"rgba(0,0,0,.65)":"rgba(230,230,230,.8)"}
 function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
@@ -249,8 +249,11 @@ function css(c){
  "html[data-app] :is(.t,.rwo,table.rs,table.lp),html[data-app] tfoot td{text-shadow:"+ukir(z.tbl)+"}",
  "html[data-app] th.tot{text-shadow:none}",
  "html[data-app] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){text-shadow:"+ukir(z["in"])+";box-shadow:inset 0 2px 4px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
- "html[data-app] :is(.t,.rwo,table.rs,table.lp){box-shadow:inset 0 3px 7px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
- "html[data-app] .win .wb{box-shadow:inset 0 2px 5px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,"+hl+")}"
+ "html[data-app] :is(.t,.rwo,table.rs,table.lp){box-shadow:inset 0 2px 3px rgba(0,0,0,.34),inset 0 0 0 1px rgba(0,0,0,.2),inset 0 -1px 0 rgba(255,255,255,"+hl+")}",
+ "html[data-app] :is(table.rs,table.lp,.t table) tr:not(.pj):not(.gap)>td:first-child{box-shadow:inset 7px 0 6px -5px rgba(0,0,0,.42)}",
+ "html[data-app] :is(table.rs,table.lp,.t table) tr:not(.pj):not(.gap)>td:last-child{box-shadow:inset -7px 0 6px -5px rgba(0,0,0,.42)}",
+ "html[data-app] .rs tr.pj td{text-shadow:"+ukir({t:g.on,a:g.acc,b:g.acc,m:"s"})+";box-shadow:inset 0 3px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.18)}",
+ "html[data-app] .win .wb{box-shadow:inset 0 1px 3px rgba(0,0,0,.18),inset 0 -1px 0 rgba(255,255,255,"+hl+")}"
  ];
  var tm2=sf.z.tbl.m==="g"?mix(sf.z.tbl.a,sf.z.tbl.b,.5):sf.z.tbl.a;
  R.push("html[data-app] #app{--card:"+sf.z.kartu.a+";--z-kartu:"+latar(sf.z.kartu)+";--z-tbl:"+latar(sf.z.tbl)+";--z-in:"+latar(sf.z.in)+";--tmid:"+tm2+"}");
@@ -410,8 +413,8 @@ tr.ambil td{color:var(--bad)}
 .win{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
 .wh{background:#1f7a4d;color:#e6e6e6;font:700 14px "Segoe UI",system-ui,sans-serif;padding:5px 12px}
 .wb{padding:6px 16px 12px}
-.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line);white-space:nowrap}
-.rs i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.rs{width:100%;border-collapse:collapse;font-size:clamp(13px,3.9vw,15px)}.rs td{line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line);white-space:nowrap}.rs td:first-child{padding-left:10px}
+.rs i{display:inline-block;box-sizing:border-box;width:11px;height:11px;border-radius:50%;margin-right:10px;vertical-align:-1px;border:1px solid rgba(0,0,0,.4);background-image:radial-gradient(circle at 50% 12%,rgba(0,0,0,.5),rgba(0,0,0,0) 62%),radial-gradient(circle at 50% 92%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.55)}
 .rs td:last-child{width:1%;white-space:nowrap}
 .ac{display:flex;justify-content:space-between;gap:1.6em;font-variant-numeric:tabular-nums}
 /* halaman admin: format accounting Excel (Rp rata kiri, angka rata kanan) dengan jarak minimum antara Rp dan angka supaya kolom ramping; (0,1,0) agar aturan khusus tabel tertentu tetap menang */
@@ -437,7 +440,8 @@ tr.ambil td{color:var(--bad)}
 .wb .t th:nth-child(4),.wb .t td:nth-child(4){padding-left:5px}
 .wb .t th:last-child,.wb .t td:last-child{width:99%}
 .wb .t th,.wb .t td{padding-left:3px;padding-right:3px;font-size:12px}.wb .t th{font-size:10px;letter-spacing:.1px}.wb.wbt{padding-left:8px!important;padding-right:8px!important}
-.wb .t th:first-child,.wb .t td:first-child{padding-left:2px}
+.wb .t th:first-child,.wb .t td:first-child{padding-left:6px}
+.wb:not(.wbt)>table.rs{width:calc(100% + 12px);margin-left:-6px}.wb:not(.wbt)>:is(.t,.rwo){margin-left:-6px;margin-right:-6px}
 .wb .t .ac{justify-content:flex-end;gap:.3em}.wb .t .ac .v,.wb .t .ac .v.ng{padding-right:0}
 /* Transaksi tahun berjalan: format accounting Excel (Rp rata kiri, angka rata kanan) */
 .wb.wbt .t .ac{justify-content:space-between;gap:.6em;min-width:104px}.wb.wbt .t .ac .v{padding-right:.55em}.wb.wbt .t .ac .v.ng{padding-right:0}
