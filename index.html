@@ -1511,6 +1511,11 @@ async function anggotaView(s) {
       }
     });
     const last = M.reduce((t, o, i) => o.ada ? i + 1 : t, 0);
+    // Bulan yang dicek bolong mengikuti kalender, bukan data: bulan berjalan baru dihitung bolong mulai tanggal 21 (batas bayar).
+    // Contoh: tanggal 8 Desember -> yang dicek Jan–Nopember; mulai 21 Desember -> Jan–Desember (bila Desember masih kosong, ikut bolong).
+    const TGL_BOLONG = 21, skrg = new Date(), thnIni = skrg.getFullYear(), thnData = +s.tahun || thnIni;
+    const bulanCek = thnData < thnIni ? 12 : thnData > thnIni ? 0 : skrg.getMonth() + (skrg.getDate() >= TGL_BOLONG ? 1 : 0);
+    const bulanTunda = thnData === thnIni && skrg.getDate() < TGL_BOLONG ? BLN[skrg.getMonth()] : "";   // bulan berjalan yang belum dihitung
     const adaSaldo = s.pokok != null;
     const totNow = adaSaldo ? sk.reduce((t, [k]) => t + Number(s[k]), 0) : 0, pjNow = Number(s.sisa_pinjaman) || 0;
     // Kartu bolong: bulan (Jan sampai bulan transaksi terakhir) yang tidak ada pembayarannya
@@ -1518,15 +1523,15 @@ async function anggotaView(s) {
       $(box).innerHTML = !last ? '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>'
         : kosong ? `<p class="note" style="margin:6px 0">${kosong}</p>`
         : bln.length ? `<p class="bl-s"><b>${bln.length} bulan bolong</b> ${ket}</p><div class="bl-c">${bln.map(i => `<span>${BLN[i]}</span>`).join("")}</div>`
-        : `<p class="bl-s bl-ok" style="margin:6px 0">Tidak ada bulan yang bolong (Jan–${BLN[last - 1].slice(0, 3)}).</p>`;
+        : `<p class="bl-s bl-ok" style="margin:6px 0">${bulanCek ? `Tidak ada bulan yang bolong (Jan–${BLN[bulanCek - 1].slice(0, 3)}).` : "Belum ada bulan yang perlu dicek."}${bulanTunda ? ` Bulan ${bulanTunda} baru dihitung mulai tanggal ${TGL_BOLONG}.` : ""}</p>`;
       $(id).hidden = false;
     };
     const pjAwal = i => pjNow - M.slice(i, last).reduce((t, x) => t + x.dp, 0);   // sisa pinjaman di awal bulan i
-    const bPj = f => adaSaldo ? M.map((o, i) => i).slice(0, last).filter(i => pjAwal(i) > 0 && f(M[i]) <= 0) : [];
+    const bPj = f => adaSaldo ? M.map((o, i) => i).slice(0, bulanCek).filter(i => pjAwal(i) > 0 && f(M[i]) <= 0) : [];
     const noSaldo = adaSaldo ? "" : "Saldo awal tahun ini belum diinput pengurus, sehingga bulan bolong belum bisa dihitung.";
     bolong("#mab", "#mabb", "", bPj(o => o.an), "angsuran, padahal masih ada sisa pinjaman.", noSaldo);
     bolong("#mjb", "#mjbb", "", bPj(o => o.js), "jasa pinjaman, padahal masih ada sisa pinjaman.", noSaldo);
-    bolong("#msb", "#msbb", "", M.map((o, i) => i).slice(0, last).filter(i => M[i].sp <= 0), "tanpa setoran sukarela.", "");
+    bolong("#msb", "#msbb", "", M.map((o, i) => i).slice(0, bulanCek).filter(i => M[i].sp <= 0), "tanpa setoran sukarela.", "");
     let rows = "";
     for (let i = 0; i < last; i++) {
       const o = M[i], later = M.slice(i + 1, last);
