@@ -42,7 +42,25 @@ function bersih(c){
   if(s.x===""||TEKS.hasOwnProperty(s.x))d.x=s.x;
   d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
  o.bt=SH.hasOwnProperty(c.bt)?c.bt:"";
+ jaminKontras(o);
  return o}
+/* Penjaga keterbacaan: warna teks yang kontrasnya terhadap latarnya kurang dari 4,5 digeser (terang/gelap) sampai terbaca, hue dipertahankan. */
+function jamin(fg,bgs,min){
+ function buruk(c){return Math.min.apply(null,bgs.map(function(b){return kontras(c,b)}))}
+ if(buruk(fg)>=min)return fg;
+ var arah=["#000000","#ffffff"].sort(function(a,b){return buruk(b)-buruk(a)}),best=null;
+ for(var i=0;i<2&&!best;i++)for(var t=.05;t<=1.001;t+=.05){var c=mix(fg,arah[i],t);if(buruk(c)>=min){best=c;break}}
+ return best||(buruk("#000000")>=buruk("#ffffff")?"#000000":"#ffffff")}
+function latarZona(z){var r=[z.a];if(z.m==="g")r.push(z.b);return r}
+function jaminKontras(o){
+ var z=o.z,g=o.g;
+ ZONA.forEach(function(n){var d=z[n[0]],bg=latarZona(d);
+  if(n[0]==="kartu"||n[0]==="tbl"||n[0]==="in")bg=bg.concat(bg.map(lembutBg));
+  d.t=jamin(d.t,bg,4.5);if(d.t2)d.t2=jamin(d.t2,latarZona(z.hd),4.5)});
+ var teksBg=[].concat(latarZona(z.umum),latarZona(z.kartu),latarZona(z.tbl)).concat(latarZona(z.kartu).concat(latarZona(z.tbl)).map(lembutBg));
+ ["mut","acc","bad","gold"].forEach(function(k){g[k]=jamin(g[k],teksBg,4.5)});
+ /* teks di atas aksen (tombol / kepala kartu bergaya aksen) */
+ g.on=jamin(g.on,[g.acc],4.5)}
 function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function mix(a,b,t){var x=rgb(a),y=rgb(b);return"#"+x.map(function(v,i){var r=Math.round(v+(y[i]-v)*t);return(r<16?"0":"")+r.toString(16)}).join("")}
@@ -193,6 +211,7 @@ function css(c){
  ":root[data-app]{--bg:"+z.umum.a+";--card:"+kt.a+";--ink:"+kt.t+";--mut:"+g.mut+";--line:"+g.line+";--acc:"+g.acc+";--on:"+g.on+";--bad:"+g.bad+";--gold:"+g.gold+";--hdt:"+z.hd.t2+";--tmid:"+tm+";--tot:"+wt.c+";--tot-ht:"+wt.ht+";color-scheme:"+(gelap?"dark":"light")+";"+v.join(";")+"}",
  "html[data-app]{background:var(--z-umum);background-attachment:fixed;min-height:100%}",
  "html[data-app] body{background:transparent;color:var(--t-umum)}",
+ "html[data-app] .mh .no{color:var(--t-umum)}",
  "html[data-app] #hd{background:var(--z-hd);color:var(--t-hd)}",
  "html[data-app] #hd b,html[data-app] #thb,html[data-app] #huo{color:var(--t-hd)}",
  "html[data-app] nav{background:var(--z-nav)}",
@@ -391,7 +410,7 @@ tr.ambil td{color:var(--bad)}
 .rs td.sm{color:var(--mut);font-size:12px}
 @media (max-width:480px){main{padding-left:12px;padding-right:12px}.wb{padding:6px 12px 10px}}
 .wb .t th,.wb .t td{padding:7px 5px;font-size:13px;white-space:normal}.wb .t td.n,.wb .t th.n{white-space:nowrap}
-.mh{text-align:center;padding:6px 0 8px}.mh .no{color:var(--mut)}.mh .nm{font:700 22px/1.2 Georgia,"Times New Roman",serif;margin:0}
+.mh{text-align:center;padding:6px 0 8px}.mh .no{color:var(--ink);font-weight:600}:root[data-theme] .mh .no{color:var(--text)}.mh .nm{font:700 22px/1.2 Georgia,"Times New Roman",serif;margin:0}
 #mem main{padding-top:0!important}
 .wb .t table{min-width:0}
 .wb .t th,.wb .t td{white-space:nowrap}
