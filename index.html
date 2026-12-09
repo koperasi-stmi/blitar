@@ -1033,7 +1033,7 @@ async function start() {
     await db.auth.signOut(); return show("login");
   }
   RO = RO || String(data.peran || "").toLowerCase() !== "bendahara";   // hanya peran bendahara yang boleh menulis; peran lain = hanya baca
-  $("#hno").textContent = ""; $("#hun").textContent = data.nama + " (" + data.peran + ")"; fitAll();
+  $("#hno").textContent = ""; $("#hun").textContent = data.peran === "lihat" ? "Admin" : data.nama + " (" + data.peran + ")"; fitAll();
   const r = await db.from("anggota").select("id,no_anggota,nama").eq("aktif", true).order("no_anggota");
   ang = r.data || [];
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
