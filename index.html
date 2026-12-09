@@ -346,6 +346,14 @@ label{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 #nav button[hidden]{display:none!important}
+/* warna tab per kelompok: g1 = Saldo/Laporan/Riwayat (ikut warna tab tema), g2 = Input/Satu transaksi/Isian, g3 = Tutup bulan.
+   Tab tidak aktif = warna kelompok versi pucat; tab aktif = warna penuh. Ubah warna cukup di 6 variabel ini. */
+html[data-app] #nav,#nav{--g1a:var(--no-a,#d62fd0);--g1b:var(--no-b,#ff3fa4);--g2a:#1696ba;--g2b:#0e6f93;--g3a:#f08a1c;--g3b:#d2541a}
+#nav button.g1{--ga:var(--g1a);--gb:var(--g1b)}#nav button.g2{--ga:var(--g2a);--gb:var(--g2b)}#nav button.g3{--ga:var(--g3a);--gb:var(--g3b)}
+html[data-app] #nav button[class^="g"],#nav button[class^="g"]{background:color-mix(in srgb,var(--ga) 30%,transparent);color:var(--t-nav,var(--ink));border:1px solid color-mix(in srgb,var(--ga) 45%,transparent);border-bottom:0}
+html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{background:linear-gradient(180deg,var(--ga),var(--gb));color:#fff;font-weight:700;border-color:var(--gb);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* kolom cari HP: saat ketikan masih awalan dari kode rahasia, tampil bulatan seperti password */
+input.rhs{-webkit-text-security:disc;text-security:disc}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
 button.s{background:none;border:1px solid var(--line);color:var(--ink);padding:4px 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
 .t{overflow:auto;max-height:70vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
@@ -788,7 +796,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
-  <nav id="nav"><button data-t="catat" hidden>Satu transaksi</button><button data-t="riwayat">Riwayat</button><button data-t="saldo">Saldo anggota</button><button data-t="bulan" hidden>Tutup bulan</button><button data-t="laporan">Laporan</button><button data-t="isian" hidden>Isian laporan</button><button data-t="bulanan" hidden>Input bulanan</button></nav>
+  <nav id="nav"><button data-t="saldo" class="g1">Saldo anggota</button><button data-t="laporan" class="g1">Laporan</button><button data-t="riwayat" class="g1">Riwayat</button><button data-t="bulanan" class="g2" hidden>Input bulanan</button><button data-t="catat" class="g2" hidden>Satu transaksi</button><button data-t="isian" class="g2" hidden>Isian laporan</button><button data-t="bulan" class="g3" hidden>Tutup bulan</button></nav>
   <main>
     <div id="msg" hidden></div>
 
@@ -822,14 +830,14 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
     </section>
 
     <section id="s-riwayat" hidden><h2>Riwayat transaksi</h2>
-      <div class="bar"><label>Anggota (ketik atau pilih, kosongkan untuk semua)<input id="fa" list="dl" autocomplete="off" placeholder="Semua anggota"></label>
+      <div class="bar"><label>Anggota (ketik atau pilih, kosongkan untuk semua)<input id="fa" list="dl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Semua anggota"></label>
         <label>Sumber<select id="fs"><option value="web">Hanya input web</option><option value="">Semua (termasuk impor)</option></select></label></div>
       <div class="t"><table><thead><tr><th>#</th><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th><th></th></tr></thead><tbody id="rb"></tbody></table></div>
       <p style="color:var(--mut);font-size:13px">Menampilkan 100 terbaru. Transaksi tidak bisa diubah atau dihapus; koreksi dilakukan dengan tombol Batalkan, yang membuat transaksi pembalik.</p>
     </section>
 
     <section id="s-saldo" hidden><h2>Saldo anggota</h2>
-      <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin"></label><label>Tahun<input id="ty" type="number"></label></div>
+      <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></label><label>Tahun<input id="ty" type="number"></label></div>
       <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n pjm">Sisa pinjaman</th><th class="n tot">Total simpanan</th><th class="n">Sukarela</th><th class="n">Khusus</th><th class="n">Wajib</th><th class="n">Pokok</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
     </section>
 
@@ -950,7 +958,11 @@ document.addEventListener("keydown", e => {   // keyboard fisik, saat kursor tid
 });
 document.addEventListener("input", e => {   // HP: ketik di kolom cari (Saldo anggota / Riwayat)
   const el = e.target;
-  if ((el.id !== "q" && el.id !== "fa") || el.value.trim().toLowerCase() !== "input") return;
+  if (el.id !== "q" && el.id !== "fa") return;
+  const kv = el.value.trim().toLowerCase();
+  el.classList.toggle("rhs", kv.length > 0 && "input".startsWith(kv));   // awalan kode: samarkan jadi bulatan
+  if (kv !== "input") return;
+  el.classList.remove("rhs");
   el.value = ""; el.dispatchEvent(new Event("input", {bubbles: true})); el.dispatchEvent(new Event("change", {bubbles: true}));
   el.blur(); inputGanti();
 });
