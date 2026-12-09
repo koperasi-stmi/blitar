@@ -369,13 +369,15 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
  box-shadow:0 1px 0 var(--sh),0 0 0 2px rgba(255,255,255,.9),0 0 16px 2px color-mix(in srgb,var(--ga) 75%,transparent),inset 0 2px 6px rgba(0,0,0,.4)}
 /* ---- Admin: daftar anggota + Sukarela Minus + Peminjam terbesar ---- */
 #adm tbody tr[data-id]{cursor:pointer}#adm tbody tr[data-id]:hover td{background:color-mix(in srgb,var(--acc,#1f7a4d) 14%,transparent)}
-.abar{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
-.acb{position:relative;flex:0 1 250px;min-width:0}
-.acb input{width:100%;box-sizing:border-box;margin:0;padding:6px 34px 6px 10px;font-size:15px;line-height:1.3}
-#anb{position:absolute;top:0;right:0;height:100%;width:32px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
+#admsel{position:sticky;top:var(--hdh,70px);z-index:14;background:var(--bg);box-shadow:0 5px 8px -5px rgba(0,0,0,.4)}
+#admsel main{padding-top:6px!important;padding-bottom:6px!important;padding-left:12px!important;padding-right:12px!important}
+.abar{display:flex;gap:8px;align-items:center;margin:0}
+.acb{position:relative;flex:1 1 auto;min-width:0}
+.acb input{width:100%;box-sizing:border-box;margin:0;padding:6px 24px 6px 9px;font-size:15px;line-height:1.3;text-overflow:clip}
+#anb{position:absolute;top:0;right:0;height:100%;width:24px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
 #anl{position:absolute;left:0;min-width:100%;width:max-content;max-width:calc(100vw - 48px);top:calc(100% + 3px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:40vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 #anl li{padding:4px 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);cursor:pointer}#anl li:last-child{border-bottom:0}#anl li.on,#anl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#anl li.kosong{cursor:default;color:var(--mut)}
-#aty{flex:none;width:84px;margin:0;padding:6px 6px;font-size:15px;line-height:1.3}
+#aty{flex:none;width:62px;margin:0;padding:6px 15px 6px 7px;font-size:15px;line-height:1.3;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 5px) 55%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
 .aord{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.aord button.on{background:var(--acc,#1f7a4d);color:var(--on,#fff);border-color:transparent;font-weight:700}
 #mback{margin:10px 0 2px;text-align:center}
 /* tabel Sukarela Minus & Peminjam terbesar: baris rapat, format accounting (Rp rata kiri, angka rata kanan), kolom angka ramping dan nama boleh turun baris, sehingga tidak perlu digeser ke kanan */
@@ -832,7 +834,6 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
-  <div id="admbar" hidden style="padding:8px 20px 0"><button type="button" class="s" id="admbk">← Daftar anggota</button></div>
   <nav id="nav"><button data-t="saldo" class="g1">Saldo anggota</button><button data-t="laporan" class="g1">Laporan</button><button data-t="riwayat" class="g1">Riwayat</button><button data-t="bulanan" class="g2" hidden>Input bulanan</button><button data-t="catat" class="g2" hidden>Satu transaksi</button><button data-t="isian" class="g2" hidden>Isian laporan</button><button data-t="bulan" class="g3" hidden>Tutup bulan</button></nav>
   <main>
     <div id="msg" hidden></div>
@@ -898,16 +899,16 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   </main>
 </div>
 
+<div id="admsel" hidden><main>
+  <div class="abar">
+    <div class="acb"><input id="aq" type="text" role="combobox" aria-expanded="false" aria-controls="anl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Cari nama, mis. AR"><button type="button" id="anb" aria-label="Buka daftar anggota">▾</button><ul id="anl" role="listbox" hidden></ul></div>
+    <select id="aty" aria-label="Tahun"></select>
+  </div>
+  <p id="aerr" style="color:var(--bad);margin:4px 0 0;font-size:13px"></p>
+</main></div>
+
 <div id="adm" hidden>
   <main>
-    <div class="win"><div class="wh">Pilih anggota</div><div class="wb">
-      <div class="abar">
-        <div class="acb"><input id="aq" type="text" role="combobox" aria-expanded="false" aria-controls="anl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Cari nama, mis. AR"><button type="button" id="anb" aria-label="Buka daftar anggota">▾</button><ul id="anl" role="listbox" hidden></ul></div>
-        <select id="aty" aria-label="Tahun"></select>
-      </div>
-      <p id="aerr" style="color:var(--bad);margin:6px 0 0"></p>
-      <button type="button" class="s" id="admto" style="margin-top:8px">Buka menu pengurus</button>
-    </div></div>
     <div class="win"><div class="wh">Sukarela Minus <span id="askn"></span></div><div class="wb"><div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Saldo sukarela</th></tr></thead><tbody id="ask"></tbody></table></div></div></div>
     <div class="win"><div class="wh">Peminjam terbesar <span id="apjn"></span></div><div class="wb">
       <div class="aord"><button type="button" class="s on" data-o="besar">Terbesar → terkecil</button><button type="button" class="s" data-o="no">Urut No. anggota</button></div>
@@ -947,6 +948,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <script>
 // ====== ISI DUA BARIS INI (Supabase: Project Settings > API) ======
 const SUPABASE_URL = "https://yxiwlbpdwipurdomzycy.supabase.co";
+let AMODE = false;   // true = sesi admin pemantau (daftar anggota + tampilan per anggota)
 const ADMIN_EMAIL = "admin@koperasi.id";   // akun pengurus di Supabase untuk login nama "admin" (password dicek Supabase, TIDAK ditulis di sini)
 const SUPABASE_KEY = "sb_publishable_puwJLIYOYPvrAlUTM6kNdw_mw2lvBVR";   // jangan pernah pakai service_role / secret key
 // ==================================================================
@@ -978,7 +980,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#admsel").hidden = !(AMODE && (w === "adm" || w === "mem")); setAdmTop(); $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   if (RO && INPUT_TAB.includes(t)) t = "saldo";
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
@@ -1053,7 +1055,7 @@ async function start() {
   $("#bm").value = hari().slice(0, 7);
   let am = false; try { am = sessionStorage.getItem("admv") === "1"; } catch (e) {}
   if (am) return admLanding();
-  $("#admbar").hidden = true; show("app"); tab("saldo");
+  AMODE = false; show("app"); tab("saldo");
 }
 
 $("#flogin").onsubmit = async e => {
@@ -1678,8 +1680,21 @@ async function anggotaView(s) {
 }
 
 // ===== Mode admin: pilih anggota -> tampilan anggota persis seperti anggota melihat dirinya =====
-let AR = [], AORD = "besar", ahi = -1;
+let AR = [], AORD = "besar", ahi = -1, ASEL = null, ANAMA = "";   // ASEL = id anggota yang sedang dibuka
+function setAdmTop() { requestAnimationFrame(() => { const h = $("#hd"); if (h && h.offsetHeight) document.documentElement.style.setProperty("--hdh", h.offsetHeight + "px"); }); }
+addEventListener("resize", setAdmTop);
+// nama panjang dikecilkan otomatis supaya tampil utuh di kolom (shrink to fit)
+function fitInput() {
+  const q = $("#aq"); q.style.fontSize = "";
+  if (!q.value || !q.clientWidth) return;
+  const cs = getComputedStyle(q), avail = q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const c = (fitInput.c = fitInput.c || document.createElement("canvas").getContext("2d")); let fs = parseFloat(cs.fontSize);
+  c.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+  const w = c.measureText(q.value).width;
+  if (w > avail) q.style.fontSize = Math.max(8, fs * avail / w * .97).toFixed(2) + "px";
+}
 async function admLanding() {
+  AMODE = true; ASEL = null; ANAMA = ""; $("#aq").value = ""; fitInput();
   const y = $("#aty");
   if (!y.options.length) { const th = new Date().getFullYear(); for (let t = 2025; t <= Math.max(th, 2025); t++) y.add(new Option(t, t)); y.value = Math.max(th, 2025); }
   $("#hno").textContent = "";
@@ -1689,7 +1704,8 @@ async function admMuat() {
   $("#aerr").textContent = "";
   const {data, error} = await db.from("v_saldo_anggota").select("*").eq("tahun", +$("#aty").value).order("no_anggota");
   if (error) { AR = []; admGambar(); return $("#aerr").textContent = "Gagal memuat data anggota: " + error.message; }
-  AR = data || []; admGambar(); admList(false);
+  AR = data || []; admGambar(); admTutup();
+  if (ASEL) { if (AR.some(a => String(a.anggota_id) === String(ASEL))) admBuka(ASEL, true); else { ASEL = null; ANAMA = ""; $("#aq").value = ""; fitInput(); show("adm"); } }
 }
 function admGambar() {
   const n = v => Number(v) || 0;
@@ -1724,10 +1740,11 @@ function fitList() {   // tinggi daftar = sisa layar yang terlihat (keyboard HP 
   ul.style.maxHeight = Math.max(110, Math.min(vh - top - 8, vh * 0.6)) + "px";
 }
 const admTutup = () => { $("#anl").hidden = true; ahi = -1; $("#aq").setAttribute("aria-expanded", "false"); };
-function admBuka(id) {
+function admBuka(id, tetap) {
   const x = AR.find(a => String(a.anggota_id) === String(id)); if (!x) return;
-  admTutup(); $("#aq").value = "";
-  window.scrollTo(0, 0);
+  admTutup(); ASEL = x.anggota_id; ANAMA = String(x.nama);
+  const q = $("#aq"); q.value = ANAMA; fitInput(); q.blur();   // nama terpilih tetap tampil utuh di kolom cari
+  if (!tetap) window.scrollTo(0, 0);
   anggotaView({...x, _adm: true});
 }
 // Transaksi tahun itu untuk satu anggota (admin boleh membaca semua; anggota biasa memakai rpc transaksi_saya)
@@ -1739,9 +1756,11 @@ async function admTrx(s) {
 }
 {
   const q = $("#aq"), ul = $("#anl");
-  const buka = () => admList(!q.value.trim());   // kosong = semua anggota; ada ketikan = hasil saringan
-  q.addEventListener("focus", buka);
-  q.addEventListener("input", buka);
+  // kosong atau masih berisi nama terpilih = tampilkan semua anggota; ada ketikan baru = hasil saringan
+  const buka = () => admList(!q.value.trim() || q.value === ANAMA);
+  q.addEventListener("focus", () => { if (ASEL && q.value === ANAMA) { q.style.fontSize = ""; q.select(); } buka(); });
+  q.addEventListener("input", () => { q.style.fontSize = ""; if (q.value === ANAMA) fitInput(); buka(); });
+  q.addEventListener("blur", () => setTimeout(() => { if (ASEL && q.value !== ANAMA && $("#anl").hidden) { q.value = ANAMA; } fitInput(); }, 150));
   q.addEventListener("click", () => { if (ul.hidden) buka(); });
   $("#anb").onclick = () => ul.hidden ? admList(true) : admTutup();
   ul.addEventListener("mousedown", e => e.preventDefault());
@@ -1761,9 +1780,7 @@ async function admTrx(s) {
   $("#aty").onchange = admMuat;
   $("#ask").onclick = $("#apj").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) admBuka(tr.dataset.id); };
   document.querySelector(".aord").onclick = e => { const o = e.target.dataset.o; if (o) { AORD = o; admGambar(); } };
-  $("#mbk").onclick = () => { show("adm"); window.scrollTo(0, 0); };
-  $("#admto").onclick = () => { $("#admbar").hidden = false; show("app"); tab("saldo"); };
-  $("#admbk").onclick = () => { admLanding(); };
+  $("#mbk").onclick = () => { ASEL = null; ANAMA = ""; q.value = ""; fitInput(); show("adm"); window.scrollTo(0, 0); };
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
 
