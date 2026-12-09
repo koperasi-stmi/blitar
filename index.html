@@ -1042,6 +1042,9 @@ document.addEventListener("input", e => {   // HP: ketik di kolom cari (Saldo an
 const bln = p => new Date(p + "T00:00").toLocaleDateString("id-ID", {month: "long", year: "numeric"});
 const findAng = v => { const k = v.split(" - ")[0].trim(); return ang.find(a => String(a.no_anggota) === k); };
 
+// Penanda mode admin + anggota yang terakhir dibuka disimpan di localStorage (sessionStorage hilang saat tab dibuang HP setelah idle)
+const admSimpan = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const admBaca = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 async function start() {
   const {data: {session}} = await db.auth.getSession();
   if (!session) { await muatDaftar(); return show("login"); }
@@ -1064,7 +1067,7 @@ async function start() {
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#ty").value = new Date().getFullYear();
   $("#bm").value = hari().slice(0, 7);
-  let am = false; try { am = sessionStorage.getItem("admv") === "1"; } catch (e) {}
+  const am = admBaca("admv") === "1" || String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   if (am) return admLanding();
   AMODE = false; show("app"); tab("saldo");
 }
@@ -1076,7 +1079,7 @@ $("#flogin").onsubmit = async e => {
   const who = resolveId(f.email.value);
   if (!who) return $("#lerr").textContent = "Pilih nama dari daftar, atau ketik nomor anggota.";
   if (!f.password.value) return $("#lerr").textContent = who.no ? "Isi PIN." : "Isi password.";
-  try { who.admin ? sessionStorage.setItem("admv", "1") : sessionStorage.removeItem("admv"); } catch (e) {}
+  admSimpan("admv", who.admin ? "1" : null); admSimpan("admsel", null);
   const {error} = await db.auth.signInWithPassword(who.no
     ? {email: "a" + who.no.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
     : {email: who.email, password: f.password.value});
@@ -1572,7 +1575,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   o.onclick = e => { e.stopPropagation(); const v = l.hidden; sh(v); clearTimeout(tm); if (v) tm = setTimeout(() => sh(false), 5000); };
   l.onclick = async () => {
     // scope "local": hapus sesi di perangkat ini tanpa menunggu server (kalau panggilan ke server gagal, sesi lama tidak ikut terhapus)
-    try { sessionStorage.removeItem("admv"); } catch (e) {}
+    admSimpan("admv", null); admSimpan("admsel", null);
     try { await db.auth.signOut({scope: "local"}); } catch (e) {}
     try { Object.keys(localStorage).filter(k => k.startsWith("sb-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
@@ -1705,7 +1708,7 @@ function fitInput() {
   if (w > avail) q.style.fontSize = Math.max(8, fs * avail / w * .97).toFixed(2) + "px";
 }
 async function admLanding() {
-  AMODE = true; ASEL = null; ANAMA = ""; $("#aq").value = ""; fitInput();
+  AMODE = true; ASEL = admBaca("admsel") || null; ANAMA = ""; $("#aq").value = ""; fitInput();
   const y = $("#aty");
   if (!y.options.length) { const th = new Date().getFullYear(); for (let t = 2025; t <= Math.max(th, 2025); t++) y.add(new Option(t, t)); y.value = Math.max(th, 2025); }
   $("#hno").textContent = "";
@@ -1716,7 +1719,7 @@ async function admMuat() {
   const {data, error} = await db.from("v_saldo_anggota").select("*").eq("tahun", +$("#aty").value).order("no_anggota");
   if (error) { AR = []; admGambar(); return $("#aerr").textContent = "Gagal memuat data anggota: " + error.message; }
   AR = data || []; admGambar(); admTutup();
-  if (ASEL) { if (AR.some(a => String(a.anggota_id) === String(ASEL))) admBuka(ASEL, true); else { ASEL = null; ANAMA = ""; $("#aq").value = ""; fitInput(); show("adm"); } }
+  if (ASEL) { if (AR.some(a => String(a.anggota_id) === String(ASEL))) admBuka(ASEL, true); else { ASEL = null; ANAMA = ""; admSimpan("admsel", null); $("#aq").value = ""; fitInput(); show("adm"); } }
 }
 function admGambar() {
   const n = v => Number(v) || 0;
@@ -1753,7 +1756,7 @@ function fitList() {   // tinggi daftar = sisa layar yang terlihat (keyboard HP 
 const admTutup = () => { $("#anl").hidden = true; ahi = -1; $("#aq").setAttribute("aria-expanded", "false"); };
 function admBuka(id, tetap) {
   const x = AR.find(a => String(a.anggota_id) === String(id)); if (!x) return;
-  admTutup(); ASEL = x.anggota_id; ANAMA = String(x.nama);
+  admTutup(); ASEL = x.anggota_id; ANAMA = String(x.nama); admSimpan("admsel", String(ASEL));
   const q = $("#aq"); q.value = ANAMA; fitInput(); q.blur();   // nama terpilih tetap tampil utuh di kolom cari
   if (!tetap) window.scrollTo(0, 0);
   anggotaView({...x, _adm: true});
@@ -1791,7 +1794,7 @@ async function admTrx(s) {
   $("#aty").onchange = admMuat;
   $("#ask").onclick = $("#apj").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) admBuka(tr.dataset.id); };
   document.querySelector(".aord").onclick = e => { const o = e.target.dataset.o; if (o) { AORD = o; admGambar(); } };
-  $("#mbk").onclick = () => { ASEL = null; ANAMA = ""; q.value = ""; fitInput(); show("adm"); window.scrollTo(0, 0); };
+  $("#mbk").onclick = () => { ASEL = null; ANAMA = ""; admSimpan("admsel", null); q.value = ""; fitInput(); show("adm"); window.scrollTo(0, 0); };
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
 
