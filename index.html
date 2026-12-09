@@ -346,12 +346,27 @@ label{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 #nav button[hidden]{display:none!important}
-/* warna tab per kelompok: g1 = Saldo/Laporan/Riwayat (ikut warna tab tema), g2 = Input/Satu transaksi/Isian, g3 = Tutup bulan.
-   Tab tidak aktif = warna kelompok versi pucat; tab aktif = warna penuh. Ubah warna cukup di 6 variabel ini. */
-html[data-app] #nav,#nav{--g1a:var(--no-a,#d62fd0);--g1b:var(--no-b,#ff3fa4);--g2a:#1696ba;--g2b:#0e6f93;--g3a:#f08a1c;--g3b:#d2541a}
-#nav button.g1{--ga:var(--g1a);--gb:var(--g1b)}#nav button.g2{--ga:var(--g2a);--gb:var(--g2b)}#nav button.g3{--ga:var(--g3a);--gb:var(--g3b)}
-html[data-app] #nav button[class^="g"],#nav button[class^="g"]{background:color-mix(in srgb,var(--ga) 30%,transparent);color:var(--t-nav,var(--ink));border:1px solid color-mix(in srgb,var(--ga) 45%,transparent);border-bottom:0}
-html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{background:linear-gradient(180deg,var(--ga),var(--gb));color:#fff;font-weight:700;border-color:var(--gb);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* tab menu 3D seperti tombol MASUK di login: gradasi 3 tahap, kilap di bagian atas, tebal bawah (extrusi), bayangan jatuh, cahaya tipis.
+   Warna per kelompok: g1 = Saldo/Laporan/Riwayat (ikut warna tab tema), g2 = Input bulanan/Satu transaksi/Isian laporan, g3 = Tutup bulan.
+   Tab tidak aktif = menonjol (timbul); tab aktif = tertekan ke bawah + cincin putih + menyala. Ubah warna cukup di variabel --g1a ... --g3b. */
+#nav{gap:8px;padding-bottom:10px}
+html[data-app] #nav,#nav{--g1a:var(--no-a,#d62fd0);--g1b:var(--no-b,#ff3fa4);--g1t:var(--no-t,#fff);--g1s:var(--no-s,rgba(0,0,0,.5));--g2a:#1ab0d6;--g2b:#0b6a8f;--g2t:#fff;--g2s:rgba(0,0,0,.5);--g3a:#f58a2a;--g3b:#c9400f;--g3t:#fff;--g3s:rgba(0,0,0,.5)}
+#nav button.g1{--ga:var(--g1a);--gb:var(--g1b);--gt:var(--g1t);--gs:var(--g1s)}
+#nav button.g2{--ga:var(--g2a);--gb:var(--g2b);--gt:var(--g2t);--gs:var(--g2s)}
+#nav button.g3{--ga:var(--g3a);--gb:var(--g3b);--gt:var(--g3t);--gs:var(--g3s)}
+html[data-app] #nav button[class^="g"],#nav button[class^="g"]{
+ --sh:color-mix(in srgb,var(--gb) 55%,#000);
+ position:relative;flex:none;border-radius:11px;padding:9px 18px 10px;cursor:pointer;
+ border:1px solid color-mix(in srgb,var(--ga) 55%,#fff);
+ background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.06)) 6px 2px/calc(100% - 12px) 44% no-repeat,
+            linear-gradient(180deg,color-mix(in srgb,var(--ga) 78%,#fff) 0%,var(--ga) 48%,var(--gb) 100%);
+ color:var(--gt);font-weight:700;letter-spacing:.02em;text-shadow:0 1px 1px var(--gs);
+ box-shadow:0 4px 0 var(--sh),0 6px 9px rgba(0,0,0,.4),0 0 12px color-mix(in srgb,var(--ga) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.28);
+ transition:transform .08s,box-shadow .08s,filter .15s}
+#nav button[class^="g"]:hover{filter:brightness(1.1)}
+html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
+ transform:translateY(3px);filter:brightness(1.07);border-color:#fff;color:var(--gt);
+ box-shadow:0 1px 0 var(--sh),0 0 0 2px rgba(255,255,255,.9),0 0 16px 2px color-mix(in srgb,var(--ga) 75%,transparent),inset 0 2px 6px rgba(0,0,0,.4)}
 /* kolom cari HP: saat ketikan masih awalan dari kode rahasia, tampil bulatan seperti password */
 input.rhs{-webkit-text-security:disc;text-security:disc}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
