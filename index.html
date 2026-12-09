@@ -367,6 +367,17 @@ html[data-app] #nav button[class^="g"],#nav button[class^="g"]{
 html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
  transform:translateY(3px);filter:brightness(1.07);border-color:#fff;color:var(--gt);
  box-shadow:0 1px 0 var(--sh),0 0 0 2px rgba(255,255,255,.9),0 0 16px 2px color-mix(in srgb,var(--ga) 75%,transparent),inset 0 2px 6px rgba(0,0,0,.4)}
+/* ---- Admin: daftar anggota + Sukarela Minus + Peminjam terbesar ---- */
+#adm tbody tr[data-id]{cursor:pointer}#adm tbody tr[data-id]:hover td{background:color-mix(in srgb,var(--acc,#1f7a4d) 14%,transparent)}
+.abar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:8px 0 4px}
+.acb{position:relative;flex:1 1 220px;min-width:0}
+.acb input{width:100%;box-sizing:border-box;margin:0;padding:10px 40px 10px 12px;font-size:16px}
+#anb{position:absolute;top:0;right:0;height:100%;width:38px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
+#anl{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:45vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#anl li{padding:9px 12px;cursor:pointer}#anl li.on,#anl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#anl li.kosong{cursor:default;color:var(--mut)}
+.aty{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}.aty input{width:86px;margin:0;padding:10px 8px;font-size:16px}
+.aord{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.aord button.on{background:var(--acc,#1f7a4d);color:var(--on,#fff);border-color:transparent;font-weight:700}
+#mback{margin:10px 0 2px}
 /* kolom cari HP: saat ketikan masih awalan dari kode rahasia, tampil bulatan seperti password */
 input.rhs{-webkit-text-security:disc;text-security:disc}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
@@ -811,6 +822,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
+  <div id="admbar" hidden style="padding:8px 20px 0"><button type="button" class="s" id="admbk">← Daftar anggota</button></div>
   <nav id="nav"><button data-t="saldo" class="g1">Saldo anggota</button><button data-t="laporan" class="g1">Laporan</button><button data-t="riwayat" class="g1">Riwayat</button><button data-t="bulanan" class="g2" hidden>Input bulanan</button><button data-t="catat" class="g2" hidden>Satu transaksi</button><button data-t="isian" class="g2" hidden>Isian laporan</button><button data-t="bulan" class="g3" hidden>Tutup bulan</button></nav>
   <main>
     <div id="msg" hidden></div>
@@ -876,8 +888,27 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   </main>
 </div>
 
+<div id="adm" hidden>
+  <main>
+    <div class="win"><div class="wh">Pilih anggota</div><div class="wb">
+      <div class="abar">
+        <div class="acb"><input id="aq" type="text" role="combobox" aria-expanded="false" aria-controls="anl" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Ketik nama, mis. AR"><button type="button" id="anb" aria-label="Buka daftar anggota">▾</button><ul id="anl" role="listbox" hidden></ul></div>
+        <label class="aty">Tahun<input id="aty" type="number" min="2000" max="2100"></label>
+      </div>
+      <p id="aerr" style="color:var(--bad);margin:6px 0 0"></p>
+      <p class="note" style="margin:8px 0 0;font-size:13px;color:var(--mut)">Pilih nama untuk melihat tampilan anggota itu persis seperti yang ia lihat sendiri. <button type="button" class="s" id="admto">Buka menu pengurus</button></p>
+    </div></div>
+    <div class="win"><div class="wh">Sukarela Minus <span id="askn"></span></div><div class="wb"><div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Saldo sukarela</th></tr></thead><tbody id="ask"></tbody></table></div></div></div>
+    <div class="win"><div class="wh">Peminjam terbesar <span id="apjn"></span></div><div class="wb">
+      <div class="aord"><button type="button" class="s on" data-o="besar">Terbesar → terkecil</button><button type="button" class="s" data-o="no">Urut No. anggota</button></div>
+      <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Sisa pinjaman</th></tr></thead><tbody id="apj"></tbody><tfoot id="apjf"></tfoot></table></div>
+    </div></div>
+  </main>
+</div>
+
 <div id="mem" hidden>
   <main>
+    <div id="mback" hidden><button type="button" class="s" id="mbk">← Daftar anggota</button></div>
     <div class="mh"><div class="nm" id="mnm" data-fit="20" data-min="10"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
     <div class="win" id="mpj" hidden><div class="wh">Pinjaman</div><div class="wb" id="mpjb"></div></div>
@@ -906,6 +937,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <script>
 // ====== ISI DUA BARIS INI (Supabase: Project Settings > API) ======
 const SUPABASE_URL = "https://yxiwlbpdwipurdomzycy.supabase.co";
+const ADMIN_EMAIL = "admin@koperasi-stmi.invalid";   // akun pengurus di Supabase untuk login nama "admin" (password dicek Supabase, TIDAK ditulis di sini)
 const SUPABASE_KEY = "sb_publishable_puwJLIYOYPvrAlUTM6kNdw_mw2lvBVR";   // jangan pernah pakai service_role / secret key
 // ==================================================================
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -936,7 +968,7 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -1004,7 +1036,9 @@ async function start() {
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#ty").value = new Date().getFullYear();
   $("#bm").value = hari().slice(0, 7);
-  show("app"); tab("saldo");
+  let am = false; try { am = sessionStorage.getItem("admv") === "1"; } catch (e) {}
+  if (am) return admLanding();
+  $("#admbar").hidden = true; show("app"); tab("saldo");
 }
 
 $("#flogin").onsubmit = async e => {
@@ -1014,6 +1048,7 @@ $("#flogin").onsubmit = async e => {
   const who = resolveId(f.email.value);
   if (!who) return $("#lerr").textContent = "Pilih nama dari daftar, atau ketik nomor anggota.";
   if (!f.password.value) return $("#lerr").textContent = who.no ? "Isi PIN." : "Isi password.";
+  try { who.admin ? sessionStorage.setItem("admv", "1") : sessionStorage.removeItem("admv"); } catch (e) {}
   const {error} = await db.auth.signInWithPassword(who.no
     ? {email: "a" + who.no.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
     : {email: who.email, password: f.password.value});
@@ -1029,6 +1064,7 @@ async function muatDaftar() {
 }
 function resolveId(v) {
   v = v.trim().replace(/\s+/g, " "); if (!v) return null;
+  if (v.toLowerCase() === "admin") return {email: ADMIN_EMAIL, admin: true};
   if (v.includes("@")) return {email: v};
   const m = v.match(/^(\d+)\s*(?:[–-].*)?$/); if (m) return {no: m[1]};
   const r = ROS.find(r => nlbl(r).toLowerCase() === v.toLowerCase() || r.nama.toLowerCase() === v.toLowerCase());
@@ -1088,7 +1124,7 @@ function pinSync() {
   });
 }
 function pinMode() {
-  const adm = $("#lid").value.includes("@"), p = $("#pin");
+  const adm = $("#lid").value.includes("@") || $("#lid").value.trim().toLowerCase() === "admin", p = $("#pin");
   $("#pnw").classList.toggle("adm", adm);
   $("#pl").textContent = adm ? "PASSWORD" : "PIN";
   $("#spt").textContent = adm ? "Tampilkan password" : "Tampilkan PIN";
@@ -1508,6 +1544,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   o.onclick = e => { e.stopPropagation(); const v = l.hidden; sh(v); clearTimeout(tm); if (v) tm = setTimeout(() => sh(false), 5000); };
   l.onclick = async () => {
     // scope "local": hapus sesi di perangkat ini tanpa menunggu server (kalau panggilan ke server gagal, sesi lama tidak ikut terhapus)
+    try { sessionStorage.removeItem("admv"); } catch (e) {}
     try { await db.auth.signOut({scope: "local"}); } catch (e) {}
     try { Object.keys(localStorage).filter(k => k.startsWith("sb-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
@@ -1534,6 +1571,7 @@ function rekSukarela(M, last, skNow, BLN) {
 // Tampilan anggota: hanya data milik sendiri dan tahun berjalan (dibatasi di database lewat saldo_saya & transaksi_saya)
 let SAHAM = null;
 async function anggotaView(s) {
+  $("#mback").hidden = !s._adm; $("#merr").textContent = "";
   $("#hno").textContent = s.no_anggota; $("#hun").textContent = s.nama;
   $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
   $("#mtahun2").textContent = s.tahun;
@@ -1552,7 +1590,7 @@ async function anggotaView(s) {
         : `<tr><td>Saham (untuk SHU)</td><td><span class="shr"><span class="ac"><span></span><span class="v">${Number(s.saham).toLocaleString("id-ID", {maximumFractionDigits: 0})}</span></span><button type="button" class="dtb" id="dtb">Detail</button></span></td></tr>`);
   SAHAM = s;
   show("mem");
-  const {data, error} = await db.rpc("transaksi_saya");
+  const {data, error} = s._adm ? await admTrx(s) : await db.rpc("transaksi_saya");
   if (error) return $("#merr").textContent = "Gagal memuat transaksi: " + error.message;
   const tgl = d => new Date(d + "T00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"});
   $("#mt").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${tgl(t.tanggal)}</td><td>${t.pembalik ? "Pembatalan: " : ""}${JENIS[t.jenis] || esc(t.jenis)}</td><td class="n"><span class="v ${Number(t.jumlah) < 0 ? "ng" : ""}">${Number(t.jumlah) === 0 ? "-" : Number(t.jumlah) < 0 ? "(" + rp(-t.jumlah) + ")" : rp(t.jumlah)}</span></td><td>${esc(t.no_bukti || "")}</td></tr>`).join("") : '<tr><td colspan="4">Belum ada transaksi tahun ini.</td></tr>';
@@ -1621,6 +1659,86 @@ async function anggotaView(s) {
     $("#msk").hidden = !adaSaldo || !last;
     if (adaSaldo && last) $("#mskb").innerHTML = rekSukarela(M, last, Number(s.sukarela) || 0, BLN);
   }
+}
+
+// ===== Mode admin: pilih anggota -> tampilan anggota persis seperti anggota melihat dirinya =====
+let AR = [], AORD = "besar", ahi = -1;
+async function admLanding() {
+  const y = $("#aty"); if (!y.value) y.value = new Date().getFullYear();
+  $("#hno").textContent = "";
+  show("adm"); await admMuat();
+}
+async function admMuat() {
+  $("#aerr").textContent = "";
+  const {data, error} = await db.from("v_saldo_anggota").select("*").eq("tahun", +$("#aty").value).order("no_anggota");
+  if (error) { AR = []; admGambar(); return $("#aerr").textContent = "Gagal memuat data anggota: " + error.message; }
+  AR = data || []; admGambar(); admList(false);
+}
+function admGambar() {
+  const n = v => Number(v) || 0;
+  const mn = AR.filter(x => n(x.sukarela) < 0).sort((a, b) => n(a.sukarela) - n(b.sukarela) || n(a.no_anggota) - n(b.no_anggota));
+  $("#askn").textContent = "(" + mn.length + " anggota)";
+  $("#ask").innerHTML = mn.length ? mn.map(x => `<tr data-id="${esc(x.anggota_id)}"><td>${esc(x.no_anggota)}</td><td>${esc(x.nama)}</td>${num(x.sukarela)}</tr>`).join("")
+    : '<tr><td colspan="3">Tidak ada saldo sukarela yang minus.</td></tr>';
+  const pj = AR.filter(x => n(x.sisa_pinjaman) > 0).sort(AORD === "no" ? (a, b) => n(a.no_anggota) - n(b.no_anggota)
+    : (a, b) => n(b.sisa_pinjaman) - n(a.sisa_pinjaman) || n(a.no_anggota) - n(b.no_anggota));
+  $("#apjn").textContent = "(" + pj.length + " anggota)";
+  $("#apj").innerHTML = pj.length ? pj.map(x => `<tr data-id="${esc(x.anggota_id)}"><td>${esc(x.no_anggota)}</td><td>${esc(x.nama)}</td>${num(x.sisa_pinjaman)}</tr>`).join("")
+    : '<tr><td colspan="3">Tidak ada anggota yang punya pinjaman.</td></tr>';
+  $("#apjf").innerHTML = pj.length ? `<tr><td></td><td>Total</td>${num(pj.reduce((t, x) => t + n(x.sisa_pinjaman), 0))}</tr>` : "";
+  document.querySelectorAll(".aord button").forEach(b => b.classList.toggle("on", b.dataset.o === AORD));
+}
+// Pencarian nama: diawali ketikan > salah satu kata diawali ketikan > mengandung ketikan (mis. "ar" -> Arwani dst)
+function admCari(t) {
+  t = t.trim().toLowerCase(); if (!t) return AR;
+  if (/^\d+$/.test(t)) return AR.filter(x => String(x.no_anggota).startsWith(t));
+  const sk = x => { const nm = String(x.nama).toLowerCase(); return nm.startsWith(t) ? 0 : nm.split(/[\s.,]+/).some(k => k.startsWith(t)) ? 1 : nm.includes(t) ? 2 : -1; };
+  return AR.map(x => ({x, k: sk(x)})).filter(o => o.k >= 0).sort((a, b) => a.k - b.k || String(a.x.nama).localeCompare(String(b.x.nama), "id")).map(o => o.x);
+}
+function admList(all) {
+  const ul = $("#anl"), f = all ? AR : admCari($("#aq").value); ahi = -1;
+  if (!all && !$("#aq").value.trim()) { ul.hidden = true; return $("#aq").setAttribute("aria-expanded", "false"); }
+  ul.innerHTML = f.length ? f.map(x => `<li role="option" data-id="${esc(x.anggota_id)}">${esc(x.no_anggota)} – ${esc(x.nama)}</li>`).join("") : '<li class="kosong">Tidak ada nama yang cocok</li>';
+  ul.hidden = false; ul.scrollTop = 0; $("#aq").setAttribute("aria-expanded", "true");
+}
+const admTutup = () => { $("#anl").hidden = true; ahi = -1; $("#aq").setAttribute("aria-expanded", "false"); };
+function admBuka(id) {
+  const x = AR.find(a => String(a.anggota_id) === String(id)); if (!x) return;
+  admTutup(); $("#aq").value = "";
+  window.scrollTo(0, 0);
+  anggotaView({...x, _adm: true});
+}
+// Transaksi tahun itu untuk satu anggota (admin boleh membaca semua; anggota biasa memakai rpc transaksi_saya)
+async function admTrx(s) {
+  const r = await db.from("transaksi").select("tanggal,jenis,jumlah,no_bukti,membatalkan_id")
+    .eq("anggota_id", s.anggota_id).gte("tanggal", s.tahun + "-01-01").lte("tanggal", s.tahun + "-12-31")
+    .order("tanggal", {ascending: false}).order("id", {ascending: false});
+  return r.error ? r : {data: (r.data || []).map(t => ({...t, pembalik: !!t.membatalkan_id})), error: null};
+}
+{
+  const q = $("#aq"), ul = $("#anl");
+  q.addEventListener("input", () => admList(false));
+  q.addEventListener("focus", () => { if (q.value.trim()) admList(false); });
+  $("#anb").onclick = () => ul.hidden ? admList(true) : admTutup();
+  ul.addEventListener("mousedown", e => e.preventDefault());
+  ul.onclick = e => { const li = e.target.closest("li[data-id]"); if (li) admBuka(li.dataset.id); };
+  q.addEventListener("keydown", e => {
+    const it = [...ul.querySelectorAll("li[data-id]")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (ul.hidden) admList(true);
+      const li = [...ul.querySelectorAll("li[data-id]")]; if (!li.length) return;
+      ahi = (ahi + (e.key === "ArrowDown" ? 1 : -1) + li.length) % li.length;
+      li.forEach((o, i) => o.classList.toggle("on", i === ahi)); li[ahi].scrollIntoView({block: "nearest"});
+    } else if (e.key === "Enter") { e.preventDefault(); const t = it[ahi >= 0 ? ahi : 0]; if (t) admBuka(t.dataset.id); }
+    else if (e.key === "Escape") admTutup();
+  });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".acb")) admTutup(); });
+  $("#aty").onchange = admMuat;
+  $("#ask").onclick = $("#apj").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) admBuka(tr.dataset.id); };
+  document.querySelector(".aord").onclick = e => { const o = e.target.dataset.o; if (o) { AORD = o; admGambar(); } };
+  $("#mbk").onclick = () => { show("adm"); window.scrollTo(0, 0); };
+  $("#admto").onclick = () => { $("#admbar").hidden = false; show("app"); tab("saldo"); };
+  $("#admbk").onclick = () => { admLanding(); };
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
 
