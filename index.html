@@ -378,6 +378,16 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #aty{flex:none;width:92px;margin:0;padding:10px 8px;font-size:16px}
 .aord{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.aord button.on{background:var(--acc,#1f7a4d);color:var(--on,#fff);border-color:transparent;font-weight:700}
 #mback{margin:10px 0 2px}
+/* tabel Sukarela Minus & Peminjam terbesar: baris rapat, format accounting (Rp rata kiri, angka rata kanan), kolom angka ramping dan nama boleh turun baris, sehingga tidak perlu digeser ke kanan */
+#adm .t{max-height:none}
+#adm .t th,#adm .t td{padding:2px 5px;font-size:12.5px;line-height:1.25}
+#adm .t th{padding:5px 4px;font-size:10.5px}
+#adm .t td:nth-child(1){white-space:nowrap;color:var(--mut)}
+#adm .t td:nth-child(2){white-space:normal}
+#adm .t th:last-child,#adm .t td:last-child{width:1%;white-space:nowrap}
+#adm .t td.n .ac{display:flex;justify-content:space-between;gap:.35em;width:100%;min-width:0}
+#adm .t td.n .ac .v{padding-right:.55em}#adm .t td.n .ac .v.ng{padding-right:0}
+#adm tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 /* kolom cari HP: saat ketikan masih awalan dari kode rahasia, tampil bulatan seperti password */
 input.rhs{-webkit-text-security:disc;text-security:disc}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
@@ -481,7 +491,7 @@ tr.ambil td{color:var(--bad)}
 :where(#app) .ac{justify-content:space-between;gap:.25em}
 :where(#app) th,:where(#app) td{padding-left:6px;padding-right:6px}
 /* tabel admin berisi nama: baris selang-seling supaya garis horizontalnya mudah diikuti (warna dari --ink, jadi cocok di tema terang maupun gelap) */
-#app .t tbody:not(#mb) tr:nth-child(even),#app #mb tr.zb{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#app .t tbody:not(#mb) tr:nth-child(even),#adm .t tbody tr:nth-child(even),#app #mb tr.zb{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .ac .v{padding-right:.55em}.ac .v.ng{padding-right:0;color:var(--bad)}
 .rs .ac .v.ng{padding-right:.55em}   /* angka negatif di Rincian Simpanan rata kanan dengan angka di atasnya */
 .rs tr.tt td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
