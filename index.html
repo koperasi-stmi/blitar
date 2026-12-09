@@ -381,12 +381,13 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #anl li{padding:4px 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);cursor:pointer}#anl li:last-child{border-bottom:0}#anl li.on,#anl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#anl li.kosong{cursor:default;color:var(--mut)}
 #aty{flex:none;width:62px;margin:0;padding:6px 15px 6px 7px;font-size:15px;line-height:1.3;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 5px) 55%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
 .aord{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.aord button.on{background:var(--acc,#1f7a4d);color:var(--on,#fff);border-color:transparent;font-weight:700}
-#mback{margin:10px 0 2px;text-align:center}
-#mbk{display:inline-flex;align-items:center;gap:8px;padding:8px 20px 8px 14px;border-radius:999px;font:inherit;font-size:16px;font-weight:800;letter-spacing:.3px;cursor:pointer;color:var(--on,#fff);border:1px solid color-mix(in srgb,var(--acc) 55%,#000);border-bottom-width:4px;border-bottom-color:color-mix(in srgb,var(--acc) 50%,#000);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff) 0%,var(--acc) 48%,color-mix(in srgb,var(--acc) 82%,#000) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.25),0 5px 8px rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,border-bottom-width .08s}
-#mbk svg{flex:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
-#mbk:hover{filter:brightness(1.08)}
-#mbk:active{transform:translateY(3px);border-bottom-width:1px;box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3)}
-#mbk:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#mback{margin:10px 0 2px;display:flex;align-items:center;justify-content:space-between;gap:8px}#mback[hidden]{display:none}
+#mbk,.mnv{display:inline-flex;align-items:center;gap:8px;padding:8px 20px 8px 14px;border-radius:999px;font:inherit;font-size:16px;font-weight:800;letter-spacing:.3px;cursor:pointer;color:var(--on,#fff);border:1px solid color-mix(in srgb,var(--acc) 55%,#000);border-bottom-width:4px;border-bottom-color:color-mix(in srgb,var(--acc) 50%,#000);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff) 0%,var(--acc) 48%,color-mix(in srgb,var(--acc) 82%,#000) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.25),0 5px 8px rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,border-bottom-width .08s}
+#mbk svg,.mnv svg{flex:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
+#mbk:hover,.mnv:hover:not(:disabled){filter:brightness(1.08)}
+#mbk:active,.mnv:active:not(:disabled){transform:translateY(3px);border-bottom-width:1px;box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3)}
+.mnv{padding:8px 14px;justify-content:center}.mnv:disabled{opacity:.35;cursor:default;filter:grayscale(.4)}
+#mbk:focus-visible,.mnv:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 /* tabel Sukarela Minus & Peminjam terbesar: baris rapat, format accounting (Rp rata kiri, angka rata kanan), kolom angka ramping dan nama boleh turun baris, sehingga tidak perlu digeser ke kanan */
 #adm .t{max-height:none}
 #adm .t th,#adm .t td{padding:2px 5px;font-size:12.5px;line-height:1.25}
@@ -937,7 +938,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 
 <div id="mem" hidden>
   <main>
-    <div id="mback" hidden><button type="button" id="mbk" aria-label="Kembali ke daftar anggota"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.2 4.2 2.6 12l7.6 7.8v-4.6H21v-6.4H10.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linejoin="round"/></svg><span>Kembali</span></button></div>
+    <div id="mback" hidden><button type="button" class="mnv" id="mpv" aria-label="Anggota sebelumnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(0 12 12)"><path d="M10.2 4.2 2.6 12l7.6 7.8v-4.6H21v-6.4H10.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linejoin="round"/></g></svg></button><button type="button" id="mbk" aria-label="Kembali ke daftar anggota"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(90 12 12)"><path d="M10.2 4.2 2.6 12l7.6 7.8v-4.6H21v-6.4H10.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linejoin="round"/></g></svg><span>Kembali</span></button><button type="button" class="mnv" id="mnx" aria-label="Anggota berikutnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M10.2 4.2 2.6 12l7.6 7.8v-4.6H21v-6.4H10.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linejoin="round"/></g></svg></button></div>
     <div class="mh"><div class="nm" id="mnm" data-fit="20" data-min="10"></div><div class="no" id="mpos"></div></div>
     <div class="win"><div class="wh">Rincian Simpanan</div><div class="wb"><table class="rs" id="mc"></table></div></div>
     <div class="win" id="mpj" hidden><div class="wh">Pinjaman</div><div class="wb" id="mpjb"></div></div>
@@ -1766,8 +1767,15 @@ function admBuka(id, tetap) {
   admTutup(); ASEL = x.anggota_id; ANAMA = String(x.nama); admSimpan("admsel", String(ASEL));
   const q = $("#aq"); q.value = ANAMA; fitInput(); q.blur();   // nama terpilih tetap tampil utuh di kolom cari
   if (!tetap) window.scrollTo(0, 0);
-  anggotaView({...x, _adm: true});
+  anggotaView({...x, _adm: true}); admNav();
 }
+// panah kiri/kanan: anggota sebelumnya/berikutnya menurut urutan daftar (no. anggota)
+function admNav() {
+  const i = AR.findIndex(a => String(a.anggota_id) === String(ASEL)), pv = $("#mpv"), nx = $("#mnx");
+  pv.disabled = i <= 0; nx.disabled = i < 0 || i >= AR.length - 1;
+  pv.title = i > 0 ? "Sebelumnya: " + AR[i - 1].nama : ""; nx.title = i >= 0 && i < AR.length - 1 ? "Berikutnya: " + AR[i + 1].nama : "";
+}
+const admLoncat = d => { const i = AR.findIndex(a => String(a.anggota_id) === String(ASEL)), t = AR[i + d]; if (i >= 0 && t) admBuka(t.anggota_id); };
 // Transaksi tahun itu untuk satu anggota (admin boleh membaca semua; anggota biasa memakai rpc transaksi_saya)
 async function admTrx(s) {
   const r = await db.from("transaksi").select("tanggal,jenis,jumlah,no_bukti,membatalkan_id")
@@ -1801,6 +1809,7 @@ async function admTrx(s) {
   $("#aty").onchange = admMuat;
   $("#ask").onclick = $("#apj").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) admBuka(tr.dataset.id); };
   document.querySelector(".aord").onclick = e => { const o = e.target.dataset.o; if (o) { AORD = o; admGambar(); } };
+  $("#mpv").onclick = () => admLoncat(-1); $("#mnx").onclick = () => admLoncat(1);
   $("#mbk").onclick = () => { ASEL = null; ANAMA = ""; admSimpan("admsel", null); q.value = ""; fitInput(); show("adm"); window.scrollTo(0, 0); };
 }
 $("#nav").onclick = e => e.target.dataset.t && tab(e.target.dataset.t);
