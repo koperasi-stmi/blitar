@@ -390,6 +390,17 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #adm .t td.n .ac{display:flex;justify-content:space-between;gap:.35em;width:100%;min-width:0}
 #adm .t td.n .ac .v{padding-right:.55em}#adm .t td.n .ac .v.ng{padding-right:0}
 #adm tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+/* ---- Bar pencarian admin: kolom "masuk ke dalam" (cekung): latar kartu + bayangan dalam + tepi terang di bawah; warna dari variabel tema, jadi berlaku di semua tema ---- */
+#admsel{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,#fff) 0%,var(--bg) 55%,color-mix(in srgb,var(--bg) 90%,#000) 100%);border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);box-shadow:0 5px 9px -5px rgba(0,0,0,.5)}
+#admsel #aq,#admsel #aty{color:var(--ink);font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:10px;outline:0;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.42),inset 0 0 0 1px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.4);transition:box-shadow .15s,border-color .15s}
+#admsel #aq{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 78%,#000) 0%,color-mix(in srgb,var(--card) 94%,#000) 24%,var(--card) 60%)}
+#admsel #aty{background:linear-gradient(45deg,transparent 50%,var(--acc) 50%) calc(100% - 9px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--acc) 50%,transparent 50%) calc(100% - 5px) 55%/4px 4px no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--card) 78%,#000) 0%,color-mix(in srgb,var(--card) 94%,#000) 24%,var(--card) 60%)}
+#admsel #aq::placeholder{color:var(--mut);font-weight:500;opacity:1}
+#admsel #aq:focus,#admsel #aty:focus{border-color:var(--acc);box-shadow:inset 0 3px 6px rgba(0,0,0,.42),0 0 0 2px color-mix(in srgb,var(--acc) 65%,transparent),0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}
+#admsel #anb{color:var(--acc);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#admsel #anl{background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12) inset}
+#admsel #anl li.on,#admsel #anl li:hover{background:color-mix(in srgb,var(--acc) 26%,var(--card))}
 /* kolom cari HP: saat ketikan masih awalan dari kode rahasia, tampil bulatan seperti password */
 input.rhs{-webkit-text-security:disc;text-security:disc}
 button.p{background:var(--acc);color:var(--on);border:0;padding:10px 20px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
