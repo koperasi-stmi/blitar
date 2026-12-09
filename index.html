@@ -961,7 +961,7 @@ document.addEventListener("input", e => {
   el.classList.toggle("ng", parseNum(el.value) < 0);
 }, true);
 const JENIS = {pokok:"Simpanan pokok",wajib:"Simpanan wajib",khusus:"Simpanan khusus",sukarela_setor:"Setor sukarela",sukarela_ambil:"Ambil sukarela",pinjaman_baru:"Pinjaman baru",angsuran:"Angsuran pinjaman",jasa_pinjaman:"Jasa pinjaman"};
-let ang = [], user = null;
+let ang = [], user = null, RO = false;   // RO = akun hanya-baca (ADMIN_EMAIL): tab input & tombol Batalkan dimatikan
 const AMBIL = ["sukarela_ambil"];   // jenis transaksi penarikan: barisnya tampil merah
 
 function msg(t, bad) {
@@ -970,6 +970,7 @@ function msg(t, bad) {
 }
 function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
+  if (RO && INPUT_TAB.includes(t)) t = "saldo";
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   msg(""); if (t === "laporan") { lapV = ""; lapMenu = true; }
@@ -979,9 +980,11 @@ function tab(t) {
 /* ---- tab input admin tersembunyi: ketik "input" untuk memunculkan, ketik lagi untuk menyembunyikan ---- */
 const INPUT_TAB = ["bulanan", "catat", "isian", "bulan"];
 function inputTampil(ya) {
+  if (RO) ya = false;
   INPUT_TAB.forEach(k => $(`#nav button[data-t="${k}"]`).hidden = !ya);
 }
 function inputGanti() {
+  if (RO) return;
   const ya = $('#nav button[data-t="bulanan"]').hidden;
   inputTampil(ya);
   if (!ya && INPUT_TAB.includes(document.querySelector("#nav button.on")?.dataset.t)) tab("saldo");
@@ -1020,6 +1023,7 @@ async function start() {
   const {data: {session}} = await db.auth.getSession();
   if (!session) { await muatDaftar(); return show("login"); }
   user = session.user;
+  RO = String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   // Akun anggota: saldo_saya() hanya mengembalikan baris bila akun ini tertaut ke satu anggota.
   const me = await db.rpc("saldo_saya");
   if (!me.error && me.data && me.data.length) return anggotaView(me.data[0]);
@@ -1906,14 +1910,14 @@ async function riwayat() {
   if ($("#fs").value) q = q.eq("sumber", $("#fs").value);
   const {data, error} = await q;
   if (error) return msg(error.message, 1);
-  $("#rb").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${t.id}</td><td>${t.tanggal}</td><td>${t.anggota.no_anggota} - ${esc(t.anggota.nama)}</td><td>${JENIS[t.jenis]}</td>${num(t.jumlah)}<td>${esc([t.no_bukti, t.catatan].filter(Boolean).join(" · "))}</td><td>${t.membatalkan_id ? "pembalik" : `<button class="s" data-id="${t.id}">Batalkan</button>`}</td></tr>`).join("") : '<tr><td colspan="7">Belum ada transaksi.</td></tr>';
+  $("#rb").innerHTML = data.length ? data.map(t => `<tr class="${AMBIL.includes(t.jenis) ? "ambil" : ""}"><td>${t.id}</td><td>${t.tanggal}</td><td>${t.anggota.no_anggota} - ${esc(t.anggota.nama)}</td><td>${JENIS[t.jenis]}</td>${num(t.jumlah)}<td>${esc([t.no_bukti, t.catatan].filter(Boolean).join(" · "))}</td><td>${t.membatalkan_id ? "pembalik" : RO ? "" : `<button class="s" data-id="${t.id}">Batalkan</button>`}</td></tr>`).join("") : '<tr><td colspan="7">Belum ada transaksi.</td></tr>';
 }
 $("#fa").onchange = riwayat; $("#fs").onchange = riwayat;
 // Kolom anggota dikosongkan saat diklik supaya daftar lengkap muncul lagi; nilai lama kembali bila tidak jadi diganti
 const pilih = (el, kosongOk) => { let old = ""; el.addEventListener("focus", () => { old = el.value; el.value = ""; }); el.addEventListener("blur", () => { if (el.value) return; if (kosongOk) { if (old) el.dispatchEvent(new Event("change")); } else el.value = old; }); };
 pilih($("#fc").anggota); pilih($("#fa"), true);
 $("#rb").onclick = async e => {
-  const id = +e.target.dataset.id; if (!id) return;
+  const id = +e.target.dataset.id; if (!id || RO) return;
   const al = prompt(`Alasan membatalkan transaksi #${id} (wajib diisi):`);
   if (!al || !al.trim()) return;
   const {error} = await db.rpc("batalkan_transaksi", {p_id: id, p_alasan: al.trim()});
