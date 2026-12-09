@@ -371,13 +371,13 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #adm tbody tr[data-id]{cursor:pointer}#adm tbody tr[data-id]:hover td{background:color-mix(in srgb,var(--acc,#1f7a4d) 14%,transparent)}
 .abar{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
 .acb{position:relative;flex:0 1 250px;min-width:0}
-.acb input{width:100%;box-sizing:border-box;margin:0;padding:10px 40px 10px 12px;font-size:16px}
-#anb{position:absolute;top:0;right:0;height:100%;width:38px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
-#anl{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:40vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
-#anl li{padding:9px 12px;cursor:pointer}#anl li.on,#anl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#anl li.kosong{cursor:default;color:var(--mut)}
-#aty{flex:none;width:92px;margin:0;padding:10px 8px;font-size:16px}
+.acb input{width:100%;box-sizing:border-box;margin:0;padding:6px 34px 6px 10px;font-size:15px;line-height:1.3}
+#anb{position:absolute;top:0;right:0;height:100%;width:32px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
+#anl{position:absolute;left:0;min-width:100%;width:max-content;max-width:calc(100vw - 48px);top:calc(100% + 3px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:40vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#anl li{padding:4px 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);cursor:pointer}#anl li:last-child{border-bottom:0}#anl li.on,#anl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#anl li.kosong{cursor:default;color:var(--mut)}
+#aty{flex:none;width:84px;margin:0;padding:6px 6px;font-size:15px;line-height:1.3}
 .aord{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}.aord button.on{background:var(--acc,#1f7a4d);color:var(--on,#fff);border-color:transparent;font-weight:700}
-#mback{margin:10px 0 2px}
+#mback{margin:10px 0 2px;text-align:center}
 /* tabel Sukarela Minus & Peminjam terbesar: baris rapat, format accounting (Rp rata kiri, angka rata kanan), kolom angka ramping dan nama boleh turun baris, sehingga tidak perlu digeser ke kanan */
 #adm .t{max-height:none}
 #adm .t th,#adm .t td{padding:2px 5px;font-size:12.5px;line-height:1.25}
@@ -1587,7 +1587,8 @@ function rekSukarela(M, last, skNow, BLN) {
 let SAHAM = null;
 async function anggotaView(s) {
   $("#mback").hidden = !s._adm; $("#merr").textContent = "";
-  $("#hno").textContent = s.no_anggota; $("#hun").textContent = s.nama;
+  if (s._adm) $("#hno").textContent = "";   // admin: header tetap "Admin", tidak berganti nama/nomor anggota yang dibuka
+  else { $("#hno").textContent = s.no_anggota; $("#hun").textContent = s.nama; }
   $("#mnm").textContent = s.nama; $("#mpos").textContent = "Posisi tahun " + s.tahun;
   $("#mtahun2").textContent = s.tahun;
   // Format accounting seperti Excel: "Rp" rata kiri, angka rata kanan, nol jadi "-", negatif dalam kurung merah
@@ -1715,7 +1716,12 @@ function admList(all) {
   const ul = $("#anl"), f = all ? AR : admCari($("#aq").value); ahi = -1;
   if (!all && !$("#aq").value.trim()) { ul.hidden = true; return $("#aq").setAttribute("aria-expanded", "false"); }
   ul.innerHTML = f.length ? f.map(x => `<li role="option" data-id="${esc(x.anggota_id)}">${esc(x.no_anggota)} – ${esc(x.nama)}</li>`).join("") : '<li class="kosong">Tidak ada nama yang cocok</li>';
-  ul.hidden = false; ul.scrollTop = 0; $("#aq").setAttribute("aria-expanded", "true");
+  ul.hidden = false; ul.scrollTop = 0; $("#aq").setAttribute("aria-expanded", "true"); fitList();
+}
+function fitList() {   // tinggi daftar = sisa layar yang terlihat (keyboard HP tidak menutupi daftar)
+  const ul = $("#anl"); if (ul.hidden) return;
+  const vh = (window.visualViewport ? window.visualViewport.height : innerHeight), top = ul.getBoundingClientRect().top;
+  ul.style.maxHeight = Math.max(110, Math.min(vh - top - 8, vh * 0.6)) + "px";
 }
 const admTutup = () => { $("#anl").hidden = true; ahi = -1; $("#aq").setAttribute("aria-expanded", "false"); };
 function admBuka(id) {
@@ -1751,6 +1757,7 @@ async function admTrx(s) {
     else if (e.key === "Escape") admTutup();
   });
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".acb")) admTutup(); });
+  if (window.visualViewport) visualViewport.addEventListener("resize", fitList);
   $("#aty").onchange = admMuat;
   $("#ask").onclick = $("#apj").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) admBuka(tr.dataset.id); };
   document.querySelector(".aord").onclick = e => { const o = e.target.dataset.o; if (o) { AORD = o; admGambar(); } };
