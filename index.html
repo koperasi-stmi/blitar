@@ -1689,11 +1689,13 @@ async function anggotaView(s) {
     for (let i = 0; i < last; i++) {
       const o = M[i], later = M.slice(i + 1, last);
       const tot = totNow - later.reduce((t, x) => t + x.dt, 0), pj = pjNow - later.reduce((t, x) => t + x.dp, 0);
-      rows += `<tr class="${i === last - 1 ? "on" : ""}"><td>${BLN[i]}</td><td class="n">${AC(o.wj)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td><td class="n">${AC(o.an)}</td><td class="n">${AC(o.pb)}</td>`
-        + (adaSaldo ? `<td class="n">${AC(tot)}</td><td class="n">${AC(Math.max(pj, 0))}</td>` : '<td class="n"><span class="tx">-</span></td><td class="n"><span class="tx">-</span></td>') + "</tr>";
+      rows += `<tr class="${i === last - 1 ? "on" : ""}"><td>${BLN[i]}</td>`
+        + (adaSaldo ? `<td class="n">${AC(Math.max(pj, 0))}</td>` : '<td class="n"><span class="tx">-</span></td>')
+        + `<td class="n">${AC(o.pb)}</td><td class="n">${AC(o.an)}</td><td class="n">${AC(o.js)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td>`
+        + (adaSaldo ? `<td class="n">${AC(tot)}</td>` : '<td class="n"><span class="tx">-</span></td>') + "</tr>";
     }
     $("#mrwb").innerHTML = last
-      ? `<table><thead><tr><th>Bulan</th><th>Wajib</th><th>Sukarela +</th><th>Sukarela −</th><th>Angsuran</th><th>Pinjaman baru</th><th>Total simpanan</th><th>Sisa pinjaman</th></tr></thead><tbody>${rows}</tbody></table>`
+      ? `<table><thead><tr><th>Bulan</th><th>Sisa pinjaman</th><th>Pinjaman baru</th><th>Angsuran</th><th>Jasa</th><th>Sukarela +</th><th>Sukarela −</th><th>Total simpanan</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>';
     $("#mrw").hidden = false;
     $("#msk").hidden = !adaSaldo || !last;
@@ -2260,6 +2262,31 @@ start();
 (function(){
   function paku(){document.querySelectorAll(".win>.wh").forEach(function(h){if(!h.querySelector(":scope>.paku"))for(var i=0;i<2;i++){var p=document.createElement("i");p.className="paku";p.setAttribute("aria-hidden","true");h.appendChild(p)}})}
   paku();new MutationObserver(paku).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>/* Geser dengan mouse (drag) untuk semua tampilan yang bisa digeser ke samping, termasuk yang dibuat belakangan. */
+(function(){
+const CSS=document.createElement('style');
+CSS.textContent='.dragx{cursor:grab}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}';
+document.head.appendChild(CSS);
+function sc(el){for(;el&&el!==document.documentElement;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+1)return el}return null}
+let el=null,x0=0,s0=0,moved=false;
+document.addEventListener('mousemove',e=>{
+ if(e.buttons===0&&!el){const c=sc(e.target);document.querySelectorAll('.dragx').forEach(n=>{if(n!==c)n.classList.remove('dragx')});if(c)c.classList.add('dragx')}
+ if(!el)return;const d=e.clientX-x0;
+ if(!moved&&Math.abs(d)>4){moved=true;el.classList.add('dragging')}
+ if(moved){el.scrollLeft=s0-d;e.preventDefault()}
+});
+document.addEventListener('mousedown',e=>{
+ if(e.button!==0||e.target.closest('input,textarea,select,button,a,label,[contenteditable]'))return;
+ const c=sc(e.target);if(!c)return;
+ el=c;x0=e.clientX;s0=c.scrollLeft;moved=false;
+});
+function end(){if(el){el.classList.remove('dragging');if(moved){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),0)}}el=null;moved=false}
+document.addEventListener('mouseup',end);
+document.addEventListener('mouseleave',end);
+window.addEventListener('blur',end);
+document.addEventListener('dragstart',e=>{if(el)e.preventDefault()});
 })();
 </script>
 </body>
