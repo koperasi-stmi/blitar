@@ -849,7 +849,9 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 @media screen{
   html:root #nav#nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:flex-start;gap:5px;margin:0;padding:0 8px 9px;overflow:visible}
   html:root #nav#nav button[data-t]{flex:0 1 44px;min-width:0;height:28px;margin:0;padding:0 0 3px!important;border-radius:0 0 999px 999px!important;border-top:0!important;font-size:14px;line-height:25px;text-align:center}
-  html:root #nav#nav button[data-t].on{height:32px;line-height:29px;transform:none}
+  html:root #nav#nav button[data-t]{transition:flex-basis .18s,height .18s,font-size .18s}
+  html:root #nav#nav button[data-t].on{flex:0 0 60px;height:42px;line-height:39px;font-size:21px;transform:none}
+  @media (prefers-reduced-motion:reduce){html:root #nav#nav button[data-t]{transition:none}}
   html:root #nav#nav button[data-t]:active{transform:translateY(2px)}
 }
 </style>
