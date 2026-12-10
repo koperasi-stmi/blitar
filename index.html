@@ -1691,11 +1691,11 @@ async function anggotaView(s) {
       const tot = totNow - later.reduce((t, x) => t + x.dt, 0), pj = pjNow - later.reduce((t, x) => t + x.dp, 0);
       rows += `<tr class="${i === last - 1 ? "on" : ""}"><td>${BLN[i]}</td>`
         + (adaSaldo ? `<td class="n">${AC(Math.max(pj, 0))}</td>` : '<td class="n"><span class="tx">-</span></td>')
-        + `<td class="n">${AC(o.pb)}</td><td class="n">${AC(o.an)}</td><td class="n">${AC(o.js)}</td><td class="n">${AC(o.sp)}</td><td class="n">${AC(o.sa)}</td>`
+        + `<td class="n">${AC(o.pb)}</td><td class="n">${AC(o.an)}</td><td class="n">${AC(o.js)}</td>`
         + (adaSaldo ? `<td class="n">${AC(tot)}</td>` : '<td class="n"><span class="tx">-</span></td>') + "</tr>";
     }
     $("#mrwb").innerHTML = last
-      ? `<table><thead><tr><th>Bulan</th><th>Sisa pinjaman</th><th>Pinjaman baru</th><th>Angsuran</th><th>Jasa</th><th>Sukarela +</th><th>Sukarela −</th><th>Total simpanan</th></tr></thead><tbody>${rows}</tbody></table>`
+      ? `<table><thead><tr><th>Bulan</th><th>Sisa pinjaman</th><th>Pinjaman baru</th><th>Angsuran</th><th>Jasa</th><th>Total simpanan</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<p class="note" style="margin:6px 0">Belum ada transaksi tahun ini.</p>';
     $("#mrw").hidden = false;
     $("#msk").hidden = !adaSaldo || !last;
