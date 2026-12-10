@@ -854,6 +854,21 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   @media (prefers-reduced-motion:reduce){html:root #nav#nav button[data-t]{transition:none}}
   html:root #nav#nav button[data-t]:active{transform:translateY(2px)}
 }
+
+/* bar cari nama + tahun pada Saldo anggota: sama seperti bar admin */
+#qnb{position:absolute;top:0;right:0;height:100%;width:24px;border:0;background:none;color:var(--acc,#1f7a4d);font-size:18px;cursor:pointer}
+#qnl{position:absolute;left:0;min-width:100%;width:max-content;max-width:calc(100vw - 48px);top:calc(100% + 3px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:40vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#qnl li{padding:4px 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);cursor:pointer}#qnl li:last-child{border-bottom:0}#qnl li.on,#qnl li:hover{background:color-mix(in srgb,var(--acc,#1f7a4d) 22%,transparent)}#qnl li.kosong{cursor:default;color:var(--mut)}
+#ty{flex:none;width:62px;margin:0;padding:6px 15px 6px 7px;font-size:15px;line-height:1.3;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 5px) 55%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+#sbar #q,#sbar #ty{color:var(--ink);font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:10px;outline:0;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.42),inset 0 0 0 1px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.4);transition:box-shadow .15s,border-color .15s}
+#sbar #q{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 78%,#000) 0%,color-mix(in srgb,var(--card) 94%,#000) 24%,var(--card) 60%)}
+#sbar #q::placeholder{color:var(--mut);font-weight:500;opacity:1}
+#sbar #q:focus,#sbar #ty:focus{border-color:var(--acc);box-shadow:inset 0 3px 6px rgba(0,0,0,.42),0 0 0 2px color-mix(in srgb,var(--acc) 65%,transparent),0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}
+#sbar #qnb{color:var(--acc);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#sbar #qnl{background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12) inset}
+#sbar #qnl li.on,#sbar #qnl li:hover{background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+#sbar{margin:0 0 12px}#sbar #q,#sbar #ty{margin-top:0}#sbar #ty{width:68px}#sbar .acb input{margin:0;padding:6px 24px 6px 9px}
 </style>
 </head>
 <body>
@@ -924,7 +939,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
     </section>
 
     <section id="s-saldo" hidden><h2>Saldo anggota</h2>
-      <div class="bar"><label>Cari nama / nomor<input id="q" placeholder="mis. Solihin" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></label><label>Tahun<input id="ty" type="number"></label></div>
+      <div class="abar" id="sbar"><div class="acb"><input id="q" type="text" role="combobox" aria-label="Cari nama atau nomor" aria-expanded="false" aria-controls="qnl" placeholder="Cari nama, mis. AR" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button type="button" id="qnb" aria-label="Buka daftar anggota">▾</button><ul id="qnl" role="listbox" hidden></ul></div><select id="ty" aria-label="Tahun"></select></div>
       <div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n pjm">Sisa pinjaman</th><th class="n tot">Total simpanan</th><th class="n">Sukarela</th><th class="n">Khusus</th><th class="n">Wajib</th><th class="n">Pokok</th></tr></thead><tbody id="sb"></tbody><tfoot id="sf"></tfoot></table></div>
     </section>
 
@@ -1103,7 +1118,7 @@ async function start() {
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
   $("#fc").jenis.innerHTML = Object.entries(JENIS).filter(([k]) => k !== "khusus").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  $("#ty").value = new Date().getFullYear();
+  { const y = $("#ty"), th = Math.max(new Date().getFullYear(), 2025); if (!y.options.length) for (let t = 2025; t <= th; t++) y.add(new Option(t, t)); y.value = th; }
   $("#bm").value = hari().slice(0, 7);
   const am = admBaca("admv") === "1" || String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   if (am) return admLanding();
@@ -2038,7 +2053,20 @@ function drawSaldo() {
   $("#sb").innerHTML = r.map(x => `<tr><td>${x.no_anggota}</td><td>${esc(x.nama)}</td>${pc(x.sisa_pinjaman)}${tc(jml(x))}${f.map(c => num(x[c])).join("")}</tr>`).join("");
   $("#sf").innerHTML = `<tr><td></td><td>Total (${r.length} anggota)</td>${pc(r.reduce((t, x) => t + Number(x.sisa_pinjaman || 0), 0))}${tc(r.reduce((t, x) => t + jml(x), 0))}${f.map(c => num(r.reduce((t, x) => t + Number(x[c] || 0), 0))).join("")}</tr>`;
 }
-$("#q").oninput = drawSaldo; $("#ty").onchange = saldo;
+$("#ty").onchange = saldo;
+{ // daftar nama di bar cari Saldo anggota: pilih nama = tabel disaring ke nama itu
+  const q = $("#q"), ul = $("#qnl");
+  const tutup = () => { ul.hidden = true; q.setAttribute("aria-expanded", "false"); };
+  const buka = () => {
+    ul.innerHTML = rows.length ? `<li data-nama="">Semua anggota</li>` + rows.map(x => `<li role="option" data-nama="${esc(x.nama)}">${esc(x.no_anggota)} – ${esc(x.nama)}</li>`).join("") : '<li class="kosong">Belum ada data</li>';
+    ul.hidden = false; ul.scrollTop = 0; q.setAttribute("aria-expanded", "true");
+  };
+  q.oninput = () => { tutup(); drawSaldo(); };
+  q.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
+  $("#qnb").onclick = () => ul.hidden ? buka() : tutup();
+  ul.onclick = e => { const li = e.target.closest("li[data-nama]"); if (li) { q.value = li.dataset.nama; tutup(); drawSaldo(); } };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#sbar .acb")) tutup(); });
+}
 
 async function bulan() {
   const {data, error} = await db.from("periode").select("periode,status").order("periode");
