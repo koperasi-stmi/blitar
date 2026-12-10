@@ -884,7 +884,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   <p>SMK Islam 1 Blitar</p>
   <section><form id="flogin" novalidate>
     <label for="lid">NAMA</label>
-    <div class="cb"><input id="lid" name="email" type="text" role="combobox" aria-expanded="false" aria-controls="nl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama anggota"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
+    <div class="cb"><input id="lid" name="email" type="text" enterkeyhint="next" role="combobox" aria-expanded="false" aria-controls="nl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama anggota"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
     <div id="nh"></div>
     <label for="pin" id="pl">PIN</label>
     <div id="pnw"><div id="dg" aria-hidden="true"><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span></div><input id="pin" name="password" type="password" autocomplete="off" autocapitalize="characters" maxlength="4"></div>
@@ -1189,7 +1189,13 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
   n.addEventListener("focus", () => showL(false));
   // Ketuk / klik kolom nama yang sudah terisi -> teks langsung terhapus semua dan daftar nama muncul
   n.addEventListener("pointerdown", () => { if (n.value) { n.value = ""; hint(); pinMode(); showL(false); } });
-  n.addEventListener("input", () => { showL(false); hint(); });
+  // Jalan pintas: "0" = admin; nomor 100 ke atas langsung jadi nama; nomor di bawah 100 jadi nama setelah Enter
+  n.addEventListener("input", () => {
+    const t = n.value.trim();
+    if (t === "0") { n.value = "admin"; closeL(); hint(); pinMode(); return $("#flogin").password.focus(); }
+    if (/^[1-9]\d{2,}$/.test(t) && ROS.some(r => r.no === t)) return pilihNo(t);
+    showL(false); hint();
+  });
   n.addEventListener("blur", () => { const w = resolveId(n.value), r = w && w.no && ROS.find(x => x.no === w.no); if (r && /^\d+$/.test(n.value.trim())) n.value = nlbl(r); hint(); });
   $("#nb").addEventListener("click", () => { if (l.hidden) { showL(true); n.focus(); } else closeL(); });
   l.addEventListener("click", e => { const li = e.target.closest("li"); if (li) pilihNo(li.dataset.no); });
@@ -1199,6 +1205,11 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (l.hidden) showL(true); const M2 = [...l.children]; if (!M2.length) return;
       hi = (hi + (e.key === "ArrowDown" ? 1 : -1) + M2.length) % M2.length; M2.forEach((x, i) => x.classList.toggle("on", i === hi)); M2[hi].scrollIntoView({block: "nearest"}); }
     else if (e.key === "Enter" && !l.hidden && hi >= 0) { e.preventDefault(); pilihNo(L[hi].dataset.no); }
+    else if (e.key === "Enter" && /^\d+$/.test(n.value.trim()) && ROS.length) {
+      e.preventDefault(); const no = String(+n.value.trim()), ada = ROS.some(r => r.no === no);
+      $("#lerr").textContent = ada ? "" : "Nomor anggota " + no + " tidak ada.";
+      if (ada) pilihNo(no);
+    }
     else if (e.key === "Escape") closeL();
   });
 }
