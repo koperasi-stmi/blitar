@@ -1012,6 +1012,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <script>
 // ====== ISI DUA BARIS INI (Supabase: Project Settings > API) ======
 const SUPABASE_URL = "https://yxiwlbpdwipurdomzycy.supabase.co";
+let BEN = false;     // true = bendahara: tab 1 (Saldo anggota) tampil persis seperti login admin, menu bernomor tetap di atasnya
 let AMODE = false;   // true = sesi admin pemantau (daftar anggota + tampilan per anggota)
 const ADMIN_EMAIL = "admin@koperasi.id";   // akun pengurus di Supabase untuk login nama "admin" (password dicek Supabase, TIDAK ditulis di sini)
 const SUPABASE_KEY = "sb_publishable_puwJLIYOYPvrAlUTM6kNdw_mw2lvBVR";   // jangan pernah pakai service_role / secret key
@@ -1044,9 +1045,13 @@ function msg(t, bad) {
   const m = $("#msg"); m.textContent = t; m.className = bad ? "bad" : "ok"; m.hidden = !t;
   clearTimeout(msg.t); if (t) msg.t = setTimeout(() => m.hidden = true, 9000);
 }
-function show(w) { if (w !== "app") inputTampil(false); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app"; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#admsel").hidden = !(AMODE && (w === "adm" || w === "mem")); setAdmTop(); $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
+function show(w) { if (w === "login") BEN = false;
+  const bAdm = BEN && (w === "adm" || w === "mem"); if (w !== "app" && !bAdm) inputTampil(false);
+  $("#app>main").hidden = bAdm; if (bAdm) document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === "saldo")); if (window.setTemaCtx) setTemaCtx(w === "login" ? "login" : "app"); requestAnimationFrame(fitAll); document.body.classList.toggle("lgn", w === "login"); $("#login").hidden = w !== "login"; $("#app").hidden = w !== "app" && !bAdm; $("#mem").hidden = w !== "mem"; $("#adm").hidden = w !== "adm"; $("#admsel").hidden = !(AMODE && (w === "adm" || w === "mem")); setAdmTop(); $("#hu").hidden = w === "login"; if (w === "login") $("#hul").hidden = true; }
 function tab(t) {
   if (RO && INPUT_TAB.includes(t)) t = "saldo";
+  if (BEN && t === "saldo") { msg(""); show(ASEL ? "mem" : "adm"); admMuat(); return; }
+  if (BEN) show("app");
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "s-" + t);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   msg(""); if (t === "laporan") { lapV = ""; lapMenu = true; }
@@ -1084,7 +1089,7 @@ document.addEventListener("keydown", e => {   // keyboard fisik, saat kursor tid
 });
 document.addEventListener("input", e => {   // HP: ketik di kolom cari (Saldo anggota / Riwayat)
   const el = e.target;
-  if (el.id !== "q" && el.id !== "fa") return;
+  if (el.id !== "q" && el.id !== "fa" && el.id !== "aq") return;
   const kv = el.value.trim().toLowerCase();
   el.classList.toggle("rhs", kv.length > 0 && "input".startsWith(kv));   // awalan kode: samarkan jadi bulatan
   if (kv !== "input") return;
@@ -1100,6 +1105,7 @@ const admSimpan = (k, v) => { try { v == null ? localStorage.removeItem(k) : loc
 const admBaca = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 async function start() {
   const {data: {session}} = await db.auth.getSession();
+  BEN = false;
   if (!session) { await muatDaftar(); return show("login"); }
   user = session.user;
   RO = String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -1122,6 +1128,7 @@ async function start() {
   $("#bm").value = hari().slice(0, 7);
   const am = admBaca("admv") === "1" || String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   if (am) return admLanding();
+  if (!RO) { BEN = true; return admLanding(); }
   AMODE = false; show("app"); tab("saldo");
 }
 
@@ -1774,6 +1781,7 @@ async function admMuat() {
   const {data, error} = await db.from("v_saldo_anggota").select("*").eq("tahun", +$("#aty").value).order("no_anggota");
   if (error) { AR = []; admGambar(); return $("#aerr").textContent = "Gagal memuat data anggota: " + error.message; }
   AR = data || []; admGambar(); admTutup();
+  if (BEN && !$("#app>main").hidden) return;   // bendahara sudah pindah ke tab lain sebelum data selesai dimuat
   if (ASEL) { if (AR.some(a => String(a.anggota_id) === String(ASEL))) admBuka(ASEL, true); else { ASEL = null; ANAMA = ""; admSimpan("admsel", null); $("#aq").value = ""; fitInput(); show("adm"); } }
 }
 function admGambar() {
