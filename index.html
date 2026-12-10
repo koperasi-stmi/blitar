@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&family=Roboto:wght@400;500;700&display=swap">
 <script>
 /* ===== Tema setelah masuk: kustom per bagian (warna teks, latar polos/gradasi, tekstur) =====
    Halaman login tetap memakai pilihan tema bawaan ("tema-login"). Setelah masuk, semua diatur di "tema-kustom". */
@@ -827,11 +827,11 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   html .win>.wb{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 }
 
-/* ===== kartu ringkas: daun judul kecil (Orbitron, sama seperti nama anggota), bidang kartu lebih sempit dari daunnya. Berlaku untuk semua tema warna dan bentuk (layar saja) ===== */
+/* ===== kartu ringkas: daun judul kecil (judul Orbitron, isi Roboto), bidang kartu sedikit lebih sempit dari daunnya, lebar mengikuti layar. Berlaku untuk semua tema warna dan bentuk (layar saja) ===== */
 @media screen{
-  #adm>main,#mem>main,#admsel>main{max-width:360px}
   html:root :is(#adm,#mem) .win.win{margin:11px 8px 18px}
-  html:root :is(#adm,#mem) :is(.win,.win *){font-family:Orbitron,"Share Tech Mono","Courier New",monospace!important}
+  html:root :is(#adm,#mem) :is(.win,.win *){font-family:Roboto,system-ui,-apple-system,sans-serif!important}
+  html:root :is(#adm,#mem) .win>.wh.wh.wh.wh.wh,html:root :is(#adm,#mem) .win>.wh.wh.wh.wh.wh *{font-family:Orbitron,"Share Tech Mono","Courier New",monospace!important}
   html:root :is(#adm,#mem) .win>.wh.wh.wh.wh.wh{width:calc(100% + 16px)!important;max-width:none!important;box-sizing:border-box;margin:-11px -8px 6px -8px!important;text-align:center;font-size:12.5px!important;line-height:1.4!important;letter-spacing:0;padding:5px 28px!important}
   html:root :is(#adm,#mem) .win>.wh .sub2{font-size:10px}
   html:root :is(#adm,#mem) .win>.wh>.paku{width:10px;height:10px;top:calc(50% - 5px)!important;left:10px!important;right:auto!important}
@@ -840,9 +840,9 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   html:root :is(#adm,#mem) .win>.wh::after{left:0!important;right:0!important}
   html:root :is(#adm,#mem) .win::before{height:46px!important}
   html:root[data-app] :is(#adm,#mem) .win>.wb{padding:4px 8px 8px}
-  #adm .win .t th,#adm .win .t td,#mem .win .wb .t th,#mem .win .wb .t td,#mem .win .pjl .r,#mem .win .rwo th,#mem .win .rwo td{font-size:10.5px}
-  #adm .win .t th,#mem .win .wb .t th{font-size:9px}
-  #adm .aord button{font-size:10.5px;padding:5px 9px}
+  #adm .win .t th,#adm .win .t td,#mem .win .wb .t th,#mem .win .wb .t td,#mem .win .pjl .r,#mem .win .rwo th,#mem .win .rwo td{font-size:11.5px}
+  #adm .win .t th,#mem .win .wb .t th{font-size:10px}
+  #adm .aord button{font-size:12px;padding:5px 9px}
 }
 </style>
 </head>
