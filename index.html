@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Koperasi SMK Islam 1 Blitar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&family=Roboto:wght@400;500;700&display=swap">
 <script>
 /* ===== Tema setelah masuk: kustom per bagian (warna teks, latar polos/gradasi, tekstur) =====
    Halaman login tetap memakai pilihan tema bawaan ("tema-login"). Setelah masuk, semua diatur di "tema-kustom". */
@@ -228,6 +228,8 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(id==="sapuan")r.push(P+".wh>.paku{top:9px}");
  if(/^(ombak|sapuan|ganda|lencana|perisai)$/.test(id))r.push(P+".win>.wh.wh.wh.wh{padding-left:32px;padding-right:32px}",P+".wh>.paku+.paku{right:10px}");   /* judul di tengah: padding kiri-kanan harus sama supaya tulisan benar-benar center */
  if(id==="miring"||id==="pita")r.push(P+".win>.wh.wh.wh{padding-right:72px}",P+".wh>.paku+.paku{right:"+(id==="pita"?"34px":"26px")+"}");   /* ujung daun miring/runcing memotong paku kanan: daun dipanjangkan ke kanan */
+ var kb={ombak:15,sapuan:15,ganda:15,lengkung:14,gelombang:9}[id];   /* kartu ringkas: ruang bawah daun agar potongan tidak mengenai tulisan */
+ if(kb)r.push("html:root[data-app] :is(#adm,#mem) .win>.wh.wh.wh.wh.wh{padding-bottom:"+kb+"px!important}");
  if(b.h)r.push(P+"#hd{"+b.h+"}");
  if(b.v)r.push(P+"nav button,"+P+"nav button.on{"+b.v+"}");
  if(b.th)r.push(P+".t th{"+b.th+"}"+(id==="pita"||id==="miring"?P+".t th:last-child{clip-path:none;padding-right:3px}":""));
@@ -823,6 +825,24 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   html .wh>.paku{position:absolute;top:calc(50% - 7px);left:10px;width:14px;height:14px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dfe2e6 18%,#9a9fa8 52%,#555a63 82%,#33363c 100%);box-shadow:0 2px 3px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35),inset 0 -1px 2px rgba(0,0,0,.4)}
   html .wh>.paku+.paku{left:auto;right:18px}
   html .win>.wb{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+}
+
+/* ===== kartu ringkas: daun judul kecil (Roboto), bidang kartu lebih sempit dari daunnya. Berlaku untuk semua tema warna dan bentuk (layar saja) ===== */
+@media screen{
+  #adm>main,#mem>main,#admsel>main{max-width:360px}
+  html:root :is(#adm,#mem) .win.win{margin:11px 8px 18px}
+  html:root :is(#adm,#mem) :is(.win,.win *){font-family:Roboto,system-ui,-apple-system,sans-serif!important}
+  html:root :is(#adm,#mem) .win>.wh.wh.wh.wh.wh{width:calc(100% + 16px)!important;max-width:none!important;box-sizing:border-box;margin:-11px -8px 6px -8px!important;text-align:center;font-size:14px!important;line-height:1.3!important;letter-spacing:0;padding:5px 28px!important}
+  html:root :is(#adm,#mem) .win>.wh .sub2{font-size:11px}
+  html:root :is(#adm,#mem) .win>.wh>.paku{width:10px;height:10px;top:calc(50% - 5px)!important;left:10px!important;right:auto!important}
+  html:root :is(#adm,#mem) .win>.wh>.paku+.paku{left:auto!important;right:10px!important}
+  html:root :is(#adm,#mem) .win>.wh::before{left:0!important;right:0!important}
+  html:root :is(#adm,#mem) .win>.wh::after{left:0!important;right:0!important}
+  html:root :is(#adm,#mem) .win::before{height:46px!important}
+  html:root[data-app] :is(#adm,#mem) .win>.wb{padding:4px 8px 8px}
+  #adm .win .t th,#adm .win .t td,#mem .win .wb .t th,#mem .win .wb .t td,#mem .win .pjl .r,#mem .win .rwo th,#mem .win .rwo td{font-size:11.5px}
+  #adm .win .t th,#mem .win .wb .t th{font-size:10px}
+  #adm .aord button{font-size:12px;padding:5px 9px}
 }
 </style>
 </head>
