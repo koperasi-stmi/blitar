@@ -844,6 +844,14 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   #adm .win .t th,#mem .win .wb .t th{font-size:10px}
   #adm .aord button{font-size:12px;padding:5px 9px}
 }
+
+/* ===== menu admin/bendahara: setengah lingkaran bernomor yang menempel di bawah header (muat 7 tombol di layar HP) ===== */
+@media screen{
+  html:root #nav#nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:flex-start;gap:5px;margin:0;padding:0 8px 9px;overflow:visible}
+  html:root #nav#nav button[data-t]{flex:0 1 44px;min-width:0;height:28px;margin:0;padding:0 0 3px!important;border-radius:0 0 999px 999px!important;border-top:0!important;font-size:14px;line-height:25px;text-align:center}
+  html:root #nav#nav button[data-t].on{height:32px;line-height:29px;transform:none}
+  html:root #nav#nav button[data-t]:active{transform:translateY(2px)}
+}
 </style>
 </head>
 <body>
@@ -873,7 +881,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <div id="dtm"><div class="bx" role="dialog" aria-label="Cara hitung saham"><div class="hd2"><span>Cara hitung saham</span><button type="button" id="dtx" aria-label="Tutup">&times;</button></div><div id="dtc"></div></div></div>
 
 <div id="app" hidden>
-  <nav id="nav"><button data-t="saldo" class="g1">Saldo anggota</button><button data-t="laporan" class="g1">Laporan</button><button data-t="riwayat" class="g1">Riwayat</button><button data-t="bulanan" class="g2" hidden>Input bulanan</button><button data-t="catat" class="g2" hidden>Satu transaksi</button><button data-t="isian" class="g2" hidden>Isian laporan</button><button data-t="bulan" class="g3" hidden>Tutup bulan</button></nav>
+  <nav id="nav"><button data-t="saldo" class="g1" title="Saldo anggota" aria-label="Saldo anggota">1</button><button data-t="laporan" class="g1" title="Laporan" aria-label="Laporan">2</button><button data-t="riwayat" class="g1" title="Riwayat" aria-label="Riwayat">3</button><button data-t="bulanan" class="g2" hidden title="Input bulanan" aria-label="Input bulanan">4</button><button data-t="catat" class="g2" hidden title="Satu transaksi" aria-label="Satu transaksi">5</button><button data-t="isian" class="g2" hidden title="Isian laporan" aria-label="Isian laporan">6</button><button data-t="bulan" class="g3" hidden title="Tutup bulan" aria-label="Tutup bulan">7</button></nav>
   <main>
     <div id="msg" hidden></div>
 
