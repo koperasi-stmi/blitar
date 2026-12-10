@@ -884,7 +884,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
   <p>SMK Islam 1 Blitar</p>
   <section><form id="flogin" novalidate>
     <label for="lid">NAMA</label>
-    <div class="cb"><input id="lid" name="email" type="text" enterkeyhint="next" role="combobox" aria-expanded="false" aria-controls="nl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama anggota"><button type="button" id="nb" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
+    <div class="cb"><input id="lid" name="email" type="text" enterkeyhint="next" role="combobox" aria-expanded="false" aria-controls="nl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pilih nama anggota"><button type="button" id="nb" tabindex="-1" aria-label="Buka daftar nama">▾</button><ul id="nl" role="listbox" hidden></ul></div>
     <div id="nh"></div>
     <label for="pin" id="pl">PIN</label>
     <div id="pnw"><div id="dg" aria-hidden="true"><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span><span class="dgc"><b></b></span></div><input id="pin" name="password" type="password" autocomplete="off" autocapitalize="characters" maxlength="4"></div>
@@ -1138,7 +1138,7 @@ $("#flogin").onsubmit = async e => {
   // Anggota: pilih nama / ketik nomor + PIN. Pengurus: email + password seperti biasa.
   const who = resolveId(f.email.value);
   if (!who) return $("#lerr").textContent = "Pilih nama dari daftar, atau ketik nomor anggota.";
-  if (!f.password.value) return $("#lerr").textContent = who.no ? "Isi PIN." : "Isi password.";
+  if (!f.password.value) { if (who.no && ROS.some(r => r.no === String(+who.no))) pilihNo(String(+who.no)); f.password.focus(); return $("#lerr").textContent = who.no ? "Isi PIN." : "Isi password."; }
   admSimpan("admv", who.admin ? "1" : null); admSimpan("admsel", null);
   const {error} = await db.auth.signInWithPassword(who.no
     ? {email: "a" + who.no.padStart(3, "0") + "@anggota.koperasi-stmi.invalid", password: "kop-" + f.password.value.trim().toUpperCase()}
@@ -1189,11 +1189,12 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
   n.addEventListener("focus", () => showL(false));
   // Ketuk / klik kolom nama yang sudah terisi -> teks langsung terhapus semua dan daftar nama muncul
   n.addEventListener("pointerdown", () => { if (n.value) { n.value = ""; hint(); pinMode(); showL(false); } });
+  let lompat = 0;   // saat nomor 100+ otomatis pindah ke PIN
   // Jalan pintas: "0" = admin; nomor 100 ke atas langsung jadi nama; nomor di bawah 100 jadi nama setelah Enter
   n.addEventListener("input", () => {
     const t = n.value.trim();
     if (t === "0") { n.value = "admin"; closeL(); hint(); pinMode(); return $("#flogin").password.focus(); }
-    if (/^[1-9]\d{2,}$/.test(t) && ROS.some(r => r.no === t)) return pilihNo(t);
+    if (/^[1-9]\d{2,}$/.test(t) && ROS.some(r => r.no === t)) { lompat = Date.now(); return pilihNo(t); }
     showL(false); hint();
   });
   n.addEventListener("blur", () => { const w = resolveId(n.value), r = w && w.no && ROS.find(x => x.no === w.no); if (r && /^\d+$/.test(n.value.trim())) n.value = nlbl(r); hint(); });
@@ -1212,6 +1213,8 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
     }
     else if (e.key === "Escape") closeL();
   });
+  // Enter di kolom PIN yang masih kosong diabaikan (mis. Enter menyusul setelah nomor 100+ berubah jadi nama)
+  $("#pin").addEventListener("keydown", e => { if (!e.target.value && (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey && Date.now() - lompat < 3000))) e.preventDefault(); });
 }
 
 // ---- Kotak PIN ala pompa bensin (4 karakter untuk anggota; kolom biasa bila pengurus mengetik email) ----
