@@ -1023,6 +1023,7 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 <script>
 // ====== ISI DUA BARIS INI (Supabase: Project Settings > API) ======
 const SUPABASE_URL = "https://yxiwlbpdwipurdomzycy.supabase.co";
+const TAHUN_AWAL = 2026;   // tahun pertama di pilihan Tahun; tahun berikutnya otomatis bertambah sendiri begitu kalender perangkat sudah masuk tahun baru
 let BEN = false;     // true = bendahara: tab 1 (Saldo anggota) tampil persis seperti login admin, menu bernomor tetap di atasnya
 let AMODE = false;   // true = sesi admin pemantau (daftar anggota + tampilan per anggota)
 const ADMIN_EMAIL = "admin@koperasi.id";   // akun pengurus di Supabase untuk login nama "admin" (password dicek Supabase, TIDAK ditulis di sini)
@@ -1135,7 +1136,7 @@ async function start() {
   $("#dl").innerHTML = ang.map(a => `<option value="${a.no_anggota} - ${esc(a.nama)}">`).join("");
   $("#fc").jenis.innerHTML = Object.entries(JENIS).filter(([k]) => k !== "khusus").map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   $("#fc").tanggal.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  { const y = $("#ty"), th = Math.max(new Date().getFullYear(), 2025); if (!y.options.length) for (let t = 2025; t <= th; t++) y.add(new Option(t, t)); y.value = th; }
+  { const y = $("#ty"), th = Math.max(new Date().getFullYear(), TAHUN_AWAL); if (!y.options.length) for (let t = TAHUN_AWAL; t <= th; t++) y.add(new Option(t, t)); y.value = th; }
   $("#bm").value = hari().slice(0, 7);
   const am = admBaca("admv") === "1" || String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   if (am) return admLanding();
@@ -1804,7 +1805,7 @@ function fitInput() {
 async function admLanding() {
   AMODE = true; ASEL = admBaca("admsel") || null; ANAMA = ""; $("#aq").value = ""; fitInput();
   const y = $("#aty");
-  if (!y.options.length) { const th = new Date().getFullYear(); for (let t = 2025; t <= Math.max(th, 2025); t++) y.add(new Option(t, t)); y.value = Math.max(th, 2025); }
+  if (!y.options.length) { const th = new Date().getFullYear(); for (let t = TAHUN_AWAL; t <= Math.max(th, TAHUN_AWAL); t++) y.add(new Option(t, t)); y.value = Math.max(th, TAHUN_AWAL); }
   $("#hno").textContent = "";
   show("adm"); await admMuat();
 }
