@@ -2595,11 +2595,11 @@ document.addEventListener('dragstart',e=>{if(el)e.preventDefault()});
 </script>
 <script>
 /* Kontras nominal minus & pengambilan simpanan.
-   Warna dasar: merah tema (--bad). Bila latar di belakang angka itu merah / mirip merah (misalnya tema Rubi, Lava, Koral, atau warna kustom),
+   Warna dasar: merah yang dipilih otomatis agar terbaca di latarnya (tidak bergantung --bad, yang bisa digeser jadi gelap oleh editor tema). Bila latar di belakang angka itu merah / mirip merah (misalnya tema Rubi, Lava, Koral, atau warna kustom),
    atau merahnya terlalu sulit dibaca di latar tersebut, angka otomatis dibuat putih (atau gelap bila latarnya terang).
    Berlaku di semua tema bawaan maupun tema kustom, dan dihitung ulang setiap tema / isi halaman berubah. */
 (function(){
-  var SEL='.v.ng,.v.dr,.neg,.ai.ng,tr.ambil td,.rwo.sk tr.mn td:first-child';
+  var SEL='.v.ng,.v.dr,.neg,.ai.ng,tr.ambil td,.rwo.sk tr.mn td:first-child,.rwo.sk .sm.bad';
   var PUTIH={r:255,g:255,b:255},GELAP={r:43,g:0,b:0};
   function alfa(x){return x==null?1:(x.slice(-1)==='%'?parseFloat(x)/100:+x)}
   function col(s){
@@ -2631,25 +2631,23 @@ document.addEventListener('dragstart',e=>{if(el)e.preventDefault()});
     var o={r:base.r,g:base.g,b:base.b};
     for(var i=L.length-1;i>=0;i--){var c2=L[i];o.r=o.r*(1-c2.a)+c2.r*c2.a;o.g=o.g*(1-c2.a)+c2.g*c2.a;o.b=o.b*(1-c2.a)+c2.b*c2.a}
     return o}
-  /* hasil: null = tetap merah tema; selain itu warna pengganti */
-  function pilih(bg,merah){
-    var h=hsl(bg),mirip=(h.h>=340||h.h<=28)&&h.s>=.3&&h.l>=.12&&h.l<=.62;
-    if(!mirip&&kon(merah,bg)>=3.2)return null;
-    var p=kon(PUTIH,bg),g=kon(GELAP,bg);
-    if(mirip)return p>=3?'#ffffff':'#2b0000';
-    return p>=g?'#ffffff':'#2b0000'}
-  function merahTema(){
-    var pr=document.createElement('span');pr.style.cssText='position:absolute;visibility:hidden;color:var(--bad)';
-    document.body.appendChild(pr);var c=col(getComputedStyle(pr).color);document.body.removeChild(pr);
-    return c||{r:198,g:40,b:40}}
+  function h2c(h,sa,l){var a=sa*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))}return{r:f(0),g:f(8),b:f(4)}}
+  function hex(c){return'#'+[c.r,c.g,c.b].map(function(v){v=Math.round(v);return(v<16?'0':'')+v.toString(16)}).join('')}
+  /* selalu mengembalikan warna: merah terbaca di latar itu; putih bila latarnya merah / mirip merah; putih atau gelap bila merah tidak bisa terbaca */
+  function pilih(bg){
+    var h=hsl(bg),mirip=(h.h>=330||h.h<=28)&&h.s>=.3&&h.l>=.12&&h.l<=.62;
+    if(mirip)return kon(PUTIH,bg)>=3?'#ffffff':'#2b0000';
+    var L=[.42,.36,.30,.48,.54,.24,.60,.66,.72,.78],best=null,bk=0;
+    for(var i=0;i<L.length;i++){var c=h2c(0,.85,L[i]),k=kon(c,bg);if(k>=4.5)return hex(c);if(k>bk){bk=k;best=c}}
+    if(bk>=3.2)return hex(best);
+    return kon(PUTIH,bg)>=kon(GELAP,bg)?'#ffffff':'#2b0000'}
   function terapkan(){
     if(!document.body)return;
     var els=document.querySelectorAll(SEL);if(!els.length)return;
-    var merah=merahTema(),memo=new Map();
+    var memo=new Map();
     for(var i=0;i<els.length;i++){
-      var el=els[i],w=pilih(latar(el,memo),merah);
-      if(w){if(el.getAttribute('data-kn')!==''||el.style.getPropertyValue('--kn')!==w){el.setAttribute('data-kn','');el.style.setProperty('--kn',w)}}
-      else if(el.hasAttribute('data-kn')){el.removeAttribute('data-kn');el.style.removeProperty('--kn')}}}
+      var el=els[i],w=pilih(latar(el,memo));
+      if(el.getAttribute('data-kn')!==''||el.style.getPropertyValue('--kn')!==w){el.setAttribute('data-kn','');el.style.setProperty('--kn',w)}}}
   if(typeof module!=='undefined'&&module.exports){module.exports={col:col,pilih:pilih,kon:kon,hsl:hsl};return}
   var tm=0;function jadwal(){clearTimeout(tm);tm=setTimeout(terapkan,80)}
   new MutationObserver(jadwal).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','data-theme','data-app','data-nb','data-nf','hidden']});
