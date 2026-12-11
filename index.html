@@ -390,6 +390,13 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #mbk:active,.mnv:active:not(:disabled){transform:translateY(3px);border-bottom-width:1px;box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3)}
 .mnv{padding:8px 14px;justify-content:center}.mnv:disabled{opacity:.35;cursor:default;filter:grayscale(.4)}
 #mbk:focus-visible,.mnv:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* tombol panah & Kembali: ramping (±50% tinggi semula) dan mengambang menempel di bawah header saat discroll */
+#mback{position:sticky;top:calc(var(--hdh,70px) + 6px);z-index:14;margin:6px 0 4px;pointer-events:none}
+#mback>button{pointer-events:auto}
+#mbk,.mnv{padding:2px 14px 2px 10px;font-size:13px;line-height:1;gap:6px;border-bottom-width:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 2px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.45)}
+.mnv{padding:2px 12px}
+#mbk svg,.mnv svg{width:16px;height:16px}
+#mbk:active,.mnv:active:not(:disabled){transform:translateY(1px);border-bottom-width:1px}
 /* tabel Sukarela Minus & Peminjam terbesar: baris rapat, format accounting (Rp rata kiri, angka rata kanan), kolom angka ramping dan nama boleh turun baris, sehingga tidak perlu digeser ke kanan */
 #adm .t{max-height:none}
 #adm .t th,#adm .t td{padding:2px 5px;font-size:12.5px;line-height:1.25}
