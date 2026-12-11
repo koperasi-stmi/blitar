@@ -1,0 +1,19 @@
+{
+  "name": "Koperasi Guru & Karyawan STM Islam Blitar",
+  "short_name": "Koperasi",
+  "description": "Buku Kas Koperasi Guru & Karyawan SMK Islam 1 Blitar.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f4a37",
+  "theme_color": "#0f4a37",
+  "icons": [
+    { "src": "logo/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
