@@ -1213,6 +1213,13 @@ function pilihNo(no) { const r = ROS.find(x => x.no === no); if (r) $("#lid").va
     }
     else if (e.key === "Escape") closeL();
   });
+  // PIN anggota sudah lengkap 4 karakter -> keyboard HP ditutup supaya tombol MASUK langsung tampak
+  $("#pin").addEventListener("input", e => {
+    const p = e.target, w = resolveId(n.value);
+    if (p.value.length !== 4 || !w || !w.no) return;
+    p.blur(); pinSync();
+    setTimeout(() => $("#flogin .btn").scrollIntoView({block: "nearest", behavior: "smooth"}), 300);   // tunggu keyboard selesai turun
+  });
   // Enter di kolom PIN yang masih kosong diabaikan (mis. Enter menyusul setelah nomor 100+ berubah jadi nama)
   $("#pin").addEventListener("keydown", e => { if (!e.target.value && (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey && Date.now() - lompat < 3000))) e.preventDefault(); });
 }
