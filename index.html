@@ -44,7 +44,7 @@ function bersih(c){
   if(s.x===""||TEKS.hasOwnProperty(s.x))d.x=s.x;
   d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
  o.bt=SH.hasOwnProperty(c.bt)?c.bt:"";
- o.nb=NB.hasOwnProperty(c.nb)?c.nb:"kapsul";o.nf=c.nf==="solid"?"solid":"efek";
+ o.nb=NB.hasOwnProperty(c.nb)?c.nb:"t-ungu";o.nf=c.nf==="solid"?"solid":"efek";
  jaminKontras(o);
  return o}
 /* Penjaga keterbacaan: warna teks yang kontrasnya terhadap latarnya kurang dari 4,5 digeser (terang/gelap) sampai terbaca, hue dipertahankan. */
@@ -1643,6 +1643,8 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   const PKEY = "tema-preset-pilih";
   const pBaca = () => { try { const v = localStorage.getItem(PKEY); return v === null ? null : +v; } catch (e) { return null; } };
   const pTulis = i => { try { i === null ? localStorage.removeItem(PKEY) : localStorage.setItem(PKEY, String(i)); } catch (e) {} };
+  // tema bawaan: pengguna yang belum pernah menyimpan tema langsung memakai preset Windows XP (model tombol panah bawaan: Menonjol ungu)
+  try { if (localStorage.getItem("tema-kustom") === null) { const i = PRE.findIndex(t => t[0] === "Windows XP"); if (i >= 0) { TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); pTulis(i); } } } catch (e) {}
   const segarPr = () => { const a = pBaca(); tp.querySelectorAll(".pr").forEach(b => { const on = a !== null && +b.dataset.p === a; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
   const segarBt = () => tp.querySelectorAll(".sh").forEach(b => b.classList.toggle("on", b.dataset.s === (TK.get().bt || "")));
   const presetHtml = () => `<div class="sg">Pilihan tema</div><div class="pg"><button type="button" class="pr" data-p="-1"><span class="pv" style="background:linear-gradient(90deg,#0a7f8c,#06464d)"></span>Bawaan</button>`
