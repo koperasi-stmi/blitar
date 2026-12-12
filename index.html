@@ -389,7 +389,7 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;b
 #nav button[hidden]{display:none!important}
 /* tab menu 3D seperti tombol MASUK di login: gradasi 3 tahap, kilap di bagian atas, tebal bawah (extrusi), bayangan jatuh, cahaya tipis.
    Warna per kelompok: g1 = Saldo/Laporan/Riwayat (ikut warna tab tema), g2 = Input bulanan/Satu transaksi/Isian laporan, g3 = Tutup bulan.
-   Tab tidak aktif = menonjol (timbul); tab aktif = tertekan ke bawah + cincin putih + menyala. Ubah warna cukup di variabel --g1a ... --g3b. */
+   Tab tidak aktif = menonjol (timbul); tab aktif = tertekan ke bawah + menyala (tanpa cincin). Ubah warna cukup di variabel --g1a ... --g3b. */
 #nav{gap:8px;padding-bottom:10px}
 html[data-app] #nav,#nav{--g1a:var(--no-a,#d62fd0);--g1b:var(--no-b,#ff3fa4);--g1t:var(--no-t,#fff);--g1s:var(--no-s,rgba(0,0,0,.5));--g2a:#1ab0d6;--g2b:#0b6a8f;--g2t:#fff;--g2s:rgba(0,0,0,.5);--g3a:#f58a2a;--g3b:#c9400f;--g3t:#fff;--g3s:rgba(0,0,0,.5)}
 #nav button.g1{--ga:var(--g1a);--gb:var(--g1b);--gt:var(--g1t);--gs:var(--g1s)}
@@ -406,8 +406,8 @@ html[data-app] #nav button[class^="g"],#nav button[class^="g"]{
  transition:transform .08s,box-shadow .08s,filter .15s}
 #nav button[class^="g"]:hover{filter:brightness(1.1)}
 html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
- transform:translateY(3px);filter:brightness(1.07);border-color:#fff;color:var(--gt);
- box-shadow:0 1px 0 var(--sh),0 0 0 2px rgba(255,255,255,.9),0 0 16px 2px color-mix(in srgb,var(--ga) 75%,transparent),inset 0 2px 6px rgba(0,0,0,.4)}
+ transform:translateY(3px);filter:brightness(1.07);color:var(--gt);
+ box-shadow:0 1px 0 var(--sh),0 0 16px 2px color-mix(in srgb,var(--ga) 75%,transparent),inset 0 2px 6px rgba(0,0,0,.4)}
 /* ---- Admin: daftar anggota + Sukarela Minus + Peminjam terbesar ---- */
 #adm tbody tr[data-id]{cursor:pointer}#adm tbody tr[data-id]:hover td{background:color-mix(in srgb,var(--acc,#1f7a4d) 14%,transparent)}
 #admsel{position:sticky;top:var(--hdh,70px);z-index:14;background:var(--bg);box-shadow:0 5px 8px -5px rgba(0,0,0,.4)}
