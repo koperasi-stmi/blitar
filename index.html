@@ -35,8 +35,8 @@ var ZONA=[
 ];
 var DASAR=[["mut","Teks redup / keterangan"],["line","Garis dan batas"],["acc","Aksen (angka, tanda centang, judul kecil)"],["on","Teks di atas aksen"],["bad","Angka negatif / peringatan merah"],["gold","Catatan / peringatan kuning"]];
 function Z(t,a,b,o){var z={t:t,m:b?"g":"s",a:a,b:b||a,s:135,k:"l",x:"",xs:40,xk:100};for(var k in o)z[k]=o[k];return z}
-/* bawaan = TEMA-BLITAR (ungu-tosca) */
-var DEF={"g":{"mut":"#5f4d78","line":"#e3d3f0","acc":"#9b27d8","on":"#e6e6e6","bad":"#c62828","gold":"#b45309"},"z":{"umum":{"t":"#2a1740","m":"s","a":"#dedde5","b":"#dedde5","s":135,"k":"l","x":"kertas","xs":40,"xk":100},"hd":{"t":"#e6e6e6","m":"g","a":"#1696ba","b":"#c11fd6","s":360,"k":"l","x":"kayu","xs":39,"xk":68,"t2":"#eadee6"},"nav":{"t":"#4a1a6b","m":"s","a":"#e1dae8","b":"#e1dae8","s":135,"k":"l","x":"","xs":40,"xk":100},"tab":{"t":"#e6e6e6","m":"g","a":"#d62fd0","b":"#ff3fa4","s":180,"k":"l","x":"","xs":40,"xk":100},"kartu":{"t":"#2a1740","m":"s","a":"#e6e6e6","b":"#e6e6e6","s":135,"k":"l","x":"","xs":40,"xk":100},"wh":{"t":"#e6e6e6","m":"g","a":"#1696ba","b":"#9b27d8","s":90,"k":"l","x":"kertas","xs":40,"xk":100},"tbl":{"t":"#2a1740","m":"s","a":"#e4e1e7","b":"#e4e1e7","s":135,"k":"l","x":"","xs":40,"xk":100},"th":{"t":"#e6e6e6","m":"g","a":"#a62bd8","b":"#e12bb5","s":180,"k":"l","x":"","xs":40,"xk":100},"in":{"t":"#2a1740","m":"s","a":"#e3dde8","b":"#e3dde8","s":135,"k":"l","x":"","xs":40,"xk":100},"btn":{"t":"#e6e6e6","m":"g","a":"#1696ba","b":"#c11fd6","s":135,"k":"l","x":"","xs":40,"xk":100}}};
+/* bawaan = TEMA-BLITAR (ungu, daun Bulat Lembut, panah Bingkai krem) */
+var DEF={"g":{"mut":"#ffffff","line":"#8c6cdd","acc":"#ffffff","on":"#161616","bad":"#ffffff","gold":"#ffffff"},"z":{"umum":{"t":"#000000","m":"g","a":"#c680fe","b":"#8d5df0","s":180,"k":"l","x":"","xs":0,"xk":100},"hd":{"t":"#000000","m":"g","a":"#ba79ff","b":"#8d5df0","s":180,"k":"l","x":"jeruk","xs":44,"xk":172,"t2":"#110e16"},"nav":{"t":"#161616","m":"g","a":"#b06ccf","b":"#c178e2","s":180,"k":"l","x":"","xs":40,"xk":100},"tab":{"t":"#e3e3e3","m":"g","a":"#1b6e80","b":"#025364","s":180,"k":"l","x":"","xs":0,"xk":100},"kartu":{"t":"#e1e1e1","m":"g","a":"#6d43d9","b":"#6f44dc","s":180,"k":"l","x":"","xs":40,"xk":100},"wh":{"t":"#000000","m":"g","a":"#ba79ff","b":"#8d5df0","s":180,"k":"l","x":"","xs":0,"xk":100},"tbl":{"t":"#00eaff","m":"s","a":"#38226e","b":"#38226e","s":180,"k":"l","x":"","xs":40,"xk":100},"th":{"t":"#000000","m":"g","a":"#b77cfc","b":"#8960db","s":180,"k":"l","x":"","xs":0,"xk":100},"in":{"t":"#dedede","m":"s","a":"#5836af","b":"#5836af","s":180,"k":"l","x":"","xs":40,"xk":100},"btn":{"t":"#000000","m":"g","a":"#bcffff","b":"#a9fcff","s":180,"k":"l","x":"","xs":0,"xk":100}},"bt":"bulat","nb":"g-krem","nf":"efek"};
 var HEX=/^#[0-9a-f]{6}$/i;
 function num(v,lo,hi,d){v=parseFloat(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d}
 /* putih paling terang 90%: berlaku juga untuk warna tema yang sudah tersimpan */
@@ -51,8 +51,8 @@ function bersih(c){
   if(s.k==="l"||s.k==="r")d.k=s.k;
   if(s.x===""||TEKS.hasOwnProperty(s.x))d.x=s.x;
   d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
- o.bt=SH.hasOwnProperty(c.bt)?c.bt:"";
- o.nb=NB.hasOwnProperty(c.nb)?c.nb:"t-ungu";o.nf=c.nf==="solid"?"solid":"efek";
+ o.bt=SH.hasOwnProperty(c.bt)?c.bt:(c.bt===undefined?(DEF.bt||""):"");
+ o.nb=NB.hasOwnProperty(c.nb)?c.nb:(DEF.nb||"t-ungu");o.nf=c.nf===undefined?(DEF.nf==="solid"?"solid":"efek"):(c.nf==="solid"?"solid":"efek");
  jaminKontras(o);
  return o}
 /* Penjaga keterbacaan: warna teks yang kontrasnya terhadap latarnya kurang dari 4,5 digeser (terang/gelap) sampai terbaca, hue dipertahankan. */
@@ -1669,7 +1669,7 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
   const pBaca = () => { try { const v = localStorage.getItem(PKEY); return v === null ? null : +v; } catch (e) { return null; } };
   const pTulis = i => { try { i === null ? localStorage.removeItem(PKEY) : localStorage.setItem(PKEY, String(i)); } catch (e) {} };
   // tema bawaan: pengguna yang belum pernah menyimpan tema langsung memakai preset Windows XP (model tombol panah bawaan: Menonjol ungu)
-  try { if (localStorage.getItem("tema-kustom") === null) { const i = PRE.findIndex(t => t[0] === "Windows XP"); if (i >= 0) { TK.impor("TEMA-BLITAR " + JSON.stringify(PRE[i][1])); pTulis(i); } } } catch (e) {}
+  
   const segarPr = () => { const a = pBaca(); tp.querySelectorAll(".pr").forEach(b => { const on = a !== null && +b.dataset.p === a; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
   const segarBt = () => tp.querySelectorAll(".sh").forEach(b => b.classList.toggle("on", b.dataset.s === (TK.get().bt || "")));
   const presetHtml = () => `<div class="sg">Pilihan tema</div><div class="pg"><button type="button" class="pr" data-p="-1"><span class="pv" style="background:linear-gradient(90deg,#0a7f8c,#06464d)"></span>Bawaan</button>`
