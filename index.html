@@ -441,10 +441,10 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 /* tombol panah & Kembali: efek mengambang di semua tema (bayangan mengikuti bentuk tombol, jadi berlaku di semua model) */
 @media screen{
 #mback{margin-bottom:22px}
-#mback>button{transform:translateY(-6px);filter:drop-shadow(0 6px 3px rgba(0,0,0,.32)) drop-shadow(0 14px 9px rgba(0,0,0,.34)) drop-shadow(0 26px 16px rgba(0,0,0,.2));transition:transform .15s ease,filter .15s ease}
-#mback>button:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 7px 4px rgba(0,0,0,.32)) drop-shadow(0 16px 10px rgba(0,0,0,.34)) drop-shadow(0 28px 17px rgba(0,0,0,.2))}
-#mback>button:active:not(:disabled){transform:translateY(-1px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)) drop-shadow(0 8px 6px rgba(0,0,0,.2))}
-#mback>button:disabled{transform:translateY(-2px);filter:grayscale(.4) drop-shadow(0 5px 4px rgba(0,0,0,.25))}
+#mback>button{transform:translateY(-6px)!important;filter:drop-shadow(0 6px 3px rgba(0,0,0,.32)) drop-shadow(0 14px 9px rgba(0,0,0,.34)) drop-shadow(0 26px 16px rgba(0,0,0,.2))!important;transition:transform .15s ease,filter .15s ease!important}
+#mback>button:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 7px 4px rgba(0,0,0,.32)) drop-shadow(0 16px 10px rgba(0,0,0,.34)) drop-shadow(0 28px 17px rgba(0,0,0,.2))!important}
+#mback>button:active:not(:disabled){transform:translateY(-1px)!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)) drop-shadow(0 8px 6px rgba(0,0,0,.2))!important}
+#mback>button:disabled{transform:translateY(-2px)!important;filter:grayscale(.4) drop-shadow(0 5px 4px rgba(0,0,0,.25))!important}
 }
 /* ===== model tombol panah & Kembali (dipilih di Atur tema). Warna dari zona "Tombol utama" (--pa); permukaan: warna tombol, abu muda, dan lingkaran ikon. Penyelesaian "efek" = kilap timbul seperti tanah liat, "solid" = warna rata dengan sisi tebal 3D ===== */
 .nbi{display:inline-flex;align-items:center;justify-content:center;flex:none}.nbb .cv,.nbb .cv1{display:none}
