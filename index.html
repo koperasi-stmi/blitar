@@ -246,6 +246,11 @@ function bentukCss(id){var b=SH[id];if(!b||!id)return[];var r=[],P="html[data-ap
  if(b.th)r.push(P+".t th{"+b.th+"}"+(id==="pita"||id==="miring"?P+".t th:last-child{clip-path:none;padding-right:3px}":""));
  if(b.b)r.push(P+"button.p{"+b.b+"}");
  var brd=b.b&&/border-radius:[^;]+/.exec(b.b);if(brd)r.push(P+":is(#mbk,.mnv){"+brd[0]+"}");   /* tombol panah & Kembali ikut sudut tombol tema (tanpa clip-path agar bayangan tidak terpotong) */
+ var pk={gelombang:[26,26],miring:[24,38],sapuan:[24,50],ganda:[28,28]}[id];   /* paku digeser ke dalam daun supaya tidak mepet bingkai / keluar dari daun */
+ if(pk){var K="html:root[data-app] :is(#adm,#mem) .win>.wh>.paku";
+  r.push(P+".win>.wh>.paku{left:"+pk[0]+"px}",P+".win>.wh>.paku+.paku{left:auto;right:"+pk[1]+"px}",K+"{left:"+pk[0]+"px!important}",K+"+.paku{left:auto!important;right:"+pk[1]+"px!important}");
+  if(id==="sapuan")r.push(P+".win>.wh>.paku+.paku{top:5px}",K+"+.paku{top:3px!important}","html:root[data-app] :is(#adm,#mem) .win>.wh.wh.wh.wh.wh.wh{padding-left:62px!important;padding-right:62px!important}");
+  if(id==="ganda")r.push(K+"{top:calc(32% - 5px)!important}",K+"+.paku{top:calc(32% - 5px)!important}")}
  return r}
 /* teks "terukir" ke dalam bingkai: tepi atas gelap + tepi bawah terang (huruf terang di latar gelap: kebalikannya diatur oleh luminans) */
 function ukir(d){var b=latarZona(d).map(lum),m=b.reduce(function(x,y){return x+y},0)/b.length;return lum(d.t)>m?"0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.18)":"0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(0,0,0,.32)"}
