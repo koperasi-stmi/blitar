@@ -438,6 +438,14 @@ html[data-app] #nav button[class^="g"].on,#nav button[class^="g"].on{
 #mback .pnhdef{position:absolute;width:0;height:0;overflow:hidden}
 #mbk .pnh,.mnv .pnh{fill:url(#pnh3d) #fff;stroke:color-mix(in srgb,var(--pa) 72%,#000);stroke-width:1.1;stroke-linejoin:round;paint-order:stroke}
 #mbk svg,.mnv svg{filter:drop-shadow(0 1.5px 0 color-mix(in srgb,var(--pa) 45%,#000)) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+/* tombol panah & Kembali: efek mengambang di semua tema (bayangan mengikuti bentuk tombol, jadi berlaku di semua model) */
+@media screen{
+#mback{margin-bottom:12px}
+#mback>button{transform:translateY(-3px);filter:drop-shadow(0 7px 5px rgba(0,0,0,.4)) drop-shadow(0 15px 11px rgba(0,0,0,.24));transition:transform .15s ease,filter .15s ease}
+#mback>button:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 8px 6px rgba(0,0,0,.4)) drop-shadow(0 17px 12px rgba(0,0,0,.24))}
+#mback>button:active:not(:disabled){transform:translateY(0);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+#mback>button:disabled{transform:translateY(-1px);filter:grayscale(.4) drop-shadow(0 3px 3px rgba(0,0,0,.2))}
+}
 /* ===== model tombol panah & Kembali (dipilih di Atur tema). Warna dari zona "Tombol utama" (--pa); permukaan: warna tombol, abu muda, dan lingkaran ikon. Penyelesaian "efek" = kilap timbul seperti tanah liat, "solid" = warna rata dengan sisi tebal 3D ===== */
 .nbi{display:inline-flex;align-items:center;justify-content:center;flex:none}.nbb .cv,.nbb .cv1{display:none}
 #mback,.nbp{--pon:var(--pl);--pink:color-mix(in srgb,var(--pa) 86%,#000);--tsx:var(--ts);--gtx:#f6f6f6;--gci:#f6f6f6;--gts:0 1px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.3);--pd:color-mix(in srgb,var(--pa) 62%,#000);--pl:color-mix(in srgb,var(--pa) 9%,#fff);--gr:color-mix(in srgb,var(--pa) 5%,#e3e3e3);--gd:color-mix(in srgb,var(--pa) 14%,#9c9c9c);--hl:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.12) 40%,rgba(0,0,0,0) 62%,rgba(0,0,0,.16) 100%);--ins:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.24);--ts:0 1px 0 var(--pd),0 2px 2px rgba(0,0,0,.3);--tg:0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(0,0,0,.14)}
