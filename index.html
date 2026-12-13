@@ -31,13 +31,13 @@
 <script>
 /* ===== Gaya nama koperasi di header: 3D logam + efek mengambang (dipilih di Atur tema) ===== */
 window.GN=[["","Polos (bawaan)","",""],
-["emas","3D Emas","linear-gradient(180deg,#fff7c2 0%,#ffd84a 24%,#d9a21b 46%,#8c5a00 50%,#f2c230 56%,#ffe680 78%,#b8800f 100%)","#6a4300"],
-["perak","3D Perak","linear-gradient(180deg,#ffffff 0%,#dfe4ea 24%,#a3acb7 46%,#5b6570 50%,#c9d0d8 56%,#f5f7fa 78%,#8b95a1 100%)","#3a424b"],
-["krom","3D Krom Biru","linear-gradient(180deg,#f0f9ff 0%,#9ccbf0 24%,#3d78ad 46%,#0e2f52 50%,#5a98cc 56%,#d6ecff 78%,#3b6f9f 100%)","#0a2038"],
-["tembaga","3D Tembaga","linear-gradient(180deg,#ffe1c8 0%,#f0a46c 24%,#c06a30 46%,#6e300d 50%,#dc8650 56%,#ffcaa0 78%,#a9541f 100%)","#4a1f08"],
-["rosegold","3D Rose Gold","linear-gradient(180deg,#ffeceb 0%,#f7c1bb 24%,#d98f8a 46%,#8e4a4c 50%,#e8a39d 56%,#ffe0dc 78%,#b87072 100%)","#6b3234"],
-["zamrud","3D Zamrud","linear-gradient(180deg,#e6fff1 0%,#7fe3a8 24%,#25a266 46%,#0a4a2c 50%,#34b878 56%,#bff5d6 78%,#1d8a55 100%)","#073a22"],
-["gunmetal","3D Gunmetal","linear-gradient(180deg,#f0f0f6 0%,#a4a4b4 24%,#505060 46%,#14141c 50%,#686878 56%,#cacad6 78%,#3e3e4c 100%)","#0c0c12"]];
+["emas","3D Emas","linear-gradient(180deg,#ffe681 0%,#f2bf2b 50%,#d9a21b 100%)","#8a5a00"],
+["perak","3D Perak","linear-gradient(180deg,#f6f8fa 0%,#d0d6dd 50%,#a9b2bc 100%)","#5b6570"],
+["krom","3D Krom Biru","linear-gradient(180deg,#c4e3fb 0%,#5a9bd0 50%,#3d78ad 100%)","#1c4a75"],
+["tembaga","3D Tembaga","linear-gradient(180deg,#f9bf92 0%,#d98650 50%,#b4602a 100%)","#6e300d"],
+["rosegold","3D Rose Gold","linear-gradient(180deg,#ffdbd6 0%,#eeaaa4 50%,#d98f8a 100%)","#8e4a4c"],
+["zamrud","3D Zamrud","linear-gradient(180deg,#97ecb9 0%,#3dbd7e 50%,#25a266 100%)","#0f6a40"],
+["gunmetal","3D Gunmetal","linear-gradient(180deg,#b0b0c2 0%,#7a7a90 50%,#56566e 100%)","#1a1a24"]];
 window.setGN=function(id,tanpaSimpan){var r=document.documentElement,g=null,i;
  for(i=0;i<GN.length;i++)if(GN[i][0]===id)g=GN[i];
  if(!id||!g){r.removeAttribute("data-nama");r.style.removeProperty("--ng");r.style.removeProperty("--ne")}
@@ -642,12 +642,13 @@ tr.ambil td{color:var(--bad)}
 #hd{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:7px 8px 7px 6px;background:linear-gradient(135deg,var(--hd1,#b3243a),var(--hd2,#6e1523));color:#e6e6e6;box-shadow:0 3px 12px rgba(0,0,0,.35);border-bottom:3px solid var(--hdt,#f3c43c)}
 #hd img{height:54px;width:auto;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}#hd>div{min-width:0}
 #hd b,#hd span.sub{display:block;white-space:nowrap;font-size:clamp(12px,4.4vw,22px);font-weight:700;letter-spacing:.02em;line-height:1.35;color:#e6e6e6}#hd span.sub{color:var(--hdt,#ffd84d)}
-/* nama koperasi 3D logam + mengambang */
-@keyframes mengambang{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-html[data-nama] #hd b,html[data-nama] #hd span.sub{background:var(--ng);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none!important;font-weight:800;letter-spacing:.04em;filter:drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 11px 7px rgba(0,0,0,.5))}
-html[data-nama] #hd>div{animation:mengambang 3.4s ease-in-out infinite}
-html[data-nama] #hd img{filter:drop-shadow(0 7px 5px rgba(0,0,0,.5));animation:mengambang 3.4s ease-in-out infinite;animation-delay:-1.7s}
-@media (prefers-reduced-motion:reduce){html[data-nama] #hd>div,html[data-nama] #hd img{animation:none}}
+/* nama koperasi 3D solid + mengambang (diam) */
+html[data-nama] #hd b,html[data-nama] #hd span.sub{background:var(--ng);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none!important;font-weight:800;letter-spacing:.04em;filter:drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 1px 0 var(--ne)) drop-shadow(0 12px 7px rgba(0,0,0,.5))}
+html[data-nama] #hd img{filter:drop-shadow(0 7px 5px rgba(0,0,0,.5))}
+/* logo berputar horizontal 1x, lalu jeda; siklus 10 detik */
+@keyframes putarLogo{0%{transform:perspective(500px) rotateY(0)}12%{transform:perspective(500px) rotateY(360deg)}100%{transform:perspective(500px) rotateY(360deg)}}
+#hd img{animation:putarLogo 10s ease-in-out infinite;will-change:transform}
+@media (prefers-reduced-motion:reduce){#hd img{animation:none}}
 #tp.ed .pg .gn{display:flex;flex-direction:column;gap:5px;margin:0;width:auto;padding:6px;border:1px solid #c3ccd6;border-radius:10px;background:#e6e6e6;color:#1b2430;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer;position:relative}
 #tp.ed .pg .gn .pv{display:block;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.2);background:#bbb}
 #tp.ed .pg .gn.on{background:#cfe9ed;border-color:#0a7f8c;box-shadow:inset 0 0 0 2px #0a7f8c;font-weight:800;color:#06303a}
