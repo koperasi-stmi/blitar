@@ -85,8 +85,18 @@ function bersih(c){
   d.s=num(s.s,0,360,d.s);d.xs=num(s.xs,0,100,d.xs);d.xk=num(s.xk,50,200,d.xk)});
  o.bt=SH.hasOwnProperty(c.bt)?c.bt:(c.bt===undefined?(DEF.bt||""):"");
  o.nb=NB.hasOwnProperty(c.nb)?c.nb:(DEF.nb||"t-ungu");o.nf=c.nf===undefined?(DEF.nf==="solid"?"solid":"efek"):(c.nf==="solid"?"solid":"efek");
- jaminKontras(o);
+ bedakanHeader(o);jaminKontras(o);
  return o}
+/* Header selalu tampak beda dari latar halaman: kalau warna rata-rata header mirip latar umum (kontras rendah dan hue berdekatan),
+   header digelapkan (atau diterangkan bila latar sangat gelap) sampai kontrasnya jelas. Teks header lalu disesuaikan oleh jaminKontras. */
+function rataZona(d){var l=latarZona(d);return l.length>1?mix(l[0],l[1],.5):l[0]}
+function bedakanHeader(o){
+ var hd=o.z.hd,um=o.z.umum,u=rataZona(um);
+ function mirip(){var h=rataZona(hd),a=hslOf(h),b=hslOf(u),dh=Math.abs(a[0]-b[0]);dh=Math.min(dh,360-dh);
+  return kontras(h,u)<2.6&&(dh<50||a[1]<.15||b[1]<.15)}
+ if(!mirip())return;
+ var tujuan=lum(u)>.18?"#000000":"#ffffff";
+ for(var i=0;i<40&&kontras(rataZona(hd),u)<2.6;i++){hd.a=mix(hd.a,tujuan,.07);hd.b=mix(hd.b,tujuan,.07)}}
 /* Penjaga keterbacaan: warna teks yang kontrasnya terhadap latarnya kurang dari 4,5 digeser (terang/gelap) sampai terbaca, hue dipertahankan. */
 function jamin(fg,bgs,min){
  function buruk(c){return Math.min.apply(null,bgs.map(function(b){return kontras(c,b)}))}
@@ -300,6 +310,7 @@ function css(c){
  var g=c.g,z=c.z,v=[],kt=z.kartu;
  ZONA.forEach(function(n){v.push("--z-"+n[0]+":"+latar(z[n[0]],n[0]),"--t-"+n[0]+":"+z[n[0]].t)});
  var tm=z.tbl.m==="g"?mix(z.tbl.a,z.tbl.b,.5):z.tbl.a;
+ c=JSON.parse(JSON.stringify(c));bedakanHeader(c);jaminKontras(c);
  var sf=lembut(c),wt=warnaTot(sf);
  var gelap=(lum(kt.a)+lum(kt.m==="g"?kt.b:kt.a))/2<.18;
  var hl=gelap?".14":".38";
