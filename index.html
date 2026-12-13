@@ -1799,9 +1799,36 @@ new MutationObserver(() => requestAnimationFrame(fitAll)).observe(document.body,
     thb.setAttribute("aria-label", c === "login" ? "Pilih tema" : "Atur tema");
   };
   thb.setAttribute("aria-label", ctx === "login" ? "Pilih tema" : "Atur tema");
+  /* tombol tema dikunci sandi (terbuka selama halaman belum dimuat ulang) */
+  let kunciTema = true;
+  const mintaSandi = lanjut => {
+    if (!kunciTema) return lanjut();
+    const o = document.createElement("div");
+    o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px";
+    o.innerHTML = '<div role="dialog" aria-label="Sandi pengaturan tema" style="width:100%;max-width:300px;background:#fff;color:#1b2430;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);font:15px/1.4 \'Segoe UI\',system-ui,sans-serif">'
+      + '<b style="display:block;font-size:17px;margin-bottom:4px">Pengaturan tema</b><span style="color:#556">Masukkan sandi untuk membuka.</span>'
+      + '<input type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="display:block;width:100%;box-sizing:border-box;margin:12px 0 4px;padding:10px;font-size:18px;letter-spacing:.3em;text-align:center;border:1px solid #9aa;border-radius:8px;color:#111;background:#fff">'
+      + '<div class="er" style="min-height:20px;color:#c0262d;font-size:13px"></div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button type="button" class="bt1" style="padding:9px 14px;border:1px solid #9aa;border-radius:8px;background:#eee;color:#222;font-size:14px;cursor:pointer">Batal</button><button type="button" class="bt2" style="padding:9px 16px;border:0;border-radius:8px;background:#0a7f8c;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Buka</button></div></div>';
+    document.body.appendChild(o);
+    const inp = o.querySelector("input"), er = o.querySelector(".er");
+    const tutupS = () => o.remove();
+    const cek = () => {
+      if (inp.value === "21") { kunciTema = false; tutupS(); lanjut(); }
+      else { er.textContent = "Sandi salah."; inp.value = ""; inp.focus(); }
+    };
+    o.querySelector(".bt1").onclick = tutupS;
+    o.querySelector(".bt2").onclick = cek;
+    o.addEventListener("click", e => { if (e.target === o) tutupS(); });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") cek(); else if (e.key === "Escape") tutupS(); e.stopPropagation(); });
+    setTimeout(() => inp.focus(), 30);
+  };
   thb.onclick = () => {
-    if (ctx === "login") { tutup(); draw(); ts.classList.add("on"); }
-    else if (ts.classList.contains("ed")) tutup(); else bukaEd();
+    if (ctx !== "login" && ts.classList.contains("ed")) { tutup(); return; }
+    mintaSandi(() => {
+      if (ctx === "login") { tutup(); draw(); ts.classList.add("on"); }
+      else bukaEd();
+    });
   };
   ts.onclick = e => {
     const b = e.target.closest("button");
