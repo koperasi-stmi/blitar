@@ -1152,6 +1152,8 @@ body.edtema{padding-bottom:56vh}body.edtema.edmini{padding-bottom:64px}
 
 <div id="adm" hidden>
   <main>
+    <p style="text-align:right;margin:0 0 8px"><button type="button" class="s" id="xls">Unduh Excel</button></p>
+    <p id="xlsm" style="margin:0 0 8px;font-size:13px;color:var(--mut)" hidden></p>
     <div class="win"><div class="wh">Sukarela Minus <span id="askn"></span></div><div class="wb"><div class="t"><table><thead><tr><th>No</th><th>Nama</th><th class="n">Saldo sukarela</th></tr></thead><tbody id="ask"></tbody></table></div></div></div>
     <div class="win"><div class="wh">Peminjam <span id="apjn"></span></div><div class="wb">
       <div class="aord"><button type="button" class="s on" data-o="besar">Terbesar → terkecil</button><button type="button" class="s" data-o="no">Urut No. anggota</button></div>
@@ -2765,6 +2767,67 @@ document.addEventListener('dragstart',e=>{if(el)e.preventDefault()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
 }
+</script>
+<script>
+/* Unduh Excel: saldo anggota, semua transaksi, dan isian laporan dalam satu file .xlsx */
+(() => {
+  const TOMBOL = document.getElementById("xls"), PESAN = document.getElementById("xlsm");
+  const TEKS = ["nama", "no_bukti", "catatan", "kunci", "teks"];
+  const pustaka = () => window.XLSX ? Promise.resolve() : new Promise((ok, gagal) => {
+    const t = document.createElement("script");
+    t.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    t.onload = ok; t.onerror = () => { t.remove(); gagal(new Error("pustaka Excel tidak bisa dimuat, periksa internet")); };
+    document.head.appendChild(t);
+  });
+  // Supabase membatasi jumlah baris per permintaan: ambil bertahap sampai habis
+  async function semua(tabel, kolom, urut) {
+    const hasil = [];
+    for (;;) {
+      let q = db.from(tabel).select(kolom);
+      urut.forEach(k => q = q.order(k));
+      const {data, error} = await q.range(hasil.length, hasil.length + 999);
+      if (error) throw new Error(tabel + ": " + error.message);
+      if (!data.length) return hasil;
+      hasil.push(...data);
+    }
+  }
+  const angka = (k, v) => !TEKS.includes(k) && typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+  function lembar(wb, nama, baris) {
+    const ws = XLSX.utils.json_to_sheet(baris.length ? baris : [{Keterangan: "Belum ada data"}]);
+    const kol = Object.keys(baris[0] || {Keterangan: 1});
+    ws["!cols"] = kol.map(k => ({wch: k.toLowerCase() === "nama" ? 34 : Math.max(14, k.length + 2)}));
+    Object.keys(ws).forEach(a => { const c = ws[a]; if (a[0] !== "!" && c.t === "n" && Math.abs(c.v) >= 1000) c.z = "#,##0"; });
+    XLSX.utils.book_append_sheet(wb, ws, nama);
+  }
+  TOMBOL.onclick = async () => {
+    TOMBOL.disabled = true; PESAN.hidden = false; PESAN.textContent = "Menyiapkan file Excel…";
+    try {
+      await pustaka();
+      const [saldo, trx, isian] = await Promise.all([
+        semua("v_saldo_anggota", "*", ["tahun", "no_anggota"]),
+        semua("transaksi", "id,tanggal,periode,jenis,jumlah,no_bukti,catatan,membatalkan_id,anggota(no_anggota,nama)", ["id"]),
+        semua("laporan_isian", "tahun,kunci,nilai,teks", ["tahun", "kunci"])
+      ]);
+      const wb = XLSX.utils.book_new();
+      lembar(wb, "Saldo Anggota", saldo.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => k !== "anggota_id").map(([k, v]) => [k, angka(k, v)]))));
+      lembar(wb, "Transaksi", trx.map(x => ({
+        ID: x.id, Tanggal: x.tanggal, Periode: x.periode,
+        "No Anggota": x.anggota ? x.anggota.no_anggota : "", Nama: x.anggota ? x.anggota.nama : "",
+        Jenis: JENIS[x.jenis] || x.jenis,
+        Jumlah: (x.membatalkan_id ? -1 : 1) * Math.abs(Number(x.jumlah) || 0),
+        "No Bukti": x.no_bukti || "", Catatan: x.catatan || "", "Membatalkan ID": x.membatalkan_id || ""
+      })));
+      lembar(wb, "Isian Laporan", isian.map(r => ({Tahun: r.tahun, Kunci: r.kunci, Nilai: angka("nilai", r.nilai), Teks: r.teks || ""})));
+      const d = new Date(), p = n => String(n).padStart(2, "0");
+      const file = `koperasi-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.xlsx`;
+      XLSX.writeFile(wb, file);
+      PESAN.textContent = `Terunduh: ${file} (${saldo.length} baris saldo, ${trx.length} transaksi). Simpan di tempat pribadi.`;
+    } catch (e) {
+      PESAN.textContent = "Gagal mengunduh: " + e.message;
+    }
+    TOMBOL.disabled = false;
+  };
+})();
 </script>
 </body>
 </html>
