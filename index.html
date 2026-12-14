@@ -2829,5 +2829,23 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   };
 })();
 </script>
+<style>
+/* Tombol angka tetap tampil di bawah judul saat halaman digulir */
+#app:not([hidden]){display:contents}
+html:root #nav#nav{position:sticky;top:calc(var(--hdh,70px) - 2px);z-index:14;background:var(--bg)}
+html:root #admsel{top:calc(var(--hdh,70px) + var(--navh,0px) - 3px);z-index:13}
+html:root #mback{top:calc(var(--hdh,70px) + var(--navh,0px) + 4px);z-index:13}
+html:root .stk,html:root #msg{top:calc(var(--hdh,70px) + var(--navh,0px) - 2px)}
+</style>
+<script>
+(() => {
+  const ukur = () => [["--hdh", "hd"], ["--navh", "nav"]].forEach(([v, id]) => {
+    const h = document.getElementById(id).offsetHeight;
+    if (h || id === "nav") document.documentElement.style.setProperty(v, h + "px");
+  });
+  if (window.ResizeObserver) { const r = new ResizeObserver(ukur); r.observe(document.getElementById("hd")); r.observe(document.getElementById("nav")); }
+  ukur();
+})();
+</script>
 </body>
 </html>
